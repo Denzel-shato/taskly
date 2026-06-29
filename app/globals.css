@@ -1,22 +1,63 @@
  @import "tailwindcss";
 
 :root {
+  /* Base */
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #18181b;
+
+  /* Surfaces */
+  --card: #ffffff;
+  --border: #e4e4e7;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+
+  /* Semantic (unchanged across themes) */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #f43f5e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #06070d;
+    --foreground: #f4f4f5;
+
+    /* Glass surfaces over the dark, glow-lit background */
+    --card: rgba(255, 255, 255, 0.035);
+    --border: rgba(255, 255, 255, 0.1);
+    --muted: rgba(255, 255, 255, 0.05);
+    --muted-foreground: #a1a1aa;
+
+    /* Decorative tokens only used in dark glow/grid backgrounds */
+    --grid-line: rgba(255, 255, 255, 0.015);
   }
+}
+:root.dark {
+  --background: #06070d;
+  --foreground: #f4f4f5;
+  --card: rgba(255, 255, 255, 0.035);
+  --border: rgba(255, 255, 255, 0.1);
+  --muted: rgba(255, 255, 255, 0.05);
+  --muted-foreground: #a1a1aa;
+  --grid-line: rgba(255, 255, 255, 0.015);
+}
+
+:root {
+  --grid-line: rgba(0, 0, 0, 0.025);
 }
 
 body {

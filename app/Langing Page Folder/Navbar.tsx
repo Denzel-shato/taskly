@@ -13,7 +13,7 @@ const navLinks = [
 ];
 
 /* Premium SVG Logo */
-function TasklyLogo() {
+ export function TasklyLogo() {
   return (
     <div className="relative w-10 h-10 rounded-2xl overflow-hidden flex-shrink-0">
       <svg
@@ -30,9 +30,10 @@ function TasklyLogo() {
             y2="48"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#22D3EE" />
-            <stop offset="0.5" stopColor="#6366F1" />
-            <stop offset="1" stopColor="#A855F7" />
+            {/* Clean blue gradient */}
+            <stop stopColor="#38BDF8" />
+            <stop offset="0.55" stopColor="#2563EB" />
+            <stop offset="1" stopColor="#1D4ED8" />
           </linearGradient>
         </defs>
 
@@ -45,19 +46,18 @@ function TasklyLogo() {
 
         <path
           d="M14 15H34V20H27V34H21V20H14V15Z"
-          fill="#07070B"
+          fill="#07111F"
         />
 
         <path
           d="M27 20L34 27V34H27V20Z"
-          fill="#0F172A"
-          opacity="0.22"
+          fill="#FFFFFF"
+          opacity="0.08"
         />
       </svg>
     </div>
   );
 }
-
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 

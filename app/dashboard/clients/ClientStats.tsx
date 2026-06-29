@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Users, UserCheck, Clock, DollarSign } from "lucide-react";
+
+interface StatCardProps {
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  icon: React.ElementType;
+  trend: string;
+  trendUp: boolean;
+  delay: number;
+  format?: "number" | "currency";
+}
+
+function useCountUp(target: number, duration = 1200, start = false) {
+  const [count, setCount] = useState(0);
+  const raf = useRef<number>(0);
+
+  useEffect(() => {
+    if (!start) return;
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.round(target * eased));
+      if (progress < 1) raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, [target, duration, start]);
+
+  return count;
+}
+
+function StatCard({
+  label,
+  value,
+  prefix = "",
+  icon: Icon,
+  trend,
+  trendUp,
+  delay,
+  format = "number",
+}: StatCardProps) {
+  const [visible, setVisible] = useState(false);
+  const count = useCountUp(value, 1000, visible);
+
+  const display =
+    format === "currency"
+      ? `${prefix}${count >= 1000 ? `${(count / 1000).toFixed(count % 1000 === 0 ? 0 : 1)}k` : count}`
+      : `${prefix}${count}`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
+      onAnimationComplete={() => setVisible(true)}
+      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm shadow-black/5 backdrop-blur-xl"
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--muted)]">
+          <Icon className="h-[17px] w-[17px] text-[var(--muted-foreground)]" />
+        </div>
+        <span
+          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+            trendUp
+              ? "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400"
+              : "bg-rose-500/10 text-rose-600 dark:bg-rose-400/10 dark:text-rose-400"
+          }`}
+        >
+          {trend}
+        </span>
+      </div>
+
+      <p className="mt-4 text-[26px] font-semibold tracking-tight text-[var(--foreground)]">
+        {display}
+      </p>
+      <p className="mt-0.5 text-[12.5px] text-[var(--muted-foreground)]">{label}</p>
+    </motion.div>
+  );
+}
+
+interface ClientStatsProps {
+  total: number;
+  active: number;
+  pending: number;
+  totalRevenue: number;
+}
+
+export default function ClientStats({ total, active, pending, totalRevenue }: ClientStatsProps) {
+  const stats: StatCardProps[] = [
+    {
+      label: "Total Clients",
+      value: total,
+      icon: Users,
+      trend: "+2 this month",
+      trendUp: true,
+      delay: 0.05,
+      format: "number",
+    },
+    {
+      label: "Active Clients",
+      value: active,
+      icon: UserCheck,
+      trend: `${Math.round((active / total) * 100)}% of total`,
+      trendUp: true,
+      delay: 0.1,
+      format: "number",
+    },
+    {
+      label: "Pending Clients",
+      value: pending,
+      icon: Clock,
+      trend: "Needs follow-up",
+      trendUp: false,
+      delay: 0.15,
+      format: "number",
+    },
+    {
+      label: "Lifetime Revenue",
+      value: totalRevenue,
+      prefix: "$",
+      icon: DollarSign,
+      trend: "+18% vs last year",
+      trendUp: true,
+      delay: 0.2,
+      format: "currency",
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {stats.map((s) => (
+        <StatCard key={s.label} {...s} />
+      ))}
+    </div>
+  );
+}

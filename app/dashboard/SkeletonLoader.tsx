@@ -8,18 +8,18 @@ export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg bg-white/[0.06]",
+        "relative overflow-hidden rounded-lg bg-[var(--muted)]",
         className
       )}
     >
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.8s_infinite] bg-gradient-to-r from-transparent via-[var(--border)] to-transparent" />
     </div>
   );
 }
 
 export function StatCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
       <div className="flex items-center justify-between">
         <Skeleton className="h-9 w-9 rounded-xl" />
         <Skeleton className="h-5 w-14 rounded-full" />
@@ -46,9 +46,9 @@ export function RowSkeleton() {
 
 export function CardSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
       <Skeleton className="h-4 w-32 mb-5" />
-      <div className="divide-y divide-white/[0.06]">
+      <div className="divide-y divide-[var(--border)]">
         {Array.from({ length: rows }).map((_, i) => (
           <RowSkeleton key={i} />
         ))}

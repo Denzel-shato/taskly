@@ -32,11 +32,11 @@ export default function TaskCard({ tasks: initialTasks }: TaskCardProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-xl shadow-black/20 backdrop-blur-xl"
+      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-xl shadow-black/10 dark:shadow-black/20 backdrop-blur-xl"
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-[14.5px] font-semibold text-white">Upcoming Tasks</h3>
-        <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11.5px] text-gray-400">
+        <h3 className="text-[14.5px] font-semibold text-[var(--foreground)]">Upcoming Tasks</h3>
+        <span className="rounded-full bg-[var(--muted)] px-2.5 py-1 text-[11.5px] text-[var(--muted-foreground)]">
           {remaining} left
         </span>
       </div>
@@ -52,14 +52,14 @@ export default function TaskCard({ tasks: initialTasks }: TaskCardProps) {
           {tasks.map((task) => (
             <li
               key={task.id}
-              className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-white/[0.03]"
+              className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--muted)]"
             >
               <button
                 onClick={() => toggleTask(task.id)}
                 className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors duration-200 ${
                   task.completed
                     ? "border-cyan-400 bg-gradient-to-br from-blue-500 to-cyan-400"
-                    : "border-white/20 hover:border-white/40"
+                    : "border-[var(--border)] hover:border-[var(--muted-foreground)]"
                 }`}
                 aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}
               >
@@ -84,14 +84,16 @@ export default function TaskCard({ tasks: initialTasks }: TaskCardProps) {
               <div className="min-w-0 flex-1">
                 <p
                   className={`truncate text-[13px] transition-colors ${
-                    task.completed ? "text-gray-500 line-through" : "text-gray-200"
+                    task.completed
+                      ? "text-[var(--muted-foreground)] line-through"
+                      : "text-[var(--foreground)]"
                   }`}
                 >
                   {task.title}
                 </p>
               </div>
 
-              <span className="shrink-0 text-[11.5px] text-gray-500">
+              <span className="shrink-0 text-[11.5px] text-[var(--muted-foreground)]">
                 {task.dueDate}
               </span>
             </li>

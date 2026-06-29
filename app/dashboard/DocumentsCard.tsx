@@ -17,10 +17,10 @@ const kindIcon: Record<DocumentKind, typeof FileText> = {
 };
 
 const kindColor: Record<DocumentKind, string> = {
-  pdf: "text-rose-300 bg-rose-400/10",
-  doc: "text-blue-300 bg-blue-400/10",
-  sheet: "text-emerald-300 bg-emerald-400/10",
-  image: "text-amber-300 bg-amber-400/10",
+  pdf: "text-rose-500 bg-rose-500/10",
+  doc: "text-blue-500 bg-blue-500/10",
+  sheet: "text-emerald-500 bg-emerald-500/10",
+  image: "text-amber-500 bg-amber-500/10",
 };
 
 export default function DocumentsCard({ documents }: DocumentsCardProps) {
@@ -29,9 +29,9 @@ export default function DocumentsCard({ documents }: DocumentsCardProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-xl shadow-black/20 backdrop-blur-xl"
+      className="rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/10 backdrop-blur-xl"
     >
-      <h3 className="text-[14.5px] font-semibold text-white">Latest Documents</h3>
+      <h3 className="text-[14.5px] font-semibold text-foreground">Latest Documents</h3>
 
       {documents.length === 0 ? (
         <EmptyState
@@ -46,7 +46,7 @@ export default function DocumentsCard({ documents }: DocumentsCardProps) {
             return (
               <div
                 key={doc.id}
-                className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-white/[0.03]"
+                className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted"
               >
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${kindColor[doc.kind]}`}
@@ -54,10 +54,10 @@ export default function DocumentsCard({ documents }: DocumentsCardProps) {
                   <Icon className="h-[16px] w-[16px]" strokeWidth={1.9} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-gray-200">
+                  <p className="truncate text-[13px] font-medium text-foreground">
                     {doc.name}
                   </p>
-                  <p className="text-[11.5px] text-gray-500">
+                  <p className="text-[11.5px] text-muted-foreground">
                     {doc.size} · {doc.updatedAt}
                   </p>
                 </div>

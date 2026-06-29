@@ -26,17 +26,17 @@ export default function CalendarCard() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-xl shadow-black/20 backdrop-blur-xl"
+      className="rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/10 backdrop-blur-xl"
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-[14.5px] font-semibold text-white">
+        <h3 className="text-[14.5px] font-semibold text-foreground">
           {monthLabel} {year}
         </h3>
         <div className="flex items-center gap-1">
-          <button className="flex h-6 w-6 items-center justify-center rounded-md text-gray-500 hover:bg-white/5 hover:text-white">
+          <button className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
-          <button className="flex h-6 w-6 items-center justify-center rounded-md text-gray-500 hover:bg-white/5 hover:text-white">
+          <button className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -44,7 +44,7 @@ export default function CalendarCard() {
 
       <div className="mt-4 grid grid-cols-7 gap-y-2 text-center">
         {weekdays.map((day, i) => (
-          <span key={i} className="text-[11px] font-medium text-gray-500">
+          <span key={i} className="text-[11px] font-medium text-muted-foreground">
             {day}
           </span>
         ))}
@@ -58,7 +58,7 @@ export default function CalendarCard() {
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-[12px] transition-colors ${
                   day === todayDate
                     ? "bg-gradient-to-br from-blue-500 to-cyan-400 font-semibold text-white shadow-md shadow-blue-500/30"
-                    : "text-gray-400 hover:bg-white/5 hover:text-white"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {day}

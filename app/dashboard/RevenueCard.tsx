@@ -22,20 +22,20 @@ export default function RevenueCard({ data }: RevenueCardProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-xl shadow-black/20 backdrop-blur-xl"
+      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-xl shadow-black/10 dark:shadow-black/20 backdrop-blur-xl"
     >
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-[14.5px] font-semibold text-white">Revenue</h3>
-          <p className="mt-0.5 text-[12px] text-gray-500">Last 6 months</p>
+          <h3 className="text-[14.5px] font-semibold text-[var(--foreground)]">Revenue</h3>
+          <p className="mt-0.5 text-[12px] text-[var(--muted-foreground)]">Last 6 months</p>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-1 text-[11.5px] font-medium text-emerald-400">
+        <div className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-[11.5px] font-medium text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400">
           <TrendingUp className="h-3 w-3" />
           {growth}%
         </div>
       </div>
 
-      <p className="mt-4 text-[24px] font-semibold tracking-tight text-white">
+      <p className="mt-4 text-[24px] font-semibold tracking-tight text-[var(--foreground)]">
         ${(total * 1000).toLocaleString()}
       </p>
 
@@ -53,12 +53,16 @@ export default function RevenueCard({ data }: RevenueCardProps) {
                   className={`w-full rounded-md ${
                     isLast
                       ? "bg-gradient-to-t from-blue-500 to-cyan-400 shadow-lg shadow-blue-500/30"
-                      : "bg-white/10"
+                      : "bg-[var(--muted)]"
                   }`}
                 />
               </div>
               <span
-                className={`text-[11px] ${isLast ? "font-medium text-gray-300" : "text-gray-600"}`}
+                className={`text-[11px] ${
+                  isLast
+                    ? "font-medium text-[var(--foreground)]"
+                    : "text-[var(--muted-foreground)]"
+                }`}
               >
                 {point.month}
               </span>

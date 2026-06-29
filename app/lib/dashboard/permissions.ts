@@ -4,4 +4,12 @@ export const PERMISSIONS = {
   VIEW_CLIENTS: "view_clients",
   VIEW_PROJECTS: "view_projects",
   SEND_MESSAGES: "send_messages",
+  VIEW_PAYMENTS_CARD:"view_payments_card",
+  VIEW_TASKS: "view_tasks",
+  VIEW_PROJECTS_CARD:"view_projects_card",
+  VIEW_INVOICES: "view_invoices",
+  VIEW_PAYMENTS: "view_payments",
+  VIEW_ANALYTICS: "view_analytics",
+  VIEW_DOCUMENTS: "view_documents",
+  VIEW_ACTIVITY: "view_activity",
 } 

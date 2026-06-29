@@ -15,6 +15,8 @@ import { loginSchema, LoginSchema } from "./auth";
 
 import { useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
+import { TasklyLogo } from "@/app/Langing Page Folder/Navbar";
+
 
 
 // Single brand blue used consistently across both panels
@@ -115,7 +117,6 @@ export default function LoginPage() {
         }}
       />
 
-      {/* ─── Left: brand panel ─────────────────────────────────────────── */}
   
 
       {/* ─── Right: form panel ─────────────────────────────────────────── */}
@@ -127,7 +128,7 @@ export default function LoginPage() {
             className="h-8 w-8 rounded-lg flex items-center justify-center"
             style={{ backgroundColor: BLUE }}
           >
-            <Layers className="h-4 w-4 text-white" />
+<TasklyLogo/>
           </div>
           <span className="font-semibold text-[14px] text-foreground tracking-tight">
             Taskly

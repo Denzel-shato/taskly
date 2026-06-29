@@ -18,8 +18,8 @@ export default function DashboardLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="relative min-h-screen bg-[#06070d] text-white">
-      {/* Ambient background glows */}
+    <div className="relative min-h-screen bg-background text-foreground">
+      {/* Ambient background glows — decorative, intentionally fixed colors */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-40 left-1/4 h-[480px] w-[480px] rounded-full bg-blue-600/[0.08] blur-[120px]" />
         <div className="absolute top-1/3 -right-32 h-[420px] w-[420px] rounded-full bg-cyan-500/[0.07] blur-[120px]" />
@@ -28,7 +28,7 @@ export default function DashboardLayout({
           className="absolute inset-0 opacity-[0.4]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px)",
+              "linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px)",
             backgroundSize: "56px 56px",
           }}
         />
