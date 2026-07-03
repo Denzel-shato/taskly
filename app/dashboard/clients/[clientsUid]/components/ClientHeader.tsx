@@ -1,0 +1,134 @@
+// components/clients/ClientHeader.tsx
+"use client";
+
+import { Mail, MessageSquarePlus, MoreHorizontal, Pencil, Phone, Plus } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/Avatar";
+import { Badge } from "./ui/Badge";
+import { Button } from "./ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/DropDownMenu";
+import { formatDate, formatRelativeTime, getInitials } from "../lib/format";
+import type { Client, ClientStatus } from "../types/clients";
+import type { ClientPagePermissions } from "../lib/permissions/client-permissions";
+
+const STATUS_LABEL: Record<ClientStatus, string> = {
+  active: "Active",
+  inactive: "Inactive",
+  archived: "Archived",
+};
+
+// Maps to existing semantic tokens only — no ad hoc colors.
+const STATUS_VARIANT: Record<ClientStatus, "default" | "secondary" | "outline"> = {
+  active: "default",
+  inactive: "secondary",
+  archived: "outline",
+};
+
+interface ClientHeaderProps {
+  client: Client;
+  permissions: ClientPagePermissions;
+  onEdit?: () => void;
+  onSendMessage?: () => void;
+  onCreateProject?: () => void;
+  onArchive?: () => void;
+  onDeactivate?: () => void;
+  onDelete?: () => void;
+}
+
+export function ClientHeader({
+  client,
+  permissions,
+  onEdit,
+  onSendMessage,
+  onCreateProject,
+  onArchive,
+  onDeactivate,
+  onDelete,
+}: ClientHeaderProps) {
+  return (
+    <div className="flex flex-col gap-6 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <Avatar className="h-16 w-16 shrink-0 sm:h-20 sm:w-20">
+          <AvatarImage src={client.avatarUrl} alt={client.name} />
+          <AvatarFallback className="text-lg">{getInitials(client.name)}</AvatarFallback>
+        </Avatar>
+
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{client.name}</h1>
+            <Badge variant={STATUS_VARIANT[client.status]}>{STATUS_LABEL[client.status]}</Badge>
+          </div>
+          {client.company && <p className="text-sm text-muted-foreground">{client.company}</p>}
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              {client.email}
+            </span>
+            {client.phone && (
+              <span className="inline-flex items-center gap-1.5">
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                {client.phone}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>Client since {formatDate(client.createdAt)}</span>
+            {client.lastActiveAt && <span>Last active {formatRelativeTime(client.lastActiveAt)}</span>}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {permissions.canEditClient && (
+          <Button variant="outline" size="sm" onClick={onEdit}>
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+            Edit Client
+          </Button>
+        )}
+        {permissions.canSendMessage && (
+          <Button variant="outline" size="sm" onClick={onSendMessage}>
+            <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+            Send Message
+          </Button>
+        )}
+        {permissions.canCreateProject && (
+          <Button size="sm" onClick={onCreateProject}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Create Project
+          </Button>
+        )}
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" aria-label="More actions">
+              <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {permissions.canArchiveClient && (
+              <DropdownMenuItem onClick={onArchive}>Archive Client</DropdownMenuItem>
+            )}
+            {permissions.canDeactivateClient && (
+              <DropdownMenuItem onClick={onDeactivate}>Deactivate</DropdownMenuItem>
+            )}
+            {permissions.canDeleteClient && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onDelete} className="text-danger focus:text-danger">
+                  Delete
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  );
+}

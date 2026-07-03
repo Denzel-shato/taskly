@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Sidebar from "./Sidebar";
+// import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 
 interface DashboardLayoutProps {
@@ -35,7 +35,7 @@ export default function DashboardLayout({
       </div>
 
       <div className="relative z-10 flex">
-        <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+        {/* <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} /> */}
 
         <div className="flex min-h-screen flex-1 flex-col">
           <Navbar

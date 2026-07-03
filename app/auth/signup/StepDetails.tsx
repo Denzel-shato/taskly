@@ -70,9 +70,9 @@ const onError = (errors: any) => {
 
     try {
       await signup({
-        email: data.email,
-        password: data.password,
-        fullName: data.fullName,
+        email: data.email.trim().toLocaleLowerCase(),
+        password: data.password.trim(),
+        fullName: data.fullName.trim(),
 
         accountType: role,
 

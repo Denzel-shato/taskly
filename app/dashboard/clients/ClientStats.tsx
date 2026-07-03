@@ -8,7 +8,6 @@ interface StatCardProps {
   label: string;
   value: number;
   prefix?: string;
-  suffix?: string;
   icon: React.ElementType;
   trend: string;
   trendUp: boolean;
@@ -91,16 +90,34 @@ interface ClientStatsProps {
   active: number;
   pending: number;
   totalRevenue: number;
+  /** New clients added since the start of the current calendar month */
+  newThisMonth: number;
+  /** Same period last year's revenue, used to compute YoY growth */
+  revenueLastYear: number;
 }
 
-export default function ClientStats({ total, active, pending, totalRevenue }: ClientStatsProps) {
+export default function ClientStats({
+  total,
+  active,
+  pending,
+  totalRevenue,
+  newThisMonth,
+  revenueLastYear,
+}: ClientStatsProps) {
+  const activePct = total > 0 ? Math.round((active / total) * 100) : 0;
+
+  const revenueGrowthPct =
+    revenueLastYear > 0
+      ? Math.round(((totalRevenue - revenueLastYear) / revenueLastYear) * 100)
+      : null;
+
   const stats: StatCardProps[] = [
     {
       label: "Total Clients",
       value: total,
       icon: Users,
-      trend: "+2 this month",
-      trendUp: true,
+      trend: `${newThisMonth >= 0 ? "+" : ""}${newThisMonth} this month`,
+      trendUp: newThisMonth >= 0,
       delay: 0.05,
       format: "number",
     },
@@ -108,8 +125,8 @@ export default function ClientStats({ total, active, pending, totalRevenue }: Cl
       label: "Active Clients",
       value: active,
       icon: UserCheck,
-      trend: `${Math.round((active / total) * 100)}% of total`,
-      trendUp: true,
+      trend: `${activePct}% of total`,
+      trendUp: activePct >= 50,
       delay: 0.1,
       format: "number",
     },
@@ -117,8 +134,8 @@ export default function ClientStats({ total, active, pending, totalRevenue }: Cl
       label: "Pending Clients",
       value: pending,
       icon: Clock,
-      trend: "Needs follow-up",
-      trendUp: false,
+      trend: pending > 0 ? "Needs follow-up" : "All caught up",
+      trendUp: pending === 0,
       delay: 0.15,
       format: "number",
     },
@@ -127,8 +144,11 @@ export default function ClientStats({ total, active, pending, totalRevenue }: Cl
       value: totalRevenue,
       prefix: "$",
       icon: DollarSign,
-      trend: "+18% vs last year",
-      trendUp: true,
+      trend:
+        revenueGrowthPct === null
+          ? "No data for last year"
+          : `${revenueGrowthPct >= 0 ? "+" : ""}${revenueGrowthPct}% vs last year`,
+      trendUp: revenueGrowthPct === null ? true : revenueGrowthPct >= 0,
       delay: 0.2,
       format: "currency",
     },
