@@ -72,7 +72,7 @@
     /* Decorative tokens only used in dark glow/grid backgrounds */
     --grid-line: rgba(255, 255, 255, 0.015);
     
-    --primary: 217 91% 60%;
+    --primary: #3B82F6;
     --primary-foreground: #06070d;
  
     --secondary: rgba(255, 255, 255, 0.06);

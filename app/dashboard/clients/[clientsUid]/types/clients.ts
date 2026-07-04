@@ -1,37 +1,70 @@
 // lib/types/client.ts
 //
-// Shared types for the Client Profile page (dashboard/clients/[clientUid]).
-// These mirror the eventual Firestore document shapes. No Firebase logic
-// lives here — this file is pure data contracts so the UI can be built
-// against mocks and wired to Firestore later with no shape changes.
+// Shared types for the Client Profile page (dashboard/clients/[clientsUid]).
+// These mirror the real `agencyClients` Firestore collection (see
+// AgencyClientDocument) plus a set of OPTIONAL profile fields that don't
+// exist at creation time but can be filled in later via Edit Client — the
+// "quick add, flesh out later" pattern. No Firebase logic lives here.
 
-export type ClientStatus = "active" | "inactive" | "archived";
+export type ClientStatus = "active" | "pending";
 
 export interface Client {
+  /** Firestore doc id for the agencyClients document. */
   uid: string;
+  /** Linked auth account, if the client has one yet. Mirrors clientUserId. */
+  userId?: string | null;
+
   name: string;
-  company?: string;
   email: string;
+  company?: string;
   phone?: string;
   avatarUrl?: string;
   status: ClientStatus;
+  notes?: string;
+
+  // --- Profile-extension fields ---
+  // Not part of the minimal creation-time schema (CreateAgencyClientInput).
+  // Optional and filled in later via Edit Client. Persisting these requires
+  // either extending the agencyClients document or a linked sub-document —
+  // flagging that as a decision point rather than assuming.
   address?: string;
   website?: string;
   timezone?: string;
   industry?: string;
-  notes?: string;
   tags?: string[];
   accountManager?: {
     uid: string;
     name: string;
     avatarUrl?: string;
   };
-  healthScore?: number; // 0-100
+  healthScore?: number; // 0-100, system-computed — not user-editable
+
   createdAt: Date; // "Client since"
   lastActiveAt?: Date;
+  activatedAt?: Date | null; // when status flipped from pending -> active
 }
 
-export type ProjectStatus = "upcoming" | "in_progress" | "completed" | "cancelled" | "archived";
+/** Editable fields for the Edit Client dialog. Mirrors UpdateAgencyClientInput
+ *  plus the optional profile-extension fields. Email/status/linking are
+ *  system-managed and excluded — not user-editable here. */
+export interface UpdateClientInput {
+  name?: string;
+  company?: string;
+  phone?: string;
+  notes?: string;
+  address?: string;
+  website?: string;
+  timezone?: string;
+  industry?: string;
+  tags?: string[];
+}
+
+export type ProjectStatus =
+  | "upcoming"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "archived";
 export type ProjectPriority = "low" | "medium" | "high" | "urgent";
 
 export interface ClientProject {
