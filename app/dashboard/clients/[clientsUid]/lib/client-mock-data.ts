@@ -15,7 +15,7 @@ import type {
   FinancialSummary,
   Invoice,
   ProjectProgressSummary,
-} from "../types/clients";
+} from "../types/client";
 
 function daysAgo(n: number): Date {
   const d = new Date();
@@ -103,6 +103,20 @@ const mockInvoices: Invoice[] = [
     uid: "inv_001",
     clientUid: "client_001",
     number: "INV-1042",
+    lineItems: [
+      {
+        uid: "li_001",
+        description: "Brand strategy workshop",
+        quantity: 1,
+        unitPrice: 3200,
+      },
+      {
+        uid: "li_002",
+        description: "Logo design — 3 concepts",
+        quantity: 1,
+        unitPrice: 5000,
+      },
+    ],
     amount: 8200,
     currency: "USD",
     status: "paid",
@@ -114,9 +128,17 @@ const mockInvoices: Invoice[] = [
     uid: "inv_002",
     clientUid: "client_001",
     number: "INV-1058",
+    lineItems: [
+      {
+        uid: "li_003",
+        description: "Homepage redesign — March",
+        quantity: 1,
+        unitPrice: 5400,
+      },
+    ],
     amount: 5400,
     currency: "USD",
-    status: "pending",
+    status: "sent",
     issuedDate: daysAgo(12),
     dueDate: daysFromNow(3),
   },
@@ -124,9 +146,17 @@ const mockInvoices: Invoice[] = [
     uid: "inv_003",
     clientUid: "client_001",
     number: "INV-1049",
+    lineItems: [
+      {
+        uid: "li_004",
+        description: "Monthly retainer — February",
+        quantity: 1,
+        unitPrice: 3100,
+      },
+    ],
     amount: 3100,
     currency: "USD",
-    status: "overdue",
+    status: "sent", // dueDate is in the past -> table will display this as "Overdue" automatically
     issuedDate: daysAgo(35),
     dueDate: daysAgo(5),
   },
@@ -134,13 +164,27 @@ const mockInvoices: Invoice[] = [
     uid: "inv_004",
     clientUid: "client_001",
     number: "INV-1063",
+    lineItems: [
+      {
+        uid: "li_005",
+        description: "Design hours",
+        quantity: 20,
+        unitPrice: 150,
+      },
+      {
+        uid: "li_006",
+        description: "Hosting — annual",
+        quantity: 1,
+        unitPrice: 3000,
+      },
+    ],
     amount: 6000,
     currency: "USD",
     status: "draft",
-    issuedDate: daysAgo(1),
     dueDate: daysFromNow(30),
   },
 ];
+ 
 
 const mockActivity: ClientActivity[] = [
   {
@@ -156,7 +200,7 @@ const mockActivity: ClientActivity[] = [
     clientUid: "client_001",
     type: "task_completed",
     actor: { uid: "u1", name: "Priya Sharma" },
-    description: "Completed \"Homepage hero exploration\"",
+    description: 'Completed "Homepage hero exploration"',
     createdAt: daysAgo(2),
   },
   {
@@ -180,7 +224,7 @@ const mockActivity: ClientActivity[] = [
     clientUid: "client_001",
     type: "project_created",
     actor: { uid: "u9", name: "Jordan Lee" },
-    description: "Created \"Internal Dashboard Audit\"",
+    description: 'Created "Internal Dashboard Audit"',
     createdAt: daysAgo(5),
   },
 ];
@@ -248,7 +292,9 @@ const mockProjectProgress: ProjectProgressSummary = {
  *   ...
  * Keep the return type identical so no component changes are required.
  */
-export async function getClientProfile(clientUid: string): Promise<ClientProfileData | null> {
+export async function getClientProfile(
+  clientUid: string
+): Promise<ClientProfileData | null> {
   // Simulates a not-found client for any uid not equal to the mock's uid,
   // so the page's not-found handling can be exercised.
   if (clientUid !== mockClient.uid) {

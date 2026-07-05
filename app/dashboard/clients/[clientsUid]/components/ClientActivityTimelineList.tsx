@@ -9,7 +9,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { ActivityType, ClientActivity } from "../types/clients";
+import type { ActivityType, ClientActivity } from "../types/client";
 import { formatRelativeTime } from "../lib/format";
 
 const ACTIVITY_ICON: Record<ActivityType, LucideIcon> = {
@@ -40,8 +40,12 @@ interface ClientActivityTimelineListProps {
   activity: ClientActivity[];
 }
 
-export function ClientActivityTimelineList({ activity }: ClientActivityTimelineListProps) {
-  const sorted = [...activity].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+export function ClientActivityTimelineList({
+  activity,
+}: ClientActivityTimelineListProps) {
+  const sorted = [...activity].sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+  );
 
   return (
     <ul className="space-y-0">
@@ -50,17 +54,34 @@ export function ClientActivityTimelineList({ activity }: ClientActivityTimelineL
         const isLast = index === sorted.length - 1;
         return (
           <li key={item.uid} className="relative flex gap-3 pb-6 last:pb-0">
-            {!isLast && <span className="absolute left-[15px] top-8 h-[calc(100%-1.5rem)] w-px bg-border" aria-hidden="true" />}
+            {!isLast && (
+              <span
+                className="absolute left-[15px] top-8 h-[calc(100%-1.5rem)] w-px bg-border"
+                aria-hidden="true"
+              />
+            )}
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
-              <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <Icon
+                className="h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
             </div>
             <div className="flex-1 space-y-0.5 pt-1">
               <p className="text-sm text-foreground">
                 <span className="font-medium">{ACTIVITY_LABEL[item.type]}</span>
-                <span className="text-muted-foreground"> by {item.actor.name}</span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  by {item.actor.name}
+                </span>
               </p>
-              {item.description && <p className="text-sm text-muted-foreground">{item.description}</p>}
-              <p className="text-xs text-muted-foreground">{formatRelativeTime(item.createdAt)}</p>
+              {item.description && (
+                <p className="text-sm text-muted-foreground">
+                  {item.description}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {formatRelativeTime(item.createdAt)}
+              </p>
             </div>
           </li>
         );

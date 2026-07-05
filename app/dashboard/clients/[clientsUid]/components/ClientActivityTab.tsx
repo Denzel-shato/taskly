@@ -9,7 +9,7 @@ import { Activity as ActivityIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/Card";
 import { EmptyState } from "./EmptyState";
 import { ClientActivityTimelineList } from "./ClientActivityTimelineList";
-import type { ClientActivity } from "../types/clients";
+import type { ClientActivity } from "../types/client";
 
 interface ClientActivityTabProps {
   activity: ClientActivity[];

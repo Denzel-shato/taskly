@@ -23,7 +23,7 @@ import { Input } from "./ui/Input";
 import { Textarea } from "./ui/TextArea";
 import { Label } from "./ui/Label";
 import { updateClient } from "../lib/client-mutations";
-import type { Client, UpdateClientInput } from "../types/clients";
+import type { Client, UpdateClientInput } from "../types/client";
 
 interface EditClientDialogProps {
   client: Client;

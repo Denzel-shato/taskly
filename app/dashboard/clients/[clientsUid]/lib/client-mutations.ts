@@ -17,7 +17,7 @@
 // Keep the input/return shape identical so EditClientDialog doesn't need
 // to change when this is wired to Firestore.
 
-import type { Client, UpdateClientInput } from "../types/clients";
+import type { Client, UpdateClientInput } from "../types/client";
 
 /**
  * Updates a client's editable fields and returns the merged result.

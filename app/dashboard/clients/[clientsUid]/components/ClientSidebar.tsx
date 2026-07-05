@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback } from "./ui/Avatar";
 import { Progress } from "./ui/Progress";
 import { EmptyState } from "./EmptyState";
 import { formatDate, getInitials } from "../lib/format";
-import type { Client, ClientFile, ClientProject } from "../types/clients";
+import type { Client, ClientFile, ClientProject } from "../types/client";
 
 interface ClientSidebarProps {
   client: Client;
@@ -35,10 +35,18 @@ function formatFileSize(bytes: number): string {
   return `${(kb / 1024).toFixed(1)} MB`;
 }
 
-export function ClientSidebar({ client, files, projects, onSendMessage, onCall }: ClientSidebarProps) {
+export function ClientSidebar({
+  client,
+  files,
+  projects,
+  onSendMessage,
+  onCall,
+}: ClientSidebarProps) {
   const upcomingDeadlines = [...projects]
-    .filter((p) => p.dueDate && p.status !== "completed" && p.status !== "cancelled")
-    .sort((a, b) => (a.dueDate!.getTime() - b.dueDate!.getTime()))
+    .filter(
+      (p) => p.dueDate && p.status !== "completed" && p.status !== "cancelled"
+    )
+    .sort((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime())
     .slice(0, 4);
 
   const recentFiles = [...files]
@@ -55,7 +63,11 @@ export function ClientSidebar({ client, files, projects, onSendMessage, onCall }
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <span className={`text-2xl font-semibold ${healthTone(client.healthScore)}`}>
+              <span
+                className={`text-2xl font-semibold ${healthTone(
+                  client.healthScore
+                )}`}
+              >
                 {client.healthScore}
               </span>
               <span className="text-xs text-muted-foreground">out of 100</span>
@@ -71,12 +83,22 @@ export function ClientSidebar({ client, files, projects, onSendMessage, onCall }
           <CardTitle className="text-sm">Quick Contact</CardTitle>
         </CardHeader>
         <CardContent className="flex gap-2">
-          <Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={onSendMessage}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1 gap-1.5"
+            onClick={onSendMessage}
+          >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             Message
           </Button>
           {client.phone && (
-            <Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={onCall}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 gap-1.5"
+              onClick={onCall}
+            >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               Call
             </Button>
@@ -92,10 +114,14 @@ export function ClientSidebar({ client, files, projects, onSendMessage, onCall }
           </CardHeader>
           <CardContent className="flex items-center gap-2.5">
             <Avatar className="h-8 w-8">
-              <AvatarFallback className="text-xs">{getInitials(client.accountManager.name)}</AvatarFallback>
+              <AvatarFallback className="text-xs">
+                {getInitials(client.accountManager.name)}
+              </AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-sm font-medium text-foreground">{client.accountManager.name}</p>
+              <p className="text-sm font-medium text-foreground">
+                {client.accountManager.name}
+              </p>
               <p className="text-xs text-muted-foreground">Account Manager</p>
             </div>
           </CardContent>
@@ -109,15 +135,24 @@ export function ClientSidebar({ client, files, projects, onSendMessage, onCall }
         </CardHeader>
         <CardContent>
           {upcomingDeadlines.length === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">No upcoming deadlines.</p>
+            <p className="py-2 text-sm text-muted-foreground">
+              No upcoming deadlines.
+            </p>
           ) : (
             <ul className="space-y-3">
               {upcomingDeadlines.map((project) => (
                 <li key={project.uid} className="flex items-start gap-2.5">
-                  <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <CalendarClock
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-foreground">{project.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatDate(project.dueDate)}</p>
+                    <p className="truncate text-sm text-foreground">
+                      {project.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatDate(project.dueDate)}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -142,10 +177,17 @@ export function ClientSidebar({ client, files, projects, onSendMessage, onCall }
             <ul className="space-y-3">
               {recentFiles.map((file) => (
                 <li key={file.uid} className="flex items-start gap-2.5">
-                  <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <FileText
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-foreground">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatFileSize(file.sizeBytes)}</p>
+                    <p className="truncate text-sm text-foreground">
+                      {file.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatFileSize(file.sizeBytes)}
+                    </p>
                   </div>
                 </li>
               ))}

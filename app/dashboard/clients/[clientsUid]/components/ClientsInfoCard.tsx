@@ -1,6 +1,6 @@
 // components/clients/ClientInfoCard.tsx
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/Card";
-import type { Client } from "../types/clients";
+import type { Client } from "../types/client";
 
 interface ClientInfoCardProps {
   client: Client;
@@ -10,7 +10,9 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium text-foreground">{value || "—"}</span>
+      <span className="text-right font-medium text-foreground">
+        {value || "—"}
+      </span>
     </div>
   );
 }
@@ -33,7 +35,9 @@ export function ClientInfoCard({ client }: ClientInfoCardProps) {
         {client.notes && (
           <div className="pt-3">
             <p className="mb-1 text-sm text-muted-foreground">Notes</p>
-            <p className="text-sm leading-relaxed text-foreground">{client.notes}</p>
+            <p className="text-sm leading-relaxed text-foreground">
+              {client.notes}
+            </p>
           </div>
         )}
       </CardContent>

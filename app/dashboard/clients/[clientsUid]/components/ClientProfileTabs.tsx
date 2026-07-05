@@ -4,18 +4,29 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/Tabs";
 import { ClientOverview } from "./ClientOverview";
 import { ClientProjectsTable } from "./ClientProjectsTable";
-import { ClientInvoicesTable } from "./ClientInvoiceTable";
+import { ClientInvoicesTable } from "./ClientInvoicesTable";
 import { ClientActivityTimelineList } from "./ClientActivityTimelineList";
 import { ClientNotes } from "./ClientNotes";
-import type { ClientProfileData } from "../types/clients";
+import type { ClientProfileData, Invoice } from "../types/client";
 import type { ClientPagePermissions } from "../lib/permissions/client-permissions";
 
 interface ClientProfileTabsProps {
   data: ClientProfileData;
   permissions: ClientPagePermissions;
+  onAddNote?: (content: string) => void;
+  onCreateInvoice?: () => void;
+  onSendInvoice?: (invoice: Invoice) => void | Promise<void>;
+  onMarkInvoiceAsPaid?: (invoice: Invoice) => void | Promise<void>;
 }
 
-export function ClientProfileTabs({ data, permissions }: ClientProfileTabsProps) {
+export function ClientProfileTabs({
+  data,
+  permissions,
+  onAddNote,
+  onCreateInvoice,
+  onSendInvoice,
+  onMarkInvoiceAsPaid,
+}: ClientProfileTabsProps) {
   return (
     <Tabs defaultValue="overview" className="w-full">
       <TabsList>
@@ -31,11 +42,20 @@ export function ClientProfileTabs({ data, permissions }: ClientProfileTabsProps)
       </TabsContent>
 
       <TabsContent value="projects" className="animate-in fade-in duration-200">
-        <ClientProjectsTable projects={data.projects} permissions={permissions} />
+        <ClientProjectsTable
+          projects={data.projects}
+          permissions={permissions}
+        />
       </TabsContent>
 
       <TabsContent value="invoices" className="animate-in fade-in duration-200">
-        <ClientInvoicesTable invoices={data.invoices} permissions={permissions} />
+        <ClientInvoicesTable
+          invoices={data.invoices}
+          permissions={permissions}
+          onCreateInvoice={onCreateInvoice}
+          onSendInvoice={onSendInvoice}
+          onMarkAsPaid={onMarkInvoiceAsPaid}
+        />
       </TabsContent>
 
       <TabsContent value="activity" className="animate-in fade-in duration-200">
@@ -43,7 +63,11 @@ export function ClientProfileTabs({ data, permissions }: ClientProfileTabsProps)
       </TabsContent>
 
       <TabsContent value="notes" className="animate-in fade-in duration-200">
-        <ClientNotes notes={data.notes} permissions={permissions} />
+        <ClientNotes
+          notes={data.notes}
+          permissions={permissions}
+          onAddNote={onAddNote}
+        />
       </TabsContent>
     </Tabs>
   );

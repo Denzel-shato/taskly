@@ -71,6 +71,7 @@ export interface ClientProject {
   uid: string;
   clientUid: string;
   name: string;
+  description?: string;
   status: ProjectStatus;
   priority: ProjectPriority;
   progress: number; // 0-100
@@ -80,16 +81,27 @@ export interface ClientProject {
   createdAt: Date;
 }
 
-export type InvoiceStatus = "paid" | "pending" | "overdue" | "draft";
+export type InvoiceStatus = "draft" | "sent" | "paid";
+// "overdue" is a derived display state (status === "sent" && dueDate has
+// passed), not stored — see lib/invoice-helpers.ts.
+
+export interface InvoiceLineItem {
+  uid: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
 
 export interface Invoice {
   uid: string;
   clientUid: string;
   number: string; // e.g. "INV-1042"
-  amount: number;
+  lineItems: InvoiceLineItem[];
+  amount: number; // sum of lineItems
   currency: string; // e.g. "USD"
   status: InvoiceStatus;
-  issuedDate: Date;
+  notes?: string;
+  issuedDate?: Date; // only set once sent
   dueDate: Date;
   paidDate?: Date;
 }

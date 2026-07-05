@@ -5,7 +5,7 @@ import { ProjectProgressCard } from "./ProjectProgressCard";
 import { FinancialSummary } from "./FinancialSummary";
 import { ClientActivityTimelineList } from "./ClientActivityTimelineList";
 import { EmptyState } from "./EmptyState";
-import type { ClientProfileData } from "../types/clients";
+import type { ClientProfileData } from "../types/client";
 import { ClientInfoCard } from "./ClientsInfoCard";
 
 interface ClientOverviewProps {

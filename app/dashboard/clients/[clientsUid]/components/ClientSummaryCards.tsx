@@ -1,9 +1,17 @@
 // components/clients/ClientSummaryCards.tsx
-import { CheckCircle2, Clock, DollarSign, FolderKanban, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  FolderKanban,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "./ui/Card";
 import { formatCurrency } from "../lib/format";
-import type { ClientProfileData } from "../types/clients";
+import type { ClientProfileData } from "../types/client";
 
 interface KpiCardProps {
   icon: LucideIcon;
@@ -18,7 +26,9 @@ function KpiCard({ icon: Icon, label, value, trend }: KpiCardProps) {
       <CardContent className="flex items-start justify-between gap-3 p-4">
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="text-2xl font-semibold tracking-tight text-foreground">{value}</p>
+          <p className="text-2xl font-semibold tracking-tight text-foreground">
+            {value}
+          </p>
           {trend && (
             <p
               className={
@@ -49,12 +59,26 @@ interface ClientSummaryCardsProps {
 
 export function ClientSummaryCards({ data }: ClientSummaryCardsProps) {
   const { projects, financials, projectProgress } = data;
-  const tasksCompleted = projects.filter((p) => p.status === "completed").length;
+  const tasksCompleted = projects.filter(
+    (p) => p.status === "completed"
+  ).length;
 
   const cards: KpiCardProps[] = [
-    { icon: FolderKanban, label: "Total Projects", value: String(projects.length) },
-    { icon: CheckCircle2, label: "Completed Projects", value: String(projectProgress.completed) },
-    { icon: Clock, label: "Active Projects", value: String(projectProgress.inProgress) },
+    {
+      icon: FolderKanban,
+      label: "Total Projects",
+      value: String(projects.length),
+    },
+    {
+      icon: CheckCircle2,
+      label: "Completed Projects",
+      value: String(projectProgress.completed),
+    },
+    {
+      icon: Clock,
+      label: "Active Projects",
+      value: String(projectProgress.inProgress),
+    },
     {
       icon: DollarSign,
       label: "Revenue Generated",
@@ -65,9 +89,16 @@ export function ClientSummaryCards({ data }: ClientSummaryCardsProps) {
       icon: Wallet,
       label: "Outstanding Balance",
       value: formatCurrency(financials.outstanding, financials.currency),
-      trend: financials.outstanding > 0 ? { direction: "down", label: "needs attention" } : undefined,
+      trend:
+        financials.outstanding > 0
+          ? { direction: "down", label: "needs attention" }
+          : undefined,
     },
-    { icon: CheckCircle2, label: "Tasks Completed", value: String(tasksCompleted) },
+    {
+      icon: CheckCircle2,
+      label: "Tasks Completed",
+      value: String(tasksCompleted),
+    },
   ];
 
   return (
