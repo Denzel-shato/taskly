@@ -1,47 +1,52 @@
-// lib/mock/project-mutations.ts
+// lib/project-mutations.ts
 //
-// Temporary mock mutation layer. Replace the body of `createProject` with
-// a real Firestore write, e.g.:
-//
-//   const ref = await addDoc(collection(db, "projects"), {
-//     agencyId,
-//     clientId: input.clientId,
-//     name: input.name,
-//     description: input.description ?? "",
-//     status: "upcoming",
-//     priority: input.priority ?? "medium",
-//     progress: 0,
-//     assignedTeam: resolvedTeam, // denormalized snapshot, resolved below
-//     archived: false,
-//     dueDate: input.dueDate ? Timestamp.fromDate(input.dueDate) : null,
-//     createdAt: serverTimestamp(),
-//     updatedAt: serverTimestamp(),
-//     completedAt: null,
-//   });
-//
-// Team member resolution (userId -> {uid, name, avatarUrl} snapshot) would
-// come from a real members/agencyMembers lookup instead of MOCK_TEAM_DIRECTORY.
+// Real Firestore write. Team member resolution (userId -> name/avatar
+// snapshot) still comes from MOCK_TEAM_DIRECTORY since there's no real
+// members/agencyMembers collection yet — swap that lookup for a real one
+// when that collection exists. Everything else is a real addDoc.
 
+import {
+  collection,
+  addDoc,
+  Timestamp,
+  serverTimestamp,
+} from "firebase/firestore";
+import { db } from "../../../../lib/firebase/client";
 import { MOCK_TEAM_DIRECTORY } from "./team-directory";
 import type { CreateProjectInput } from "../types/project";
 import type { ClientProject } from "../types/client";
 
-let mockProjectCounter = 100;
-
 export async function createProject(
-  input: CreateProjectInput
+  input: CreateProjectInput,
+  agencyId: string
 ): Promise<ClientProject> {
-  // Simulates network latency so the dialog's saving state is visible.
-  await new Promise((resolve) => setTimeout(resolve, 400));
-
   const assignedTeam = (input.assignedTeam ?? [])
     .map((userId) => MOCK_TEAM_DIRECTORY.find((m) => m.uid === userId))
-    .filter((m): m is NonNullable<typeof m> => Boolean(m));
+    .filter((m): m is NonNullable<typeof m> => Boolean(m))
+    .map((m) => ({
+      userId: m.uid,
+      name: m.name,
+      avatarUrl: m.avatarUrl ?? null,
+    }));
 
-  mockProjectCounter += 1;
+  const docRef = await addDoc(collection(db, "projects"), {
+    agencyId,
+    clientId: input.clientId,
+    name: input.name,
+    description: input.description ?? "",
+    status: "upcoming",
+    priority: input.priority ?? "medium",
+    progress: 0,
+    assignedTeam,
+    archived: false,
+    dueDate: input.dueDate ? Timestamp.fromDate(input.dueDate) : null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    completedAt: null,
+  });
 
   return {
-    uid: `proj_${mockProjectCounter}`,
+    uid: docRef.id,
     clientUid: input.clientId,
     name: input.name,
     description: input.description,
@@ -49,7 +54,11 @@ export async function createProject(
     priority: input.priority ?? "medium",
     progress: 0,
     dueDate: input.dueDate,
-    assignedTeam,
+    assignedTeam: assignedTeam.map((m) => ({
+      uid: m.userId,
+      name: m.name,
+      avatarUrl: m.avatarUrl ?? undefined,
+    })),
     archived: false,
     createdAt: new Date(),
   };

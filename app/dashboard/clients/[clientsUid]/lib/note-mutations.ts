@@ -1,41 +1,47 @@
-// lib/mock/note-mutations.ts
+// lib/note-mutations.ts
 //
-// Temporary mock mutation layer. Replace the body of `createNote` with a
-// real Firestore write, e.g.:
-//
-//   await addDoc(collection(db, "notes"), {
-//     agencyId,
-//     clientId: input.clientId,
-//     authorId: currentUser.uid,
-//     authorName: currentUser.name,
-//     authorAvatarUrl: currentUser.avatarUrl ?? null,
-//     content: input.content,
-//     attachmentCount: 0,
-//     createdAt: serverTimestamp(),
-//     updatedAt: serverTimestamp(),
-//   });
-//
-// The author below is a placeholder — your app already has a currentUser
-// concept (see Navbar.tsx), so wire this to whatever provides that (an
-// auth context, a session hook, etc.) instead of a hardcoded stand-in.
+// Real Firestore write. Author info is passed in by the caller rather
+// than looked up in here — this function is a plain async utility, not a
+// React component/hook, so it can't call useAuthStore() itself (Rules of
+// Hooks). The caller (a component) reads the profile with the hook and
+// passes the result down.
 
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../../../../lib/firebase/client";
 import type { ClientNote } from "../types/client";
 import type { CreateNoteInput } from "../types/note";
 
-let mockNoteCounter = 100;
+export interface NoteAuthor {
+  uid: string;
+  name: string;
+  avatarUrl?: string | null;
+}
 
-const PLACEHOLDER_AUTHOR = { uid: "current_user", name: "You" };
-
-export async function createNote(input: CreateNoteInput): Promise<ClientNote> {
-  // Simulates network latency so the composer's saving state is visible.
-  await new Promise((resolve) => setTimeout(resolve, 350));
-
-  mockNoteCounter += 1;
+export async function createNote(
+  input: CreateNoteInput,
+  agencyId: string,
+  author: NoteAuthor
+): Promise<ClientNote> {
+  const docRef = await addDoc(collection(db, "notes"), {
+    agencyId,
+    clientId: input.clientId,
+    authorId: author.uid,
+    authorName: author.name,
+    authorAvatarUrl: author.avatarUrl ?? null,
+    content: input.content,
+    attachmentCount: 0,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
 
   return {
-    uid: `note_${mockNoteCounter}`,
+    uid: docRef.id,
     clientUid: input.clientId,
-    author: PLACEHOLDER_AUTHOR,
+    author: {
+      uid: author.uid,
+      name: author.name,
+      avatarUrl: author.avatarUrl ?? undefined,
+    },
     content: input.content,
     attachmentCount: 0,
     createdAt: new Date(),

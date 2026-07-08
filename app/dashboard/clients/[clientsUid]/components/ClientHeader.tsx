@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Mail,
   MessageSquarePlus,
@@ -42,7 +43,6 @@ interface ClientHeaderProps {
    *  truth (see ClientProfileClient) — this component holds no client
    *  state of its own. */
   onClientUpdated?: (updated: Client) => void;
-  onSendMessage?: () => void;
   onCreateProject?: () => void;
   onDelete?: () => void;
 }
@@ -51,10 +51,10 @@ export function ClientHeader({
   client,
   permissions,
   onClientUpdated,
-  onSendMessage,
   onCreateProject,
   onDelete,
 }: ClientHeaderProps) {
+  const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
 
   return (
@@ -110,7 +110,11 @@ export function ClientHeader({
           </Button>
         )}
         {permissions.canSendMessage && (
-          <Button variant="outline" size="sm" onClick={onSendMessage}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push(`/dashboard/clients/${client.uid}/chat`)}
+          >
             <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
             Send Message
           </Button>

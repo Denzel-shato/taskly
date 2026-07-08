@@ -33,6 +33,7 @@ import type { ClientProject } from "../types/client";
 
 interface CreateProjectDialogProps {
   clientId: string;
+  agencyId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (project: ClientProject) => void;
@@ -47,6 +48,7 @@ const PRIORITY_OPTIONS: { value: ProjectPriority; label: string }[] = [
 
 export function CreateProjectDialog({
   clientId,
+  agencyId,
   open,
   onOpenChange,
   onCreated,
@@ -91,7 +93,7 @@ export function CreateProjectDialog({
         dueDate: dueDate ? new Date(dueDate) : undefined,
         assignedTeam: selectedTeam,
       };
-      const project = await createProject(input);
+      const project = await createProject(input, agencyId);
       onCreated?.(project);
       resetForm();
       onOpenChange(false);

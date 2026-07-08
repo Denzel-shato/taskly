@@ -28,6 +28,7 @@ import type { Invoice } from "../types/client";
 
 interface CreateInvoiceDialogProps {
   clientId: string;
+  agencyId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (invoice: Invoice) => void;
@@ -53,6 +54,7 @@ function newDraftLineItem(): DraftLineItem {
 
 export function CreateInvoiceDialog({
   clientId,
+  agencyId,
   open,
   onOpenChange,
   onCreated,
@@ -135,7 +137,7 @@ export function CreateInvoiceDialog({
         dueDate: new Date(dueDate),
         notes: notes.trim() || undefined,
       };
-      const invoice = await createInvoice(input);
+      const invoice = await createInvoice(input, agencyId);
       onCreated?.(invoice);
       resetForm();
       onOpenChange(false);

@@ -1,15 +1,13 @@
 // app/dashboard/clients/[clientsUid]/page.tsx
 //
-// Server Component. Fetches the client bundle once and hands it to
-// ClientProfileClient, which owns the state that needs to be shared
-// across sibling components (header, KPI cards, tabs, sidebar) — e.g.
-// creating a project needs to update the KPI cards and Projects tab at
-// once, not just the component that opened the dialog.
+// Thin shell. The actual Firestore read happens client-side in
+// ClientProfileClient — a Server Component can't carry the browser's
+// Firebase Auth session, so reading here would always look
+// unauthenticated to Firestore's security rules regardless of how
+// permissive they are.
 
-import { notFound } from "next/navigation";
-import { ClientProfileClient } from "./components/ClientProfileClient";
-import { getClientProfile } from "./lib/client-mock-data";
 import { getClientPagePermissions } from "./lib/permissions/client-permissions";
+import { ClientProfileClient } from "./components/ClientProfileClient";
 
 interface ClientProfilePageProps {
   params: Promise<{ clientsUid: string }>;
@@ -19,15 +17,13 @@ export default async function ClientProfilePage({
   params,
 }: ClientProfilePageProps) {
   const { clientsUid } = await params;
-  const data = await getClientProfile(clientsUid);
 
-  if (!data) {
-    notFound();
-  }
-
-  // Replace with the app's real permission source; see
-  // lib/permissions/client-permissions.ts for the adapter point.
+  // Synchronous stub, no Firestore involved — safe to keep server-side.
+  // Once real role checks are added here, revisit whether this also needs
+  // to move client-side.
   const permissions = getClientPagePermissions();
 
-  return <ClientProfileClient data={data} permissions={permissions} />;
+  return (
+    <ClientProfileClient clientUid={clientsUid} permissions={permissions} />
+  );
 }

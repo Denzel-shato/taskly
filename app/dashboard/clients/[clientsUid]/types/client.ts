@@ -6,11 +6,16 @@
 // exist at creation time but can be filled in later via Edit Client — the
 // "quick add, flesh out later" pattern. No Firebase logic lives here.
 
+import type { MessageAttachment } from "./message";
+
 export type ClientStatus = "active" | "pending";
 
 export interface Client {
   /** Firestore doc id for the agencyClients document. */
   uid: string;
+  /** The agency this client belongs to — every project/invoice/note
+   *  created for this client is scoped to the same agencyId. */
+  agencyId: string;
   /** Linked auth account, if the client has one yet. Mirrors clientUserId. */
   userId?: string | null;
 
@@ -132,6 +137,22 @@ export interface ClientNote {
   author: { uid: string; name: string; avatarUrl?: string };
   content: string; // plain text today, markdown-ready shape
   attachmentCount?: number;
+  createdAt: Date;
+}
+
+export interface ClientMessage {
+  uid: string;
+  clientUid: string;
+  sender: {
+    uid: string;
+    name: string;
+    avatarUrl?: string;
+    type: "agency" | "client";
+  };
+  content: string;
+  /** Files sent alongside (or instead of) text content. Empty array when
+   *  the message has no attachments — see MessageAttachment. */
+  attachments?: MessageAttachment[];
   createdAt: Date;
 }
 
