@@ -4,9 +4,10 @@
 // projects/invoices/notes, and maps each into the shape components
 // already expect (see firestore-mappers.ts).
 //
-// Activity and Files are NOT wired to real collections — no schema exists
-// for either yet (see the note further down). They're still mock data.
-// Delete client-mock-data.ts once this is confirmed working.
+// Activity is NOT wired to a real collection — no schema exists for it
+// yet (see the note further down), so it's still mock data. Files ARE
+// wired now, sourced from message attachments (see get-client-files.ts)
+// since there's no dedicated files collection.
 
 import {
   doc,
@@ -24,23 +25,14 @@ import {
   mapInvoiceDoc,
   mapNoteDoc,
 } from "./firestore-mappers";
+import { getRecentClientFiles } from "./get-client-files";
+import { deriveClientActivity } from "./derive-activity";
 import { computeProjectProgress, computeFinancials } from "./derive";
 import type { AgencyClientDocument } from "../types/agency-client";
 import type { ProjectDocument } from "../types/project";
 import type { InvoiceDocument } from "../types/invoice";
 import type { NoteDocument } from "../types/note";
-import type {
-  ClientProfileData,
-  ClientActivity,
-  ClientFile,
-} from "../types/client";
-
-// TODO: no schema exists yet for activity or files. Once those
-// collections are designed (same agencyId-scoped pattern as everything
-// else), replace these two with real queries the same way projects/
-// invoices/notes are below.
-const MOCK_ACTIVITY: ClientActivity[] = [];
-const MOCK_FILES: ClientFile[] = [];
+import type { ClientProfileData } from "../types/client";
 
 export async function getClientProfile(
   clientUid: string
@@ -59,7 +51,7 @@ export async function getClientProfile(
   // isolation should still be enforced via Firestore security rules, not
   // assumed here (I don't have your auth/session setup to scope by
   // agencyId as well).
-  const [projectsSnap, invoicesSnap, notesSnap] = await Promise.all([
+  const [projectsSnap, invoicesSnap, notesSnap, files] = await Promise.all([
     getDocs(
       query(collection(db, "projects"), where("clientId", "==", clientUid))
     ),
@@ -73,6 +65,7 @@ export async function getClientProfile(
         orderBy("createdAt", "desc")
       )
     ),
+    getRecentClientFiles(clientUid),
   ]);
 
   const projects = projectsSnap.docs.map((d) =>
@@ -90,8 +83,8 @@ export async function getClientProfile(
     projects,
     invoices,
     notes,
-    activity: MOCK_ACTIVITY,
-    files: MOCK_FILES,
+    activity: deriveClientActivity(projects, invoices, notes),
+    files,
     // Computed here too (not just in ClientProfileClient) so the very
     // first server-rendered paint already shows correct numbers, instead
     // of a flash of zeros before the client recomputes.

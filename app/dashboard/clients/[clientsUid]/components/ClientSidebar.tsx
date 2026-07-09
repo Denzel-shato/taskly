@@ -1,9 +1,12 @@
+"use client";
+
 // components/clients/ClientSidebar.tsx
 //
 // Right-rail sidebar for the client profile page. Sticky on desktop,
 // stacks below the main content on mobile (handled by the parent layout
 // via flex-col/lg:flex-row — this component just renders its sections).
 
+import { useRouter } from "next/navigation";
 import { CalendarClock, FileText, Mail, Phone, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/Card";
 import { Badge } from "./ui/Badge";
@@ -18,7 +21,6 @@ interface ClientSidebarProps {
   client: Client;
   files: ClientFile[];
   projects: ClientProject[];
-  onSendMessage?: () => void;
   onCall?: () => void;
 }
 
@@ -39,9 +41,10 @@ export function ClientSidebar({
   client,
   files,
   projects,
-  onSendMessage,
   onCall,
 }: ClientSidebarProps) {
+  const router = useRouter();
+
   const upcomingDeadlines = [...projects]
     .filter(
       (p) => p.dueDate && p.status !== "completed" && p.status !== "cancelled"
@@ -87,7 +90,7 @@ export function ClientSidebar({
             variant="outline"
             size="sm"
             className="flex-1 gap-1.5"
-            onClick={onSendMessage}
+            onClick={() => router.push(`/dashboard/clients/${client.uid}/chat`)}
           >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             Message
@@ -161,7 +164,10 @@ export function ClientSidebar({
         </CardContent>
       </Card>
 
-      {/* Recent files */}
+      {/* Recent files — sourced from message attachments (see
+          lib/get-client-files.ts), since there's no separate files
+          collection. Each item links straight to the Firebase Storage
+          download URL. */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm">Recent Files</CardTitle>
@@ -176,19 +182,27 @@ export function ClientSidebar({
           ) : (
             <ul className="space-y-3">
               {recentFiles.map((file) => (
-                <li key={file.uid} className="flex items-start gap-2.5">
-                  <FileText
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-foreground">
-                      {file.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatFileSize(file.sizeBytes)}
-                    </p>
-                  </div>
+                <li key={file.uid}>
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-2.5 rounded-md -mx-1.5 px-1.5 py-1 hover:bg-muted"
+                  >
+                    <FileText
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-foreground">
+                        {file.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatFileSize(file.sizeBytes)} ·{" "}
+                        {formatDate(file.uploadedAt)}
+                      </p>
+                    </div>
+                  </a>
                 </li>
               ))}
             </ul>

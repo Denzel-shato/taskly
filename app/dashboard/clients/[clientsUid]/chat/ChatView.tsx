@@ -45,6 +45,31 @@ function formatMessageTime(date: Date): string {
   }).format(date);
 }
 
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+function formatDateSeparator(date: Date): string {
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+
+  if (isSameDay(date, now)) return "Today";
+  if (isSameDay(date, yesterday)) return "Yesterday";
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    // Only show the year when it isn't the current one — no one needs
+    // "July 8, 2026" cluttering a same-year thread.
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+  }).format(date);
+}
+
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
@@ -194,84 +219,97 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
             description="Start the conversation with this client."
           />
         ) : (
-          messages.map((message) => {
+          messages.map((message, index) => {
             const isAgency = message.sender.type === "agency";
+            const previousMessage = index > 0 ? messages[index - 1] : null;
+            const showDateSeparator =
+              !previousMessage ||
+              !isSameDay(previousMessage.createdAt, message.createdAt);
+
             return (
-              <div
-                key={message.uid}
-                className={`flex gap-2 ${
-                  isAgency ? "flex-row-reverse" : "flex-row"
-                }`}
-              >
-                {!isAgency && (
-                  <Avatar className="h-7 w-7 shrink-0">
-                    <AvatarFallback className="text-xs">
-                      {getInitials(message.sender.name)}
-                    </AvatarFallback>
-                  </Avatar>
+              <div key={message.uid}>
+                {showDateSeparator && (
+                  <div className="flex items-center justify-center py-2">
+                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                      {formatDateSeparator(message.createdAt)}
+                    </span>
+                  </div>
                 )}
                 <div
-                  className={`flex max-w-[75%] flex-col gap-1 ${
-                    isAgency ? "items-end" : "items-start"
+                  className={`flex gap-2 ${
+                    isAgency ? "flex-row-reverse" : "flex-row"
                   }`}
                 >
-                  {message.content && (
-                    <div
-                      className={
-                        isAgency
-                          ? "rounded-2xl rounded-br-sm bg-gradient-to-r from-blue-500 to-cyan-400 px-3.5 py-2 text-sm text-white"
-                          : "rounded-2xl rounded-bl-sm bg-muted px-3.5 py-2 text-sm text-foreground"
-                      }
-                    >
-                      {message.content}
-                    </div>
+                  {!isAgency && (
+                    <Avatar className="h-7 w-7 shrink-0">
+                      <AvatarFallback className="text-xs">
+                        {getInitials(message.sender.name)}
+                      </AvatarFallback>
+                    </Avatar>
                   )}
+                  <div
+                    className={`flex max-w-[75%] flex-col gap-1 ${
+                      isAgency ? "items-end" : "items-start"
+                    }`}
+                  >
+                    {message.content && (
+                      <div
+                        className={
+                          isAgency
+                            ? "rounded-2xl rounded-br-sm bg-gradient-to-r from-blue-500 to-cyan-400 px-3.5 py-2 text-sm text-white"
+                            : "rounded-2xl rounded-bl-sm bg-muted px-3.5 py-2 text-sm text-foreground"
+                        }
+                      >
+                        {message.content}
+                      </div>
+                    )}
 
-                  {message.attachments && message.attachments.length > 0 && (
-                    <div className="flex flex-col gap-1.5">
-                      {message.attachments.map((attachment, i) =>
-                        isImageAttachment(attachment) ? (
-                          <a
-                            key={i}
-                            href={attachment.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block overflow-hidden rounded-xl border border-border"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={attachment.url}
-                              alt={attachment.name}
-                              className="max-h-64 w-full object-cover"
-                            />
-                          </a>
-                        ) : (
-                          <a
-                            key={i}
-                            href={attachment.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-muted"
-                          >
-                            <FileIcon
-                              className="h-4 w-4 shrink-0 text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                            <span className="min-w-0 flex-1 truncate">
-                              {attachment.name}
-                            </span>
-                            <span className="shrink-0 text-xs text-muted-foreground">
-                              {formatFileSize(attachment.sizeBytes)}
-                            </span>
-                          </a>
-                        )
-                      )}
-                    </div>
-                  )}
+                    {message.attachments && message.attachments.length > 0 && (
+                      <div className="flex flex-col gap-1.5">
+                        {message.attachments.map((attachment, i) =>
+                          isImageAttachment(attachment) ? (
+                            <a
+                              key={i}
+                              href={attachment.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block overflow-hidden rounded-xl border border-border"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={attachment.url}
+                                alt={attachment.name}
+                                className="max-h-64 w-full object-cover"
+                              />
+                            </a>
+                          ) : (
+                            <a
+                              key={i}
+                              href={attachment.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-muted"
+                            >
+                              <FileIcon
+                                className="h-4 w-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                              <span className="min-w-0 flex-1 truncate">
+                                {attachment.name}
+                              </span>
+                              <span className="shrink-0 text-xs text-muted-foreground">
+                                {formatFileSize(attachment.sizeBytes)}
+                              </span>
+                            </a>
+                          )
+                        )}
+                      </div>
+                    )}
 
-                  <span className="px-1 text-xs text-muted-foreground">
-                    {formatMessageTime(message.createdAt)}
-                  </span>
+                    <span className="px-1 text-xs text-muted-foreground">
+                      {formatMessageTime(message.createdAt)}
+                    </span>
+                  </div>
                 </div>
               </div>
             );

@@ -34,6 +34,7 @@ import { getClientProfile } from "../lib/get-client-profile";
 import { createNote } from "../lib/note-mutations";
 import { markInvoiceAsPaid, sendInvoice } from "../lib/invoice-mutations";
 import { computeProjectProgress, computeFinancials } from "../lib/derive";
+import { deriveClientActivity } from "../lib/derive-activity";
 import type {
   Client,
   ClientProject,
@@ -122,14 +123,19 @@ export function ClientProfileClient({
     );
   }
 
-  // Recomputed whenever projects/invoices change, rather than trusting
-  // the fetched snapshot — so a newly created project or invoice is
-  // reflected immediately in the KPI cards and Overview tab.
+  // Recomputed whenever projects/invoices/notes change, rather than
+  // trusting the fetched snapshot — so a newly created project, a note,
+  // or an invoice status change is reflected immediately in the KPI
+  // cards, Overview tab, and Activity tab.
   const projectProgress = useMemo(
     () => computeProjectProgress(projects),
     [projects]
   );
   const financials = useMemo(() => computeFinancials(invoices), [invoices]);
+  const activity = useMemo(
+    () => deriveClientActivity(projects, invoices, notes),
+    [projects, invoices, notes]
+  );
 
   if (loading) {
     return (
@@ -168,6 +174,7 @@ export function ClientProfileClient({
     invoices,
     projectProgress,
     financials,
+    activity,
   };
 
   return (
