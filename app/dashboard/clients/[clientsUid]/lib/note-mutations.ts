@@ -25,6 +25,7 @@ export async function createNote(
   const docRef = await addDoc(collection(db, "notes"), {
     agencyId,
     clientId: input.clientId,
+    projectId: input.projectId ?? null,
     authorId: author.uid,
     authorName: author.name,
     authorAvatarUrl: author.avatarUrl ?? null,
@@ -37,6 +38,7 @@ export async function createNote(
   return {
     uid: docRef.id,
     clientUid: input.clientId,
+    projectUid: input.projectId,
     author: {
       uid: author.uid,
       name: author.name,

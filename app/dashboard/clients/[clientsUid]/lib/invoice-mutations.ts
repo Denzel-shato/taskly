@@ -17,7 +17,7 @@ import {
 import { db } from "../../../../lib/firebase/client";
 import { calculateInvoiceTotal } from "./invoice-helpers";
 import type { Invoice, InvoiceLineItem } from "../types/client";
-import type { CreateInvoiceInput } from "../types/invoice";
+import type { CreateInvoiceInput, UpdateInvoiceInput } from "../types/invoice";
 
 async function getNextInvoiceNumber(agencyId: string): Promise<string> {
   const counterRef = doc(db, "agencies", agencyId, "counters", "invoices");
@@ -50,6 +50,7 @@ export async function createInvoice(
   const docRef = await addDoc(collection(db, "invoices"), {
     agencyId,
     clientId: input.clientId,
+    projectId: input.projectId ?? null,
     number,
     lineItems,
     amount,
@@ -66,6 +67,7 @@ export async function createInvoice(
   return {
     uid: docRef.id,
     clientUid: input.clientId,
+    projectUid: input.projectId,
     number,
     lineItems,
     amount,
@@ -101,5 +103,52 @@ export async function markInvoiceAsPaid(invoice: Invoice): Promise<Invoice> {
     ...invoice,
     status: "paid",
     paidDate: new Date(),
+  };
+}
+
+// --- NEW: editing a draft's line items/dueDate/notes ---
+// Only meaningful for status === "draft" — once sent, an invoice's
+// billed amount shouldn't change retroactively. This mirrors
+// send/markAsPaid's shape (take the current invoice, return the updated
+// one) rather than createInvoice's shape (build from scratch), since
+// we're patching an existing document, not creating one. No status
+// guard here — same trust-the-caller style as the rest of this file;
+// the invoice detail page only renders the edit form when status is
+// "draft" in the first place.
+export async function updateDraftInvoice(
+  invoice: Invoice,
+  input: UpdateInvoiceInput
+): Promise<Invoice> {
+  const updates: Record<string, any> = { updatedAt: serverTimestamp() };
+
+  let lineItems = invoice.lineItems;
+  let amount = invoice.amount;
+
+  if (input.lineItems) {
+    lineItems = input.lineItems.map((item, i) => ({
+      uid: `li_${Date.now()}_${i}`,
+      ...item,
+    }));
+    amount = calculateInvoiceTotal(lineItems);
+    updates.lineItems = lineItems;
+    updates.amount = amount;
+  }
+
+  if (input.dueDate !== undefined) {
+    updates.dueDate = Timestamp.fromDate(input.dueDate);
+  }
+
+  if (input.notes !== undefined) {
+    updates.notes = input.notes;
+  }
+
+  await updateDoc(doc(db, "invoices", invoice.uid), updates);
+
+  return {
+    ...invoice,
+    lineItems,
+    amount,
+    dueDate: input.dueDate ?? invoice.dueDate,
+    notes: input.notes ?? invoice.notes,
   };
 }

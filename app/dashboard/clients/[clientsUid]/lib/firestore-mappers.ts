@@ -58,11 +58,18 @@ export function mapProjectDoc(id: string, doc: ProjectDocument): ClientProject {
     priority: doc.priority,
     progress: doc.progress,
     dueDate: toDate(doc.dueDate),
-    assignedTeam: doc.assignedTeam.map((member) => ({
-      uid: member.userId,
-      name: member.name,
-      avatarUrl: member.avatarUrl ?? undefined,
-    })),
+    // Array.isArray guard, not just `?? []` — at least one real document
+    // has assignedTeam present but NOT as an array (likely written by an
+    // older code path with a different shape, e.g. a map/object keyed by
+    // userId instead of a list). A null/undefined check alone doesn't
+    // catch that case; `.map` still isn't callable on a non-array value.
+    assignedTeam: (Array.isArray(doc.assignedTeam) ? doc.assignedTeam : []).map(
+      (member) => ({
+        uid: member.userId,
+        name: member.name,
+        avatarUrl: member.avatarUrl ?? undefined,
+      })
+    ),
     archived: doc.archived,
     createdAt: toDate(doc.createdAt) ?? new Date(),
   };
@@ -72,6 +79,7 @@ export function mapInvoiceDoc(id: string, doc: InvoiceDocument): Invoice {
   return {
     uid: id,
     clientUid: doc.clientId,
+    projectUid: doc.projectId,
     number: doc.number,
     lineItems: doc.lineItems,
     amount: doc.amount,
@@ -88,6 +96,7 @@ export function mapNoteDoc(id: string, doc: NoteDocument): ClientNote {
   return {
     uid: id,
     clientUid: doc.clientId,
+    projectUid: doc.projectId,
     author: {
       uid: doc.authorId,
       name: doc.authorName,

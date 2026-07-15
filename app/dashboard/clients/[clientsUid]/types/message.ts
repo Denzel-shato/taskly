@@ -4,6 +4,7 @@
 // ever becomes a requirement, that's the point to introduce one.
 
 import type { Timestamp } from "firebase/firestore";
+import type { ClientMessage } from "./client";
 
 export type MessageSenderType = "agency" | "client";
 // "client" is reserved for when a client portal exists — writing this
@@ -39,4 +40,17 @@ export interface MessageDocument {
 export interface CreateMessageInput {
   clientId: string;
   content: string;
+}
+
+// --- NEW: type for the /dashboard/messages inbox route ---
+// One row per client conversation (clientId doubles as conversation id,
+// per the note above), showing that conversation's most recent message.
+// lastMessage is undefined for a client with no messages yet — still
+// shown in the inbox so the agency can start one, just without a preview.
+
+export interface ConversationSummary {
+  clientUid: string;
+  clientName: string;
+  clientCompany?: string;
+  lastMessage?: ClientMessage;
 }

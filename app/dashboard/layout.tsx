@@ -64,12 +64,12 @@ export const navItems: {
     icon: MessageSquare,
     permission: "send_messages",
   },
-  {
-    label: "Analytics",
-    href: "/dashboard/analytics",
-    icon: BarChart3,
-    permission: "view_analytics",
-  },
+  // {
+  //   label: "Analytics",
+  //   href: "/dashboard/analytics",
+  //   icon: BarChart3,
+  //   permission: "view_analytics",
+  // },
   {
     label: "Documents",
     href: "/dashboard/documents",
@@ -77,13 +77,13 @@ export const navItems: {
     permission: "view_documents",
   },
   { label: "Calendar", href: "/dashboard/calendar", icon: Calendar },
-  {
-    label: "Payments",
-    href: "/dashboard/payments",
-    icon: CreditCard,
-    permission: "view_payments",
-  },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  // {
+  //   label: "Payments",
+  //   href: "/dashboard/payments",
+  //   icon: CreditCard,
+  //   permission: "view_payments",
+  // },
+   { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 export default function DashboardRouteLayout({

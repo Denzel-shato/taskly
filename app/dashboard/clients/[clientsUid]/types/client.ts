@@ -100,6 +100,10 @@ export interface InvoiceLineItem {
 export interface Invoice {
   uid: string;
   clientUid: string;
+  /** Optional — set when this invoice bills a specific project rather
+   *  than the client generally. Used by the /dashboard/projects detail
+   *  page to show a project's own financials. */
+  projectUid?: string;
   number: string; // e.g. "INV-1042"
   lineItems: InvoiceLineItem[];
   amount: number; // sum of lineItems
@@ -134,6 +138,9 @@ export interface ClientActivity {
 export interface ClientNote {
   uid: string;
   clientUid: string;
+  /** Optional — set when this note is scoped to a specific project
+   *  rather than the client generally. */
+  projectUid?: string;
   author: { uid: string; name: string; avatarUrl?: string };
   content: string; // plain text today, markdown-ready shape
   attachmentCount?: number;

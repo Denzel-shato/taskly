@@ -32,7 +32,8 @@ import { CreateProjectDialog } from "./CreateProjectDialog";
 import { CreateInvoiceDialog } from "./CreateInvoiceDialog";
 import { getClientProfile } from "../lib/get-client-profile";
 import { createNote } from "../lib/note-mutations";
-import { markInvoiceAsPaid, sendInvoice } from "../lib/invoice-mutations";
+import { markInvoiceAsPaid } from "../lib/invoice-mutations";
+import { sendInvoiceNotification } from "../lib/send-invoice-notifications";
 import { computeProjectProgress, computeFinancials } from "../lib/derive";
 import { deriveClientActivity } from "../lib/derive-activity";
 import type {
@@ -110,7 +111,29 @@ export function ClientProfileClient({
   }
 
   async function handleSendInvoice(invoice: Invoice) {
-    const updated = await sendInvoice(invoice);
+    if (!client) return;
+    const user = auth.currentUser;
+    if (!user) {
+      throw new Error("You must be signed in to send an invoice.");
+    }
+    const sender = {
+      uid: user.uid,
+      name: profile?.fullName || user.email || "Unknown",
+      avatarUrl: user.photoURL,
+    };
+    const updated = await sendInvoiceNotification(
+      invoice,
+      {
+        uid: client.uid,
+        name: client.name,
+        company: client.company,
+        email: client.email,
+        phone: client.phone,
+        address: client.address,
+      },
+      client.agencyId,
+      sender
+    );
     setInvoices((prev) =>
       prev.map((inv) => (inv.uid === updated.uid ? updated : inv))
     );

@@ -12,6 +12,7 @@ export function isInvoiceOverdue(invoice: Invoice): boolean {
   return invoice.status === "sent" && invoice.dueDate.getTime() < Date.now();
 }
 
+
 export function getInvoiceDisplayStatus(
   invoice: Invoice
 ): InvoiceDisplayStatus {

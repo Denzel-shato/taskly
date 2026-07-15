@@ -7,6 +7,7 @@
 // flipping statuses at midnight.
 
 import type { Timestamp } from "firebase/firestore";
+import type { Invoice } from "./client";
 
 export type InvoiceStatus = "draft" | "sent" | "paid";
 
@@ -21,6 +22,7 @@ export interface InvoiceLineItem {
 export interface InvoiceDocument {
   agencyId: string;
   clientId: string; // agencyClients doc id this invoice is billed to
+  projectId?: string; // optional — set when this invoice bills a specific project
 
   number: string; // e.g. "INV-1042" — generated server-side on create
   lineItems: InvoiceLineItem[];
@@ -41,6 +43,7 @@ export interface InvoiceDocument {
  *  Always creates as "draft" — sending is a separate action. */
 export interface CreateInvoiceInput {
   clientId: string;
+  projectId?: string;
   lineItems: Array<{
     description: string;
     quantity: number;
@@ -60,4 +63,53 @@ export interface UpdateInvoiceInput {
   }>;
   dueDate?: Date;
   notes?: string;
+}
+
+// --- NEW: types for the /dashboard/invoices list + detail routes ---
+// Added here (rather than a separate types folder) since these routes
+// share this file's types instead of duplicating them — same pattern as
+// the "/dashboard/projects list + detail routes" section in
+// types/project.ts.
+
+/** Minimal client reference shown on an invoice's own header/breadcrumb —
+ *  not the full Client shape, just enough to link back and display. */
+export interface InvoiceClientRef {
+  uid: string;
+  name: string;
+  company?: string;
+}
+
+/** Minimal project reference — only present when the invoice bills a
+ *  specific project rather than the client generally. */
+export interface InvoiceProjectRef {
+  uid: string;
+  name: string;
+}
+
+/** A row in the all-invoices list — the client's (and, when applicable,
+ *  the project's) name is denormalized onto the row at fetch time so the
+ *  table doesn't need a lookup per row. No createdAt here — Invoice
+ *  doesn't carry one (see types/client.ts); dueDate/issuedDate are what's
+ *  actually available to sort/display by. */
+export interface InvoiceListItem {
+  uid: string;
+  clientUid: string;
+  clientName: string;
+  projectUid?: string;
+  projectName?: string;
+  number: string;
+  amount: number;
+  currency: string;
+  status: InvoiceStatus;
+  dueDate: Date;
+  issuedDate?: Date;
+  paidDate?: Date;
+}
+
+/** Everything the invoice detail page needs. project is undefined when
+ *  the invoice bills the client generally rather than a specific project. */
+export interface InvoiceProfileData {
+  invoice: Invoice;
+  client: InvoiceClientRef;
+  project?: InvoiceProjectRef;
 }

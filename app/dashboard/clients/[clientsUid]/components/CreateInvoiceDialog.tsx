@@ -6,6 +6,12 @@
 // page this was opened from. Line items sum to a total automatically —
 // there is no manual total field. Always creates as "draft"; sending is
 // a separate action (see the invoice table's "Send Invoice" item).
+//
+// UPDATED: added an optional `projectId` prop so this same dialog can be
+// opened from a project's own page (invoice bills a specific project)
+// as well as the client page (invoice bills the client generally).
+// Defaults to undefined, so every existing call site that doesn't pass
+// it behaves exactly as before.
 
 import { useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -29,6 +35,10 @@ import type { Invoice } from "../types/client";
 interface CreateInvoiceDialogProps {
   clientId: string;
   agencyId: string;
+  /** Set when this dialog is opened from a project's own page — bills
+   *  the invoice to that project specifically rather than the client
+   *  generally. Omit (or leave undefined) for the client-page usage. */
+  projectId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (invoice: Invoice) => void;
@@ -55,6 +65,7 @@ function newDraftLineItem(): DraftLineItem {
 export function CreateInvoiceDialog({
   clientId,
   agencyId,
+  projectId,
   open,
   onOpenChange,
   onCreated,
@@ -133,6 +144,7 @@ export function CreateInvoiceDialog({
     try {
       const input: CreateInvoiceInput = {
         clientId,
+        projectId,
         lineItems: parsedItems,
         dueDate: new Date(dueDate),
         notes: notes.trim() || undefined,

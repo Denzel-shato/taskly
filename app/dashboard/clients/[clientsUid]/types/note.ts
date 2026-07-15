@@ -10,6 +10,7 @@ import type { Timestamp } from "firebase/firestore";
 export interface NoteDocument {
   agencyId: string;
   clientId: string; // agencyClients doc id this note belongs to
+  projectId?: string; // optional — set when this note is scoped to a specific project rather than the client generally
 
   authorId: string;
   authorName: string;
@@ -27,5 +28,6 @@ export interface NoteDocument {
  *  being fixed rather than picked on Create Project. */
 export interface CreateNoteInput {
   clientId: string;
+  projectId?: string;
   content: string;
 }
