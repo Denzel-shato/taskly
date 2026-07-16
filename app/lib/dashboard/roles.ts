@@ -3,8 +3,8 @@ import { PERMISSIONS } from "./permissions";
 export const ROLE_PERMISSIONS = {
   client: [
     PERMISSIONS.VIEW_PROJECTS,
-    PERMISSIONS.SEND_MESSAGES, 
-    PERMISSIONS.VIEW_INVOICES,
+    PERMISSIONS.SEND_MESSAGES,
+    // VIEW_INVOICES removed — clients no longer see the Invoices nav item.
     PERMISSIONS.VIEW_ACTIVITY,
   ],
 
@@ -22,5 +22,7 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.VIEW_ANALYTICS,
     PERMISSIONS.VIEW_DOCUMENTS,
     PERMISSIONS.VIEW_ACTIVITY,
+    // NEW — Calendar is agency-only now that it actually has a gate.
+    PERMISSIONS.VIEW_CALENDAR,
   ],
 };

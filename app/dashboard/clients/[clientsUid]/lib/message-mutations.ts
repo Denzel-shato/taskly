@@ -12,6 +12,16 @@
 // and the doc is patched with the resulting download URLs. If a message
 // has no files, this is skipped entirely — one Firestore write, same as
 // before.
+//
+// FIXED: senderType was previously hardcoded to "agency" on every write,
+// regardless of who actually sent the message. Since ChatView.tsx is
+// reused by both agency and client accounts, a client sending a message
+// through their own dashboard would have had it mislabeled as sent by
+// the agency — wrong bubble alignment, wrong "You:" prefix in the
+// messages inbox. senderType is now a real parameter, defaulting to
+// "agency" so every existing call site (ChatView's old behavior,
+// send-invoice-via-chat.ts) keeps working unchanged unless it explicitly
+// passes "client".
 
 import {
   collection,
@@ -23,7 +33,11 @@ import {
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { db, storage } from "../../../../lib/firebase/client";
 import type { ClientMessage } from "../types/client";
-import type { CreateMessageInput, MessageAttachment } from "../types/message";
+import type {
+  CreateMessageInput,
+  MessageAttachment,
+  MessageSenderType,
+} from "../types/message";
 
 export interface MessageSender {
   uid: string;
@@ -45,7 +59,9 @@ async function uploadMessageAttachments(
   // instead of averaging several concurrent progress streams.
   for (let i = 0; i < files.length; i += 1) {
     const file = files[i];
-    const path = `messages/${agencyId}/${clientId}/${messageId}/${Date.now()}-${file.name}`;
+    const path = `messages/${agencyId}/${clientId}/${messageId}/${Date.now()}-${
+      file.name
+    }`;
     const storageRef = ref(storage, path);
     const task = uploadBytesResumable(storageRef, file);
 
@@ -81,13 +97,14 @@ export async function sendMessage(
   agencyId: string,
   sender: MessageSender,
   files: File[] = [],
-  onUploadProgress?: (percent: number) => void
+  onUploadProgress?: (percent: number) => void,
+  senderType: MessageSenderType = "agency"
 ): Promise<ClientMessage> {
   const docRef = await addDoc(collection(db, "messages"), {
     agencyId,
     clientId: input.clientId,
     senderId: sender.uid,
-    senderType: "agency",
+    senderType,
     senderName: sender.name,
     senderAvatarUrl: sender.avatarUrl ?? null,
     content: input.content,
@@ -114,7 +131,7 @@ export async function sendMessage(
       uid: sender.uid,
       name: sender.name,
       avatarUrl: sender.avatarUrl ?? undefined,
-      type: "agency",
+      type: senderType,
     },
     content: input.content,
     attachments,

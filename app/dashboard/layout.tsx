@@ -76,14 +76,19 @@ export const navItems: {
     icon: FileText,
     permission: "view_documents",
   },
-  { label: "Calendar", href: "/dashboard/calendar", icon: Calendar },
+  {
+    label: "Calendar",
+    href: "/dashboard/calendar",
+    icon: Calendar,
+    permission: "view_calendar",
+  },
   // {
   //   label: "Payments",
   //   href: "/dashboard/payments",
   //   icon: CreditCard,
   //   permission: "view_payments",
   // },
-   { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 export default function DashboardRouteLayout({

@@ -12,7 +12,8 @@ export type Permission =
   | "view_payments"
   | "view_analytics"
   | "view_documents"
-  | "view_activity";
+  | "view_activity"
+  | "view_calendar"
 export function hasPermission(
   role: keyof typeof ROLE_PERMISSIONS ,
   permission: Permission

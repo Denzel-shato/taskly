@@ -7,6 +7,13 @@
 // pick files -> preview as removable chips -> upload to Firebase Storage
 // on send (see lib/message-mutations.ts) -> render as image thumbnails or
 // file chips in the thread once the doc comes back through the listener.
+//
+// UPDATED: this component is now reused by both agency and client
+// accounts (see /dashboard/messages branching a client straight into
+// their own thread via this same component). The only change needed for
+// that: senderType is now derived from profile.accountType and passed
+// through to sendMessage(), instead of relying on that function's
+// default of "agency".
 
 import { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
@@ -181,7 +188,11 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           avatarUrl: user.photoURL,
         },
         pendingFiles,
-        (percent) => setUploadProgress(percent)
+        (percent) => setUploadProgress(percent),
+        // Derived from the signed-in profile, not assumed — this same
+        // component renders for both an agency viewing a client's thread
+        // and a client viewing their own.
+        profile?.accountType === "client" ? "client" : "agency"
       );
       setDraft("");
       setPendingFiles([]);
