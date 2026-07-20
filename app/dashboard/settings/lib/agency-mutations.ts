@@ -1,28 +1,36 @@
 // lib/agency-mutations.ts
 //
-// setDoc with merge rather than updateDoc — agencies/{agencyId} may not
-// exist yet for an agency that predates this Settings page, and
-// updateDoc throws on a missing doc while setDoc(..., {merge:true})
-// creates it transparently.
+// Writes to users/{agencyId} — the same doc your Zustand authStore reads
+// profile.fullName from, not a separate agencies collection. "name" is
+// written to the fullName field specifically.
 //
-// Logo upload follows the same Storage pattern as message attachments:
-// upload first, then save the resulting download URL.
+// email is deliberately NOT part of this input — not editable yet.
+//
+// Only fields actually present in `input` get written — previously this
+// defaulted missing address/website to empty strings, which was harmless
+// for agencies (who always had those fields) but would clutter a
+// client's doc with blank fields it never needs, now that both account
+// types share this same mutation.
+//
+// setDoc with merge rather than updateDoc — this doc definitely already
+// exists (it's the account doc), but merge still matters so this write
+// never touches unrelated fields (role, email, accountType, createdAt,
+// etc.) that this Settings page has no business touching.
 
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import  {db , storage} from "@/app/lib/firebase/client";
-import type { AgencyDocument, AgencyBranding } from "../../clients/[clientsUid]/types/agency";
+import { db, storage } from "@/app/lib/firebase/client";
+import type { AgencyBranding } from "../../clients/[clientsUid]/types/agency";
 
 export interface UpdateAgencyBrandingInput {
   name: string;
   address?: string;
-  email?: string;
   phone?: string;
   website?: string;
 }
 
 async function uploadAgencyLogo(agencyId: string, file: File): Promise<string> {
-  const path = `agencies/${agencyId}/logo/${Date.now()}-${file.name}`;
+  const path = `users/${agencyId}/logo/${Date.now()}-${file.name}`;
   const storageRef = ref(storage, path);
   const task = uploadBytesResumable(storageRef, file);
 
@@ -34,10 +42,10 @@ async function uploadAgencyLogo(agencyId: string, file: File): Promise<string> {
 }
 
 /**
- * `currentLogoUrl` is the logo already on file before this save — passed
- * through when no new file is uploaded, so the returned object doesn't
- * incorrectly report the logo as cleared just because this particular
- * save didn't touch it.
+ * `currentLogoUrl` is the logo/avatar already on file before this save —
+ * passed through when no new file is uploaded, so the returned object
+ * doesn't incorrectly report the image as cleared just because this
+ * particular save didn't touch it.
  */
 export async function updateAgencyBranding(
   agencyId: string,
@@ -50,25 +58,21 @@ export async function updateAgencyBranding(
     logoUrl = await uploadAgencyLogo(agencyId, logoFile);
   }
 
-  const patch: Partial<AgencyDocument> & { updatedAt: unknown } = {
-    name: input.name,
-    address: input.address ?? "",
-    email: input.email ?? "",
-    phone: input.phone ?? "",
-    website: input.website ?? "",
+  const patch: Record<string, unknown> = {
+    fullName: input.name,
     updatedAt: serverTimestamp(),
   };
-  if (logoUrl) {
-    patch.logoUrl = logoUrl;
-  }
+  if (input.address !== undefined) patch.address = input.address;
+  if (input.phone !== undefined) patch.phone = input.phone;
+  if (input.website !== undefined) patch.website = input.website;
+  if (logoUrl) patch.logoUrl = logoUrl;
 
-  await setDoc(doc(db, "agencies", agencyId), patch, { merge: true });
+  await setDoc(doc(db, "users", agencyId), patch, { merge: true });
 
   return {
     name: input.name,
     logoUrl,
     address: input.address,
-    email: input.email,
     phone: input.phone,
     website: input.website,
   };

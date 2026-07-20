@@ -11,6 +11,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useAuthstore } from "@/app/lib/store/authStore";
 import {
   Card,
   CardContent,
@@ -39,6 +40,9 @@ export function ProjectTeamCard({
   project: ClientProject;
   onUpdated: (assignedTeam: ClientProject["assignedTeam"]) => void;
 }) {
+  const profile = useAuthstore((state) => state.profile);
+  const canEdit = profile?.accountType === "agency";
+
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,15 +118,17 @@ export function ProjectTeamCard({
                   </span>
                   <span className="text-sm">{member.name}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(member.uid)}
-                  disabled={saving}
-                  className="text-muted-foreground hover:text-danger"
-                  aria-label={`Remove ${member.name}`}
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                {canEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(member.uid)}
+                    disabled={saving}
+                    className="text-muted-foreground hover:text-danger"
+                    aria-label={`Remove ${member.name}`}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -130,30 +136,34 @@ export function ProjectTeamCard({
 
         {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-        <div className="flex gap-2">
-          <input
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            placeholder="Add team member by name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleAdd();
-              }
-            }}
-          />
-          <Button
-            onClick={handleAdd}
-            disabled={!name.trim() || saving}
-            variant="outline"
-          >
-            Add
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Manual entry until employee accounts exist.
-        </p>
+        {canEdit ? (
+          <>
+            <div className="flex gap-2">
+              <input
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                placeholder="Add team member by name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAdd();
+                  }
+                }}
+              />
+              <Button
+                onClick={handleAdd}
+                disabled={!name.trim() || saving}
+                variant="outline"
+              >
+                Add
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Manual entry until employee accounts exist.
+            </p>
+          </>
+        ) : null}
       </CardContent>
     </Card>
   );

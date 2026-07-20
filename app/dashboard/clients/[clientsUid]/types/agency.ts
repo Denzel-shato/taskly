@@ -22,4 +22,5 @@ export interface AgencyBranding {
   email?: string;
   phone?: string;
   website?: string;
+  companyName?:string;
 }

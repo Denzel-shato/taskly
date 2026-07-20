@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
@@ -20,18 +20,41 @@ import {
   X,
   LucideIcon,
 } from "lucide-react";
-import { currentUser } from "../lib/dashboard/mock-data";
 import { cn } from "../lib/dashboard/utils";
 import { hasPermission, Permission } from "../lib/dashboard/rbac";
 import { useAuthstore } from "../lib/store/authStore";
 import { TasklyLogo } from "../Langing Page Folder/Navbar";
 
 import { useEffect } from "react";
-import { onAuthStateChanged, User as firebaseUser } from "firebase/auth";
+import { onAuthStateChanged, signOut, User as firebaseUser } from "firebase/auth";
 import { auth, db } from "../lib/firebase/client";
 import { doc, getDoc } from "firebase/firestore";
 import { Profile } from "./page";
 import { activatePendingRelationships } from "./clients/services/AgencyClients";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "./clients/[clientsUid]/components/ui/Dialog";
+import { Button } from "./clients/[clientsUid]/components/ui/Button";
+import { Avatar, AvatarFallback, AvatarImage } from "./clients/[clientsUid]/components/ui/Avatar";
+import { Loader2 } from "lucide-react";
+
+// Kept local rather than importing from the clients route's lib/format —
+// this layout sits above every route, so a one-line helper here is
+// cleaner than reaching down into one specific child route for it.
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
 
 export const navItems: {
   label: string;
@@ -97,6 +120,11 @@ export default function DashboardRouteLayout({
   children: ReactNode;
 }) {
   const [user, setUser] = useState<firebaseUser | null>(null);
+  // Separate from `user` — onAuthStateChanged fires with `null` briefly
+  // even for a signed-in person while it checks the persisted session.
+  // Redirecting on that first null would incorrectly boot legitimate
+  // users. Only redirect once the check has actually completed.
+  const [authChecked, setAuthChecked] = useState(false);
 
   const profile = useAuthstore((state) => state.profile);
   const setProfile = useAuthstore((state) => state.setProfile);
@@ -104,6 +132,7 @@ export default function DashboardRouteLayout({
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
+      setAuthChecked(true);
       console.log(user);
 
       if (user) {
@@ -131,12 +160,51 @@ export default function DashboardRouteLayout({
   }, [user, setProfile]);
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (authChecked && !user) {
+      // ASSUMPTION: adjust this path if your sign-in route lives
+      // somewhere other than "/login".
+      router.push("/auth/login");
+    }
+  }, [authChecked, user, router]);
+
+  const displayName = profile?.fullName || user?.email || "Account";
+  const displayEmail = user?.email ?? "";
+
+  async function handleConfirmLogout() {
+    setLoggingOut(true);
+    try {
+      await signOut(auth);
+      // ASSUMPTION: adjust this path if your sign-in route lives
+      // somewhere other than "/login".
+      router.push("/auth/login");
+    } finally {
+      setLoggingOut(false);
+      setLogoutConfirmOpen(false);
+    }
+  }
 
   const visibleNavItems = navItems.filter((item) => {
     if (!item.permission) return true;
     return profile && hasPermission(profile?.accountType, item.permission);
   });
+
+  // Covers two cases with one guard: the auth check hasn't resolved yet
+  // (authChecked === false), or it has resolved and there's no user
+  // (the redirect above is in flight). Either way, the dashboard shell
+  // — sidebar, nav, page content — must not render even momentarily.
+  if (!authChecked || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+      </div>
+    );
+  }
 
   const sidebarContent = (
     <div className="flex h-full w-[280px] flex-col bg-background border-r border-border">
@@ -208,18 +276,20 @@ export default function DashboardRouteLayout({
 
       <div className="relative z-10 m-3 rounded-2xl border border-border bg-card p-3 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[12px] font-semibold text-white">
-            {currentUser.initials}
-          </div>
+          <Avatar className="h-9 w-9 shrink-0">
+            <AvatarImage src={profile?.logoUrl} alt={displayName} />
+            <AvatarFallback className="text-[12px]">{getInitials(displayName)}</AvatarFallback>
+          </Avatar>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-medium text-foreground">
-              {currentUser.name}
+              {displayName}
             </p>
             <p className="truncate text-[11.5px] text-muted-foreground">
-              {currentUser.email}
+              {displayEmail}
             </p>
           </div>
           <button
+            onClick={() => setLogoutConfirmOpen(true)}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-danger"
             aria-label="Log out"
           >
@@ -234,8 +304,9 @@ export default function DashboardRouteLayout({
     <div className="relative min-h-screen bg-background text-foreground">
       <div className="relative z-10 flex">
         {/* Desktop sidebar */}
-        <div className="relative hidden lg:block">{sidebarContent}</div>
-
+        <div className="relative hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:shrink-0">
+          {sidebarContent}
+        </div>
         {/* Mobile drawer */}
         <AnimatePresence>
           {mobileOpen && (
@@ -274,6 +345,33 @@ export default function DashboardRouteLayout({
           <main className="flex-1 px-5 py-6  lg:px-8 lg:py-4">{children}</main>
         </div>
       </div>
+
+      <Dialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Log out?</DialogTitle>
+            <DialogDescription>
+              You&apos;ll need to sign in again to access your dashboard.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setLogoutConfirmOpen(false)}
+              disabled={loggingOut}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleConfirmLogout}
+              disabled={loggingOut}
+            >
+              {loggingOut ? "Logging out…" : "Log out"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

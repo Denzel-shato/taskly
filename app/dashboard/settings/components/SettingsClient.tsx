@@ -1,25 +1,21 @@
 "use client";
 
 // app/dashboard/settings/components/SettingsClient.tsx
+//
+// Branches on profile.accountType ("agency" | "client"). Both share the
+// same underlying getAgencyBranding/updateAgencyBranding calls (they're
+// already generic — just read/write whichever users/{uid} doc is
+// signed in) — only the UI (copy, which fields show, labels) differs.
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../clients/[clientsUid]/components/ui/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "../../clients/[clientsUid]/components/ui/Card";
 import { Button } from "../../clients/[clientsUid]/components/ui/Button";
 import { Input } from "../../clients/[clientsUid]/components/ui/Input";
 import { Label } from "../../clients/[clientsUid]/components/ui/Label";
 import { Skeleton } from "../../clients/[clientsUid]/components/ui/Skeleton";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "../../clients/[clientsUid]/components/ui/Avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../../clients/[clientsUid]/components/ui/Avatar";
 import { getAgencyBranding } from "../../clients/[clientsUid]/lib/get-agency-branding";
 import { updateAgencyBranding } from "../lib/agency-mutations";
 import { getInitials } from "../../clients/[clientsUid]/lib/format";
@@ -27,6 +23,7 @@ import type { AgencyBranding } from "../../clients/[clientsUid]/types/agency";
 
 export function SettingsClient() {
   const profile = useAuthstore((state) => state.profile);
+  const isAgency = profile?.accountType === "agency";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [branding, setBranding] = useState<AgencyBranding | null>(null);
@@ -53,7 +50,7 @@ export function SettingsClient() {
       if (cancelled) return;
       setBranding(result);
       setName(result.name);
-      setAddress(result.address ?? "fgh");
+      setAddress(result.address ?? "");
       setEmail(result.email ?? "");
       setPhone(result.phone ?? "");
       setWebsite(result.website ?? "");
@@ -76,7 +73,7 @@ export function SettingsClient() {
   async function handleSave() {
     if (!profile?.uid) return;
     if (!name.trim()) {
-      setError("Agency name is required.");
+      setError("Name is required.");
       return;
     }
     setError(null);
@@ -87,15 +84,13 @@ export function SettingsClient() {
         profile.uid,
         {
           name: name.trim(),
-          address: address.trim(),
-          email: email.trim(),
           phone: phone.trim(),
-          website: website.trim(),
+          ...(isAgency ? { address: address.trim(), website: website.trim() } : {}),
         },
         logoFile ?? undefined,
         branding?.logoUrl
       );
-      setBranding(updated);
+      setBranding({ ...updated, email });
       setLogoFile(null);
       setSaved(true);
     } catch (err) {
@@ -124,36 +119,28 @@ export function SettingsClient() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Settings
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
         <p className="text-sm text-muted-foreground">
-          This information appears on invoices and other client-facing
-          documents.
+          {isAgency
+            ? "This information appears on invoices and other client-facing documents."
+            : "This information is visible to your agency."}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Agency Profile</CardTitle>
+          <CardTitle className="text-base">{isAgency ? "Agency Profile" : "Profile"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
               <AvatarImage src={logoPreview} alt={name} />
-              <AvatarFallback className="text-lg">
-                {getInitials(name || "A")}
-              </AvatarFallback>
+              <AvatarFallback className="text-lg">{getInitials(name || "A")}</AvatarFallback>
             </Avatar>
             <div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                {logoPreview ? "Change logo" : "Upload logo"}
+                {logoPreview ? `Change ${isAgency ? "logo" : "photo"}` : `Upload ${isAgency ? "logo" : "photo"}`}
               </Button>
               <input
                 ref={fileInputRef}
@@ -163,68 +150,53 @@ export function SettingsClient() {
                 onChange={handleLogoChange}
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                PNG or JPG. Square works best.
+                {isAgency ? "PNG or JPG. Square works best." : "PNG or JPG."}
               </p>
             </div>
           </div>
 
           <div className="grid gap-1.5">
-            <Label htmlFor="agency-name">Agency name</Label>
-            <Input
-              id="agency-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            <Label htmlFor="settings-name">Name</Label>
+            <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
 
-          <div className="grid gap-1.5">
-            <Label htmlFor="agency-address">Address</Label>
-            <Input
-              id="agency-address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-          </div>
+          {isAgency && (
+            <div className="grid gap-1.5">
+              <Label htmlFor="settings-address">Address</Label>
+              <Input id="settings-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="agency-email">Email</Label>
-              <Input
-                id="agency-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <Label htmlFor="settings-email">Email</Label>
+              <Input id="settings-email" type="email" value={email} disabled />
+              <p className="text-xs text-muted-foreground">Email can&apos;t be changed here yet.</p>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="agency-phone">Phone</Label>
-              <Input
-                id="agency-phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
+              <Label htmlFor="settings-phone">Phone</Label>
+              <Input id="settings-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>
 
-          <div className="grid gap-1.5">
-            <Label htmlFor="agency-website">Website</Label>
-            <Input
-              id="agency-website"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="example.com"
-            />
-          </div>
+          {isAgency && (
+            <div className="grid gap-1.5">
+              <Label htmlFor="settings-website">Website</Label>
+              <Input
+                id="settings-website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="example.com"
+              />
+            </div>
+          )}
 
           {error && <p className="text-sm text-danger">{error}</p>}
           {saved && !error && <p className="text-sm text-success">Saved.</p>}
 
           <div className="flex justify-end">
             <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
+              {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Save Changes
             </Button>
           </div>

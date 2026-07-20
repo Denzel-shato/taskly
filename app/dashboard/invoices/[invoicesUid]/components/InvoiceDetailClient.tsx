@@ -109,6 +109,8 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
 
       <InvoiceActionsCard
         invoice={data.invoice}
+        client={data.client}
+        agencyId={profile?.uid ?? ""}
         onUpdated={(patch) =>
           setData((prev) =>
             prev ? { ...prev, invoice: { ...prev.invoice, ...patch } } : prev

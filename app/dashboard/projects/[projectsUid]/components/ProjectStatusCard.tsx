@@ -2,17 +2,20 @@
 
 // app/dashboard/projects/[projectsUid]/components/ProjectStatusCard.tsx
 //
-// Editable status/priority/progress. No permission check — projects
-// permissions are stubbed pending the employee invite + role system, so
-// this is intentionally wide open for now (any signed-in agency owner
-// can edit).
+// Editable status/priority/progress for agency accounts. Read-only
+// display for client accounts — a client can see their project's status
+// but shouldn't be able to change it themselves. Gated on
+// profile.accountType directly rather than a specific permission, since
+// no "edit_projects" permission exists yet (permissions are still
+// stubbed pending the employee invite + role system — see roles.ts).
 //
-// ASSUMPTION: `Button` primitive exists alongside Card/Skeleton/Badge.
+// ASSUMPTION: `Button`/`Badge` primitives exist alongside Card/Skeleton.
 // Native <select>/<input type="range"> are used instead of guessing at
 // a Select/Slider primitive's API, since those weren't shown to me —
 // swap in your real ones if you have them, styling should carry over.
 
 import { useState } from "react";
+import { useAuthstore } from "@/app/lib/store/authStore";
 import {
   Card,
   CardContent,
@@ -20,6 +23,7 @@ import {
   CardTitle,
 } from "../../../clients/[clientsUid]/components/ui/Card";
 import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
+import { Badge } from "../../../clients/[clientsUid]/components/ui/Badge";
 import { updateProject } from "../lib/update-project";
 import type { ClientProject } from "../../../clients/[clientsUid]/types/client";
 import type {
@@ -37,6 +41,17 @@ const STATUS_OPTIONS: ProjectStatus[] = [
 
 const PRIORITY_OPTIONS: ProjectPriority[] = ["low", "medium", "high", "urgent"];
 
+const STATUS_VARIANT: Record<
+  ProjectStatus,
+  "default" | "secondary" | "outline" | "success" | "warning" | "destructive"
+> = {
+  upcoming: "secondary",
+  in_progress: "warning",
+  completed: "success",
+  cancelled: "destructive",
+  archived: "secondary",
+};
+
 export function ProjectStatusCard({
   project,
   onUpdated,
@@ -44,6 +59,9 @@ export function ProjectStatusCard({
   project: ClientProject;
   onUpdated: (patch: Partial<ClientProject>) => void;
 }) {
+  const profile = useAuthstore((state) => state.profile);
+  const canEdit = profile?.accountType === "agency";
+
   const [status, setStatus] = useState<ProjectStatus>(project.status);
   const [priority, setPriority] = useState<ProjectPriority>(project.priority);
   const [progress, setProgress] = useState(project.progress);
@@ -67,6 +85,36 @@ export function ProjectStatusCard({
     } finally {
       setSaving(false);
     }
+  }
+
+  if (!canEdit) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Status &amp; progress</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={STATUS_VARIANT[project.status]}>
+              {project.status.replace("_", " ")}
+            </Badge>
+            <Badge variant="outline">{project.priority} priority</Badge>
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>Progress</span>
+              <span>{project.progress}%</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400"
+                style={{ width: `${project.progress}%` }}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (

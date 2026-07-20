@@ -11,11 +11,10 @@ import { useEffect, useState } from "react";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import { MessagesListClient } from "./MessagesListClient";
 import { ChatView } from "../../clients/[clientsUid]/chat/ChatView";
+import { ChatAgencyHeader } from "./ChatAgencyHeader";
 import { Skeleton } from "../../clients/[clientsUid]/components/ui/Skeleton";
-import {
-  getMyClientRelationships,
-  type MyClientRelationship,
-} from "../../clients/[clientsUid]/lib/get-my-client-relationship";
+import { MyClientRelationship, getMyClientRelationships } from "../../clients/[clientsUid]/lib/get-my-client-relationship";
+
 
 function MessagesRouteSkeleton() {
   return (
@@ -95,7 +94,8 @@ export function MessagesRouteClient() {
   const relationship = relationships[0];
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-6rem)] max-w-[800px] flex-col px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex h-[calc(100vh-2rem)] w-full  flex-col px-4 py-6 sm:px-6 lg:px-8">
+      <ChatAgencyHeader agencyId={relationship.agencyId} />
       <ChatView
         clientId={relationship.relationshipUid}
         agencyId={relationship.agencyId}

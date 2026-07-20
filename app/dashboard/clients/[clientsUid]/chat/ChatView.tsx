@@ -214,7 +214,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1  flex-col">
       <div className="flex-1 space-y-3 overflow-y-auto px-1 py-4">
         {loading ? (
           <div className="flex h-full items-center justify-center">

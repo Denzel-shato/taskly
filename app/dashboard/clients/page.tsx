@@ -10,10 +10,14 @@ import AddClientModal from "./AddClientModal";
 import EmptyClientsState from "./EmptyClientsState";
 import ToastStack from "./ToastStake";
 import { useToast } from "./hooks/useToast";
-import{ createAgencyClientRelationship, subscribeToAgencyClients} from "./services/AgencyClients";
+import {
+  createAgencyClientRelationship,
+  subscribeToAgencyClients,
+} from "./services/AgencyClients";
 import type { ClientFormValues } from "./lib/clientFormSchema";
 import type { Client, ClientStatus } from "./types/client";
 import { useAuthstore } from "@/app/lib/store/authStore"; // adjust if your store lives elsewhere
+import { getLifetimeRevenue } from "./[clientsUid]/lib/get-lifetime-revenue";
 
 // Firestore Timestamp | Date | string | number -> Date, defensively.
 function toDate(value: unknown): Date | null {
@@ -23,8 +27,12 @@ function toDate(value: unknown): Date | null {
     const d = new Date(value);
     return isNaN(d.getTime()) ? null : d;
   }
-  if (typeof value === "object" && "toDate" in (value ) && typeof (value ).toDate === "function") {
-    return (value ).toDate();
+  if (
+    typeof value === "object" &&
+    "toDate" in value &&
+    typeof value.toDate === "function"
+  ) {
+    return value.toDate();
   }
   return null;
 }
@@ -39,6 +47,8 @@ export default function ClientsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ClientStatus | "all">("all");
   const [sort, setSort] = useState("name-asc");
+
+  const [revenue, setRevenue] = useState({ total: 0, lastYear: 0 });
 
   const { toasts, showToast, dismissToast } = useToast();
 
@@ -67,7 +77,10 @@ export default function ClientsPage() {
       (error) => {
         if (cancelled) return;
         console.error("Failed to load clients:", error);
-        showToast("Couldn't load your clients. Check your connection and try again.", "error");
+        showToast(
+          "Couldn't load your clients. Check your connection and try again.",
+          "error"
+        );
         setIsLoadingClients(false);
       }
     );
@@ -77,6 +90,26 @@ export default function ClientsPage() {
       unsubscribe();
     };
   }, [profile?.uid, showToast]);
+
+  // Real revenue figures, computed from actual paid invoices rather
+  // than the stale/unmaintained `revenue` field on each client doc.
+  useEffect(() => {
+    if (!profile?.uid) {
+      setRevenue({ total: 0, lastYear: 0 });
+      return;
+    }
+    let cancelled = false;
+    getLifetimeRevenue(profile.uid)
+      .then((result) => {
+        if (!cancelled) setRevenue(result);
+      })
+      .catch((error) => {
+        console.error("Failed to load revenue figures:", error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.uid]);
 
   const handleAddClient = async (values: ClientFormValues) => {
     if (!profile?.uid) {
@@ -97,7 +130,10 @@ export default function ClientsPage() {
       showToast(`${values.name} was added to your clients.`, "success");
     } catch (error) {
       console.error("Failed to add client:", error);
-      showToast("Something went wrong while saving. Please try again.", "error");
+      showToast(
+        "Something went wrong while saving. Please try again.",
+        "error"
+      );
       throw error;
     }
   };
@@ -105,32 +141,22 @@ export default function ClientsPage() {
   const clientStats = useMemo(() => {
     const now = new Date();
     const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfLastYear = new Date(now.getFullYear() - 1, now.getMonth(), 1);
-    const endOfLastYearWindow = new Date(now.getFullYear() - 1, now.getMonth() + 1, 1);
 
     let total = 0;
     let active = 0;
     let pending = 0;
-    let totalRevenue = 0;
     let newThisMonth = 0;
-    let revenueLastYear = 0;
 
     for (const c of clients) {
       total += 1;
       if (c.status === "active") active += 1;
       if (c.status === "pending") pending += 1;
-      totalRevenue += c.revenue;
 
-      const createdAt = toDate((c).createdAt);
-      if (createdAt) {
-        if (createdAt >= startOfThisMonth) newThisMonth += 1;
-        if (createdAt >= startOfLastYear && createdAt < endOfLastYearWindow) {
-          revenueLastYear += c.revenue;
-        }
-      }
+      const createdAt = toDate(c.createdAt);
+      if (createdAt && createdAt >= startOfThisMonth) newThisMonth += 1;
     }
 
-    return { total, active, pending, totalRevenue, newThisMonth, revenueLastYear };
+    return { total, active, pending, newThisMonth };
   }, [clients]);
 
   const filtered = useMemo(() => {
@@ -204,9 +230,9 @@ export default function ClientsPage() {
           total={clientStats.total}
           active={clientStats.active}
           pending={clientStats.pending}
-          totalRevenue={clientStats.totalRevenue}
+          totalRevenue={revenue.total}
           newThisMonth={clientStats.newThisMonth}
-          revenueLastYear={clientStats.revenueLastYear}
+          revenueLastYear={revenue.lastYear}
         />
 
         {/* Search & Filters */}
@@ -234,7 +260,9 @@ export default function ClientsPage() {
               <p className="text-[12.5px] text-[var(--muted-foreground)]">
                 {isLoadingClients
                   ? "Loading clients..."
-                  : `${filtered.length} ${filtered.length === 1 ? "client" : "clients"}`}
+                  : `${filtered.length} ${
+                      filtered.length === 1 ? "client" : "clients"
+                    }`}
               </p>
             </div>
             <ClientTable clients={filtered} />

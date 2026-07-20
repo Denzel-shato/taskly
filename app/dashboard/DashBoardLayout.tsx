@@ -1,7 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-// import Sidebar from "./Sidebar";
+// app/dashboard/DashBoardLayout.tsx
+//
+// UPDATED: removed the dead mobileOpen state and commented-out <Sidebar>
+// import/usage. This component previously rendered its own mobile menu
+// button (via Navbar's onMenuClick) that opened a Sidebar which no
+// longer renders here — the real sidebar/mobile drawer now lives
+// entirely in DashboardRouteLayout, one level up. That left two
+// hamburger buttons on mobile: DashboardRouteLayout's real one, and this
+// one controlling state nothing listened to. Removed the dead one and
+// its prop, rather than just hiding it, so the header's flex layout
+// reclaims the space instead of leaving a gap.
+
+import { type ReactNode } from "react";
 import Navbar from "./Navbar";
 
 interface DashboardLayoutProps {
@@ -15,8 +26,6 @@ export default function DashboardLayout({
   pageTitle,
   breadcrumb,
 }: DashboardLayoutProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
     <div className="relative min-h-screen bg-background text-foreground">
       {/* Ambient background glows — decorative, intentionally fixed colors */}
@@ -35,14 +44,8 @@ export default function DashboardLayout({
       </div>
 
       <div className="relative z-10 flex">
-        {/* <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} /> */}
-
         <div className="flex min-h-screen flex-1 flex-col">
-          <Navbar
-            pageTitle={pageTitle}
-            breadcrumb={breadcrumb}
-            onMenuClick={() => setMobileOpen(true)}
-          />
+          <Navbar pageTitle={pageTitle} breadcrumb={breadcrumb} />
           <main className="flex-1 px-5 py-6 lg:px-8 lg:py-8">{children}</main>
         </div>
       </div>

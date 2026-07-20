@@ -13,14 +13,14 @@
 // "agencyId === the signed-in user's uid" convention used throughout
 // (see get-projects-list.ts).
 //
-// UPDATED AGAIN: added a per-invoice "Send" action for drafts, wired to
-// onSendInvoice (ProjectDetailClient.handleSendInvoice ->
-// sendInvoiceNotification). Only shown for draft invoices — sent/paid/
-// overdue invoices have already gone out or been settled, so re-sending
-// isn't offered here. sendingId tracks which single invoice is in
-// flight so only that row's button disables, and a per-row error is
-// kept local rather than surfaced as a page-level toast, since it maps
-// directly to the row the user just clicked.
+// UPDATED AGAIN: added onSendInvoice + a per-row "Send" button on draft
+// invoices, so a draft created for this project can be sent without
+// leaving the project page — same sendInvoiceViaChat() flow as the
+// invoice detail page's InvoiceActionsCard, just triggered from here.
+// The actual PDF-generation/chat-posting/status-flip logic stays owned
+// by the caller (ProjectDetailClient) via this prop, same delegation
+// pattern as onInvoiceCreated — this card only renders the button and
+// tracks its own per-row pending/error state.
 
 import { useState } from "react";
 import { useAuthstore } from "@/app/lib/store/authStore";
@@ -73,25 +73,21 @@ export function ProjectFinancialsCard({
 }) {
   const profile = useAuthstore((state) => state.profile);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [sendingId, setSendingId] = useState<string | null>(null);
-  const [sendError, setSendError] = useState<{
-    id: string;
-    message: string;
-  } | null>(null);
+  const [sendingUid, setSendingUid] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+
+  const canEdit = profile?.uid && profile.accountType === "agency";
 
   async function handleSend(invoice: Invoice) {
+    setSendingUid(invoice.uid);
     setSendError(null);
-    setSendingId(invoice.uid);
     try {
       await onSendInvoice(invoice);
     } catch (err) {
       console.error("[ProjectFinancialsCard] onSendInvoice failed:", err);
-      setSendError({
-        id: invoice.uid,
-        message: "Couldn't send this invoice. Try again.",
-      });
+      setSendError("Couldn't send this invoice. Please try again.");
     } finally {
-      setSendingId(null);
+      setSendingUid(null);
     }
   }
 
@@ -99,7 +95,7 @@ export function ProjectFinancialsCard({
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <CardTitle>Financials</CardTitle>
-        {profile?.uid ? (
+        {canEdit ? (
           <Button size="sm" onClick={() => setDialogOpen(true)}>
             New invoice
           </Button>
@@ -133,6 +129,8 @@ export function ProjectFinancialsCard({
           </div>
         </div>
 
+        {sendError ? <p className="text-sm text-danger">{sendError}</p> : null}
+
         {invoices.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No invoices for this project yet.
@@ -141,39 +139,31 @@ export function ProjectFinancialsCard({
           <ul className="space-y-2">
             {invoices.map((invoice) => {
               const displayStatus = getInvoiceDisplayStatus(invoice);
-              const isSending = sendingId === invoice.uid;
-              const rowError =
-                sendError?.id === invoice.uid ? sendError.message : null;
-
+              const isSending = sendingUid === invoice.uid;
               return (
                 <li
                   key={invoice.uid}
-                  className="rounded-md border border-border px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm"
                 >
-                  <div className="flex items-center justify-between">
-                    <span>{invoice.number}</span>
-                    <div className="flex items-center gap-2">
-                      <span>
-                        {formatCurrency(invoice.amount, invoice.currency)}
-                      </span>
-                      <Badge variant={STATUS_VARIANT[displayStatus]}>
-                        {displayStatus}
-                      </Badge>
-                      {displayStatus === "draft" && profile?.uid ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={isSending}
-                          onClick={() => handleSend(invoice)}
-                        >
-                          {isSending ? "Sending…" : "Send"}
-                        </Button>
-                      ) : null}
-                    </div>
+                  <span>{invoice.number}</span>
+                  <div className="flex items-center gap-2">
+                    <span>
+                      {formatCurrency(invoice.amount, invoice.currency)}
+                    </span>
+                    <Badge variant={STATUS_VARIANT[displayStatus]}>
+                      {displayStatus}
+                    </Badge>
+                    {canEdit && invoice.status === "draft" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleSend(invoice)}
+                        disabled={isSending}
+                      >
+                        {isSending ? "Sending…" : "Send"}
+                      </Button>
+                    ) : null}
                   </div>
-                  {rowError ? (
-                    <p className="mt-1 text-xs text-danger">{rowError}</p>
-                  ) : null}
                 </li>
               );
             })}
@@ -181,7 +171,7 @@ export function ProjectFinancialsCard({
         )}
       </CardContent>
 
-      {profile?.uid ? (
+      {canEdit ? (
         <CreateInvoiceDialog
           clientId={clientUid}
           agencyId={profile.uid}

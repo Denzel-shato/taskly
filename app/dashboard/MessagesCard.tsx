@@ -20,7 +20,7 @@ export default function MessagesCard({ messages }: MessagesCardProps) {
       className="rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/10 backdrop-blur-xl"
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-[14.5px] font-semibold text-foreground">Unread Messages</h3>
+        <h3 className="text-[14.5px] font-semibold text-foreground">Recent Messages</h3>
         {unreadCount > 0 && (
           <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[11px] font-medium text-blue-500">
             {unreadCount} new

@@ -1,4 +1,10 @@
-// app/dashboard/messages/lib/get-my-client-relationship.ts
+// app/dashboard/lib/get-my-client-relationship.ts
+//
+// Shared across every client-facing route (messages, projects, and
+// whatever else needs "which agencyClients doc is mine" for a signed-in
+// client account) — moved here from messages/lib/ once projects needed
+// the same resolver, rather than let two copies of this query drift
+// apart.
 //
 // Resolves which agencyClients doc(s) belong to a signed-in client
 // account — i.e. where clientUserId === this uid. That field is only
