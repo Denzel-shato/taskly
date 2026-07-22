@@ -80,7 +80,7 @@ const onError = (errors: any) => {
         teamSize: data.teamSize,
       });
     console.log(data);
-      router.push("/dashboard");
+      router.push("/auth/verify-email");
     } catch (error :any) {
       setFirebaseError(error.message);
       console.error(error);

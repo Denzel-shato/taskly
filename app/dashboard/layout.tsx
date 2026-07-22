@@ -26,7 +26,11 @@ import { useAuthstore } from "../lib/store/authStore";
 import { TasklyLogo } from "../Langing Page Folder/Navbar";
 
 import { useEffect } from "react";
-import { onAuthStateChanged, signOut, User as firebaseUser } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  signOut,
+  User as firebaseUser,
+} from "firebase/auth";
 import { auth, db } from "../lib/firebase/client";
 import { doc, getDoc } from "firebase/firestore";
 import { Profile } from "./page";
@@ -41,7 +45,11 @@ import {
   DialogFooter,
 } from "./clients/[clientsUid]/components/ui/Dialog";
 import { Button } from "./clients/[clientsUid]/components/ui/Button";
-import { Avatar, AvatarFallback, AvatarImage } from "./clients/[clientsUid]/components/ui/Avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "./clients/[clientsUid]/components/ui/Avatar";
 import { Loader2 } from "lucide-react";
 
 // Kept local rather than importing from the clients route's lib/format —
@@ -130,16 +138,31 @@ export default function DashboardRouteLayout({
   const setProfile = useAuthstore((state) => state.setProfile);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setAuthChecked(true);
-      console.log(user);
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      if (nextUser) {
+        // Reload before trusting emailVerified — the cached user object
+        // can be stale if verification just happened (e.g. the person
+        // clicked the email link in another tab a moment ago).
+        try {
+          await nextUser.reload();
+        } catch {
+          // Offline or transient failure — fall back to whatever's cached
+          // rather than blocking the auth check entirely.
+        }
+      }
 
-      if (user) {
+      setUser(nextUser);
+      setAuthChecked(true);
+      console.log(nextUser);
+
+      if (nextUser) {
         // Fire-and-forget: activates any pending relationships tied to this email.
         // Safe to call on every auth state change (login, signup, or app init) —
         // it's a no-op if nothing is pending.
-        activatePendingRelationships({ uid: user.uid, email: user.email });
+        activatePendingRelationships({
+          uid: nextUser.uid,
+          email: nextUser.email,
+        });
       }
     });
     return () => unsubscribe();
@@ -166,10 +189,19 @@ export default function DashboardRouteLayout({
   const router = useRouter();
 
   useEffect(() => {
-    if (authChecked && !user) {
+    if (!authChecked) return;
+
+    if (!user) {
       // ASSUMPTION: adjust this path if your sign-in route lives
-      // somewhere other than "/login".
+      // somewhere other than "/auth/login".
       router.push("/auth/login");
+      return;
+    }
+
+    if (!user.emailVerified) {
+      // Unverified accounts don't get into the dashboard shell at all —
+      // adjust this path if your verify-email route lives elsewhere.
+      router.push("/auth/verify-email");
     }
   }, [authChecked, user, router]);
 
@@ -194,14 +226,18 @@ export default function DashboardRouteLayout({
     return profile && hasPermission(profile?.accountType, item.permission);
   });
 
-  // Covers two cases with one guard: the auth check hasn't resolved yet
-  // (authChecked === false), or it has resolved and there's no user
-  // (the redirect above is in flight). Either way, the dashboard shell
-  // — sidebar, nav, page content — must not render even momentarily.
-  if (!authChecked || !user) {
+  // Covers three cases with one guard: the auth check hasn't resolved yet,
+  // it resolved with no user (redirect to login is in flight), or it
+  // resolved with an unverified user (redirect to verify-email is in
+  // flight). In every case, the dashboard shell — sidebar, nav, page
+  // content — must not render even momentarily.
+  if (!authChecked || !user || !user.emailVerified) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+        <Loader2
+          className="h-6 w-6 animate-spin text-muted-foreground"
+          aria-hidden="true"
+        />
       </div>
     );
   }
@@ -243,7 +279,7 @@ export default function DashboardRouteLayout({
                     "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-colors duration-200",
                     isActive
                       ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {isActive && (
@@ -262,7 +298,7 @@ export default function DashboardRouteLayout({
                       "relative z-10 h-[18px] w-[18px] transition-colors duration-200",
                       isActive
                         ? "text-cyan-500"
-                        : "text-muted-foreground group-hover:text-foreground",
+                        : "text-muted-foreground group-hover:text-foreground"
                     )}
                     strokeWidth={1.9}
                   />
@@ -278,7 +314,9 @@ export default function DashboardRouteLayout({
         <div className="flex items-center gap-3">
           <Avatar className="h-9 w-9 shrink-0">
             <AvatarImage src={profile?.logoUrl} alt={displayName} />
-            <AvatarFallback className="text-[12px]">{getInitials(displayName)}</AvatarFallback>
+            <AvatarFallback className="text-[12px]">
+              {getInitials(displayName)}
+            </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-medium text-foreground">

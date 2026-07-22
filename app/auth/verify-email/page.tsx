@@ -2,122 +2,146 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  sendEmailVerification,
-  signOut,
-} from "firebase/auth";
+import { Mail, Loader2 } from "lucide-react";
+import { sendEmailVerification, signOut } from "firebase/auth";
 
 import { auth } from "@/app/lib/firebase/client";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
+  const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [resendError, setResendError] = useState("");
+  const [resendSuccess, setResendSuccess] = useState(false);
 
-  // AUTO CHECK EMAIL VERIFICATION
+  // Redirect anyone who lands here without a session — otherwise the
+  // interval below just silently no-ops forever and both buttons do
+  // nothing when clicked.
   useEffect(() => {
-    const interval = setInterval(async () => {
-      const user = auth.currentUser;
+    if (!auth.currentUser) {
+      router.replace("/auth/login");
+      return;
+    }
+    setEmail(auth.currentUser.email ?? "");
+  }, [router]);
 
+  // Auto-detect verification: check immediately on mount, then poll.
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkVerified = async () => {
+      const user = auth.currentUser;
       if (!user) return;
 
       await user.reload();
 
-      if (user.emailVerified) {
-        clearInterval(interval);
-
-        router.replace(
-          "/auth/complete-onboarding"
-        );
+      if (!cancelled && user.emailVerified) {
+        router.replace("/auth/complete-onboarding");
       }
-    }, 3000);
+    };
 
-    return () => clearInterval(interval);
+    checkVerified();
+    const interval = setInterval(checkVerified, 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [router]);
 
-  // RESEND EMAIL
   const resendEmail = async () => {
     const user = auth.currentUser;
-
     if (!user) return;
 
+    setSending(true);
+    setResendError("");
+    setResendSuccess(false);
+
     try {
-      setSending(true);
       await sendEmailVerification(user);
-    } catch (err) {
+      setResendSuccess(true);
+    } catch (err: any) {
+      if (err.code === "auth/too-many-requests") {
+        setResendError(
+          "Too many attempts — please wait a bit before trying again."
+        );
+      } else {
+        setResendError("Couldn't resend the email. Please try again.");
+      }
       console.error(err);
     } finally {
       setSending(false);
     }
   };
 
-  // OPTIONAL: logout button (clean UX)
   const handleLogout = async () => {
     await signOut(auth);
     router.push("/auth/login");
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#07070e] px-6">
-      <div className="max-w-md w-full text-center space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="max-w-sm w-full">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center">
+          {/* Icon */}
+          <div className="w-11 h-11 mx-auto rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-5">
+            <Mail className="w-5 h-5 text-cyan-500" strokeWidth={1.9} />
+          </div>
 
-        {/* Icon */}
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-          <span className="text-cyan-400 text-xl">
-            ✉️
-          </span>
-        </div>
+          {/* Title */}
+          <h1 className="text-lg font-semibold text-foreground mb-2">
+            Verify your email
+          </h1>
 
-        {/* Title */}
-        <h1 className="text-xl font-semibold text-white">
-          Verify your email
-        </h1>
+          {/* Description */}
+          <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+            We sent a verification link to
+            {email ? (
+              <>
+                {" "}
+                <span className="text-foreground font-medium">{email}</span>
+              </>
+            ) : (
+              " your email"
+            )}
+            . Click the link to continue.
+          </p>
 
-        {/* Description */}
-        <p className="text-sm text-zinc-400 leading-relaxed">
-          We sent a verification link to your email.
-          <br />
-          Click the link to continue.
-        </p>
+          {/* Status */}
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mb-6">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            Waiting for verification…
+          </div>
 
-        {/* Status */}
-        <p className="text-xs text-zinc-500">
-          Waiting for verification...
-        </p>
+          {/* Resend feedback */}
+          {resendSuccess && (
+            <p className="text-xs text-emerald-500 mb-4">
+              Verification email resent — check your inbox.
+            </p>
+          )}
+          {resendError && (
+            <p className="text-xs text-destructive mb-4">{resendError}</p>
+          )}
 
-        {/* Buttons */}
-        <div className="flex flex-col gap-3 pt-2">
-          <button
-            onClick={resendEmail}
-            disabled={sending}
-            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition"
-          >
-            {sending
-              ? "Sending..."
-              : "Resend email"}
-          </button>
+          {/* Buttons */}
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={resendEmail}
+              disabled={sending}
+              className="px-4 py-2.5 rounded-xl border border-border bg-background text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {sending ? "Sending…" : "Resend email"}
+            </button>
 
-          <button
-            onClick={handleLogout}
-            className="text-xs text-zinc-500 hover:text-zinc-300 transition"
-          >
-            Back to login
-          </button>
-        </div>
-
-        {/* subtle loader */}
-        <div className="pt-4">
-          <div className="w-4 h-4 mx-auto border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+            <button
+              onClick={handleLogout}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-200"
+            >
+              Back to login
+            </button>
+          </div>
         </div>
       </div>
-      <button
-  onClick={async () => {
-    await sendEmailVerification(auth.currentUser!);
-    console.log("resent");
-  }}
->
-  Test resend
-</button>
     </div>
   );
 }
