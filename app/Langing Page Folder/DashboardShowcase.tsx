@@ -1,48 +1,91 @@
 "use client";
 
+// app/Landing Page Folder/DashboardShowcase.tsx
+//
+// UPDATED: Aligned with the actual built dashboard UI.
+// The mockup now reflects the real app: sidebar nav, hero greeting,
+// stat cards with sparklines, recent clients table, and mini calendar.
+// Logo updated to a premium monogram style. All data is illustrative.
+//
+// Outer landing-page chrome around this mockup (ambient glows, copy)
+// has been cleaned up separately — the dashboard preview itself is
+// untouched.
+
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import {
   LayoutDashboard,
   Users,
-  CheckCircle2,
+  FolderKanban,
   FileText,
   MessageSquare,
-  BarChart3,
+  FileStack,
+  CalendarDays,
+  Settings,
   Bell,
   Search,
-  Settings,
   Plus,
-  MoreHorizontal,
-  TrendingUp,
-  TrendingDown,
   ChevronRight,
-  Star,
-  Clock,
+  ChevronLeft,
+  TrendingUp,
   ArrowUpRight,
+  LogOut,
 } from "lucide-react";
 
-/* ─── Inline dashboard UI ─── */
+/* ─── Sparkline chart component ─── */
 
-function MiniChart({ data }: { data: number[] }) {
+function Sparkline({
+  data,
+  color = "#22d3ee",
+}: {
+  data: number[];
+  color?: string;
+}) {
   const max = Math.max(...data);
-  const points = data
-    .map((v, i) => `${(i / (data.length - 1)) * 100},${100 - (v / max) * 80}`)
-    .join(" ");
+  const min = Math.min(...data);
+  const range = max - min || 1;
+  const width = 100;
+  const height = 40;
+  const padding = 2;
+
+  const points = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * (width - padding * 2) + padding;
+    const y = height - padding - ((v - min) / range) * (height - padding * 2);
+    return `${x},${y}`;
+  });
+
+  const areaPoints =
+    `${points[0].split(",")[0]},${height} ` +
+    points.join(" ") +
+    ` ${points[points.length - 1].split(",")[0]},${height}`;
 
   return (
-    <svg viewBox="0 0 100 100" className="w-full h-full" preserveAspectRatio="none">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="w-full h-full"
+      preserveAspectRatio="none"
+    >
       <defs>
-        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.0" />
+        <linearGradient
+          id={`grad-${color.replace("#", "")}`}
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="1"
+        >
+          <stop offset="0%" stopColor={color} stopOpacity="0.25" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
+      <polygon
+        points={areaPoints}
+        fill={`url(#grad-${color.replace("#", "")})`}
+      />
       <polyline
-        points={points}
+        points={points.join(" ")}
         fill="none"
-        stroke="#22d3ee"
-        strokeWidth="2"
+        stroke={color}
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -51,212 +94,577 @@ function MiniChart({ data }: { data: number[] }) {
   );
 }
 
-const revenueData = [42, 58, 45, 70, 65, 82, 78, 91, 84, 96, 88, 104];
-const taskData = [20, 35, 28, 45, 38, 52, 48, 60, 55, 68, 72, 80];
+/* ─── Taskly Logo (exact match) ─── */
 
-const clients = [
-  { name: "Acme Corporation", initials: "AC", color: "from-cyan-500 to-blue-600", status: "Active", health: 92, revenue: "$4,200", tasks: 8 },
-  { name: "Nova Labs", initials: "NL", color: "from-violet-500 to-purple-600", status: "Review", health: 74, revenue: "$2,800", tasks: 14 },
-  { name: "Stellarworks", initials: "SW", color: "from-emerald-500 to-teal-600", status: "Active", health: 88, revenue: "$6,100", tasks: 5 },
-  { name: "Meridian Co.", initials: "MC", color: "from-amber-500 to-orange-600", status: "Active", health: 96, revenue: "$3,450", tasks: 3 },
+function TasklyLogo() {
+  return (
+    <div className="relative w-9 h-9 rounded-2xl overflow-hidden flex-shrink-0">
+      <svg viewBox="0 0 48 48" fill="none" className="w-full h-full">
+        <defs>
+          <linearGradient
+            id="tasklyGradientNav"
+            x1="0"
+            y1="0"
+            x2="48"
+            y2="48"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="#38BDF8" />
+            <stop offset="0.55" stopColor="#2563EB" />
+            <stop offset="1" stopColor="#1D4ED8" />
+          </linearGradient>
+        </defs>
+
+        <rect width="48" height="48" rx="14" fill="url(#tasklyGradientNav)" />
+
+        <path d="M14 15H34V20H27V34H21V20H14V15Z" fill="#07111F" />
+
+        <path d="M27 20L34 27V34H27V20Z" fill="#FFFFFF" opacity="0.08" />
+      </svg>
+    </div>
+  );
+}
+
+/* ─── Demo data ─── */
+
+const statCards = [
+  {
+    label: "Total Clients",
+    value: "2",
+    sublabel: "New",
+    icon: Users,
+    iconBg: "bg-cyan-500/10",
+    iconColor: "text-cyan-400",
+    data: [1, 1, 1, 1, 1, 2, 2],
+    sparkColor: "#22d3ee",
+  },
+  {
+    label: "Active Projects",
+    value: "2",
+    sublabel: "New",
+    icon: FolderKanban,
+    iconBg: "bg-cyan-500/10",
+    iconColor: "text-cyan-400",
+    data: [0, 0, 1, 1, 1, 2, 2],
+    sparkColor: "#22d3ee",
+  },
+  {
+    label: "Revenue (MTD)",
+    value: "US$1,600.00",
+    sublabel: "New",
+    icon: FileText,
+    iconBg: "bg-cyan-500/10",
+    iconColor: "text-cyan-400",
+    data: [0, 200, 400, 600, 800, 1200, 1600],
+    sparkColor: "#22d3ee",
+  },
+  {
+    label: "Pending Invoices",
+    value: "10",
+    sublabel: "New",
+    icon: FileStack,
+    iconBg: "bg-cyan-500/10",
+    iconColor: "text-cyan-400",
+    data: [2, 3, 4, 5, 6, 8, 10],
+    sparkColor: "#22d3ee",
+  },
 ];
 
-const tasks = [
-  { label: "Finalize brand guidelines", client: "Acme Corp", due: "Today", priority: "high", done: false },
-  { label: "Review Q4 invoice #1048", client: "Nova Labs", due: "Tomorrow", priority: "med", done: false },
-  { label: "Upload final assets", client: "Stellarworks", due: "Nov 14", priority: "low", done: true },
-  { label: "Strategy kickoff deck", client: "Meridian Co.", due: "Nov 15", priority: "high", done: false },
+const recentClients = [
+  {
+    name: "Sophia",
+    email: "sophia@gmail.com",
+    initials: "so",
+    avatarColor: "bg-gradient-to-br from-blue-500 to-cyan-400",
+    company: "The Meridian",
+    status: "Active",
+    joined: "Jul 3, 2026",
+  },
+  {
+    name: "Marcus Chen",
+    email: "marcus@novalabs.io",
+    initials: "MC",
+    avatarColor: "bg-gradient-to-br from-violet-500 to-fuchsia-500",
+    company: "Nova Labs",
+    status: "Active",
+    joined: "Jul 1, 2026",
+  },
+  {
+    name: "Elena Vasquez",
+    email: "elena@stellarworks.com",
+    initials: "EV",
+    avatarColor: "bg-gradient-to-br from-emerald-500 to-teal-400",
+    company: "Stellarworks",
+    status: "Pending",
+    joined: "Jun 28, 2026",
+  },
+  {
+    name: "James Whitfield",
+    email: "james@acme.corp",
+    initials: "JW",
+    avatarColor: "bg-gradient-to-br from-amber-500 to-orange-500",
+    company: "Acme Corporation",
+    status: "Active",
+    joined: "Jun 25, 2026",
+  },
+  {
+    name: "Aisha Patel",
+    email: "aisha@meridianco.com",
+    initials: "AP",
+    avatarColor: "bg-gradient-to-br from-rose-500 to-pink-500",
+    company: "Meridian Co.",
+    status: "Active",
+    joined: "Jun 20, 2026",
+  },
 ];
+
+// July 2026 calendar data
+const calendarDays = [
+  { day: 1, current: true },
+  { day: 2, current: true },
+  { day: 3, current: true, hasEvent: true },
+  { day: 4, current: true },
+  { day: 5, current: true },
+  { day: 6, current: true },
+  { day: 7, current: true },
+  { day: 8, current: true },
+  { day: 9, current: true },
+  { day: 10, current: true },
+  { day: 11, current: true, isToday: true },
+  { day: 12, current: true },
+  { day: 13, current: true },
+  { day: 14, current: true },
+  { day: 15, current: true },
+  { day: 16, current: true },
+  { day: 17, current: true },
+  { day: 18, current: true },
+  { day: 19, current: true },
+  { day: 20, current: true },
+  { day: 21, current: true },
+  { day: 22, current: true },
+  { day: 23, current: true },
+  { day: 24, current: true },
+  { day: 25, current: true },
+  { day: 26, current: true },
+  { day: 27, current: true },
+  { day: 28, current: true },
+  { day: 29, current: true },
+  { day: 30, current: true },
+  { day: 31, current: true },
+];
+
+const weekDays = ["S", "M", "T", "W", "T", "F", "S"];
+
+/* ─── Dashboard UI ─── */
+// This is the actual product preview — its blue/cyan accents are the
+// real app's palette and are intentionally kept as-is.
 
 function DashboardUI() {
   return (
-    <div className="flex h-full text-white overflow-hidden bg-[#09090d]">
-      {/* Sidebar */}
-      <nav className="hidden lg:flex flex-col w-[180px] bg-[#060609] border-r border-white/[0.05] p-3 flex-shrink-0" aria-label="Sidebar">
-        <div className="flex items-center gap-2 px-2 py-2 mb-4">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 flex-shrink-0" />
-          <span className="text-sm font-display font-bold">Taskly</span>
+    <div className="flex h-full text-white overflow-hidden bg-[#0a0a0f]">
+      {/* ── Sidebar ── */}
+      <nav
+        className="hidden lg:flex flex-col w-[220px] bg-[#0c0c12] border-r border-white/[0.04] flex-shrink-0"
+        aria-label="Sidebar"
+      >
+        {/* Logo */}
+        <div className="flex items-center gap-3 px-5 py-5">
+          <TasklyLogo />
+          <span className="text-[15px] font-semibold tracking-tight text-white">
+            Taskly
+          </span>
         </div>
 
-        <div className="space-y-0.5 flex-1">
+        {/* Nav items */}
+        <div className="px-3 space-y-0.5 mt-1">
           {[
-            { icon: LayoutDashboard, label: "Overview", active: true },
+            { icon: LayoutDashboard, label: "Dashboard", active: true },
             { icon: Users, label: "Clients" },
-            { icon: CheckCircle2, label: "Tasks" },
+            { icon: FolderKanban, label: "Projects" },
             { icon: FileText, label: "Invoices" },
             { icon: MessageSquare, label: "Messages" },
-            { icon: BarChart3, label: "Analytics" },
+            { icon: FileStack, label: "Documents" },
+            { icon: CalendarDays, label: "Calendar" },
           ].map(({ icon: Icon, label, active }) => (
             <div
               key={label}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-default ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium cursor-default transition-colors ${
                 active
-                  ? "bg-cyan-400/10 text-cyan-400"
-                  : "text-zinc-600 hover:text-zinc-400 hover:bg-white/[0.03]"
+                  ? "bg-cyan-500/10 text-cyan-400"
+                  : "text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.03]"
               }`}
             >
-              <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+              <Icon
+                className="w-[18px] h-[18px] flex-shrink-0"
+                strokeWidth={1.5}
+              />
               {label}
             </div>
           ))}
         </div>
 
-        <div className="space-y-1 border-t border-white/[0.05] pt-3 mt-3">
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-zinc-700 cursor-default">
-            <Settings className="w-3.5 h-3.5" />
-            Settings
-          </div>
-          <div className="flex items-center gap-2 px-2">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex-shrink-0" />
-            <div>
-              <div className="text-[10px] text-zinc-300 font-medium">Jordan Lee</div>
-              <div className="text-[9px] text-zinc-600">Agency Pro</div>
+        {/* Bottom section */}
+        <div className="mt-auto px-3 pb-4">
+          <div className="border-t border-white/[0.04] pt-3 mb-2">
+            <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.03] cursor-default transition-colors">
+              <Settings
+                className="w-[18px] h-[18px] flex-shrink-0"
+                strokeWidth={1.5}
+              />
+              Settings
             </div>
+          </div>
+
+          {/* User profile */}
+          <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#38BDF8] via-[#2563EB] to-[#1D4ED8] flex items-center justify-center flex-shrink-0">
+              <span className="text-white text-[11px] font-bold">DS</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] text-zinc-200 font-medium truncate">
+                Denzel Shato
+              </div>
+              <div className="text-[11px] text-zinc-600 truncate">
+                shatongonidzashe8@g...
+              </div>
+            </div>
+            <LogOut
+              className="w-4 h-4 text-zinc-600 flex-shrink-0"
+              strokeWidth={1.5}
+            />
           </div>
         </div>
       </nav>
 
-      {/* Main */}
+      {/* ── Main content ── */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top bar */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.05]">
-          <div>
-            <h2 className="text-sm font-display font-bold text-white">Client Overview</h2>
-            <p className="text-[10px] text-zinc-600">Monday, November 11 · Agency dashboard</p>
-          </div>
+        <div className="flex items-center justify-between px-6 py-3.5 border-b border-white/[0.04]">
+          {/* Breadcrumb */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-1.5">
-              <Search className="w-3 h-3 text-zinc-600" />
-              <span className="text-[10px] text-zinc-600">Search...</span>
+            <span className="text-[13px] text-zinc-500">Home</span>
+            <ChevronRight className="w-3.5 h-3.5 text-zinc-700" />
+            <span className="text-[13px] text-zinc-300 font-medium">
+              Dashboard
+            </span>
+          </div>
+
+          {/* Right side */}
+          <div className="flex items-center gap-3">
+            {/* Search */}
+            <div className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2 min-w-[240px]">
+              <Search className="w-4 h-4 text-zinc-600" strokeWidth={1.5} />
+              <span className="text-[13px] text-zinc-600">
+                Search clients, projects...
+              </span>
+              <span className="ml-auto text-[11px] text-zinc-700 border border-white/[0.08] rounded px-1.5 py-0.5">
+                ⌘K
+              </span>
             </div>
+
+            {/* Notification */}
             <div className="relative">
-              <div className="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center">
-                <Bell className="w-3.5 h-3.5 text-zinc-500" />
+              <div className="w-9 h-9 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-center cursor-default hover:bg-white/[0.05] transition-colors">
+                <Bell
+                  className="w-[18px] h-[18px] text-zinc-500"
+                  strokeWidth={1.5}
+                />
               </div>
-              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-cyan-400 text-[8px] flex items-center justify-center text-[#07070b] font-bold">3</span>
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-cyan-400 text-[9px] flex items-center justify-center text-[#0a0a0f] font-bold">
+                3
+              </span>
             </div>
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500" />
+
+            {/* Quick add */}
+            <button className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-[13px] font-medium px-4 py-2 rounded-lg transition-all shadow-lg shadow-cyan-500/10">
+              <Plus className="w-4 h-4" strokeWidth={2} />
+              Quick add
+            </button>
+
+            {/* Avatar */}
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#38BDF8] via-[#2563EB] to-[#1D4ED8] flex items-center justify-center flex-shrink-0">
+              <span className="text-white text-[11px] font-bold">DS</span>
+            </div>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {/* Stats row */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-            {[
-              { label: "Total Revenue", value: "$92,410", delta: "+28.4%", up: true, data: revenueData },
-              { label: "Active Clients", value: "48", delta: "+4 this month", up: true, data: [10,12,14,18,16,20,22,24] },
-              { label: "Open Tasks", value: "127", delta: "12 overdue", up: false, data: taskData },
-              { label: "Avg. Health Score", value: "87%", delta: "+3 pts", up: true, data: [70,72,75,74,78,80,82,87] },
-            ].map(({ label, value, delta, up, data }) => (
-              <div key={label} className="bg-white/[0.025] border border-white/[0.05] rounded-xl p-3.5">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] text-zinc-600 font-medium">{label}</span>
-                  <div className={`flex items-center gap-0.5 text-[9px] font-medium ${up ? "text-emerald-400" : "text-rose-400"}`}>
-                    {up ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
-                    {delta}
-                  </div>
-                </div>
-                <div className="text-base font-display font-bold text-white mb-2">{value}</div>
-                <div className="h-8">
-                  <MiniChart data={data} />
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto">
+          {/* Hero greeting card */}
+          <div className="mx-5 mt-5 mb-5">
+            <div className="relative rounded-2xl bg-gradient-to-br from-[#111118] to-[#0d0d14] border border-white/[0.05] overflow-hidden p-8">
+              {/* Subtle glow */}
+              <div
+                className="absolute top-0 right-0 w-[300px] h-[300px] pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(circle at 70% 30%, rgba(34,211,238,0.06) 0%, transparent 60%)",
+                }}
+              />
 
-          {/* Two-column layout */}
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] gap-4">
-            {/* Clients table */}
-            <div className="bg-white/[0.025] border border-white/[0.05] rounded-xl overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.05]">
-                <h3 className="text-xs font-display font-semibold text-zinc-300">Active Clients</h3>
-                <button className="flex items-center gap-1 text-[10px] text-cyan-400 hover:text-cyan-300 font-medium">
-                  View all <ChevronRight className="w-3 h-3" />
-                </button>
-              </div>
-              <table className="w-full" role="table">
-                <thead>
-                  <tr className="border-b border-white/[0.04]">
-                    {["Client", "Status", "Health", "Revenue", "Tasks"].map((h) => (
-                      <th key={h} className="px-4 py-2 text-left text-[9px] font-medium text-zinc-700 uppercase tracking-wider">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {clients.map(({ name, initials, color, status, health, revenue, tasks }) => (
-                    <tr key={name} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
-                      <td className="px-4 py-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className={`w-6 h-6 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0`}>
-                            {initials}
-                          </div>
-                          <span className="text-[11px] font-medium text-zinc-300">{name}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span className={`text-[9px] font-medium px-2 py-0.5 rounded-full ${status === "Active" ? "bg-emerald-400/10 text-emerald-400" : "bg-amber-400/10 text-amber-400"}`}>
-                          {status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <div className="flex items-center gap-2">
-                          <div className="w-16 stat-bar">
-                            <div className="stat-bar-fill" style={{ width: `${health}%` }} />
-                          </div>
-                          <span className="text-[9px] text-zinc-500">{health}%</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-2.5 text-[11px] text-zinc-300 font-medium">{revenue}</td>
-                      <td className="px-4 py-2.5 text-[11px] text-zinc-500">{tasks} open</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Tasks panel */}
-            <div className="bg-white/[0.025] border border-white/[0.05] rounded-xl overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.05]">
-                <h3 className="text-xs font-display font-semibold text-zinc-300">Upcoming Tasks</h3>
-                <button className="w-5 h-5 rounded-md bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center">
-                  <Plus className="w-3 h-3 text-cyan-400" />
-                </button>
-              </div>
-              <div className="p-3 space-y-1.5">
-                {tasks.map(({ label, client, due, priority, done }) => (
-                  <div
-                    key={label}
-                    className={`flex items-start gap-2.5 p-2.5 rounded-lg ${done ? "opacity-40" : "hover:bg-white/[0.03]"} transition-colors`}
-                  >
-                    <div className={`w-3.5 h-3.5 rounded-full flex-shrink-0 mt-0.5 flex items-center justify-center border ${
-                      done ? "bg-emerald-400/20 border-emerald-400/40" : "border-white/[0.12]"
-                    }`}>
-                      {done && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 block" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-[10px] font-medium leading-snug mb-0.5 ${done ? "line-through text-zinc-600" : "text-zinc-300"}`}>
-                        {label}
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-zinc-600">{client}</span>
-                        <span className="text-[9px] text-zinc-700">·</span>
-                        <span className={`text-[9px] ${due === "Today" ? "text-rose-400" : "text-zinc-600"}`}>{due}</span>
-                      </div>
-                    </div>
-                    <span className={`text-[8px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${
-                      priority === "high"
-                        ? "bg-rose-400/10 text-rose-400"
-                        : priority === "med"
-                        ? "bg-amber-400/10 text-amber-400"
-                        : "bg-zinc-700/40 text-zinc-500"
-                    }`}>
-                      {priority}
+              <div className="relative z-10 flex items-start justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="w-6 h-[2px] bg-cyan-400 rounded-full" />
+                    <span className="text-[11px] font-medium text-zinc-500 tracking-[0.15em] uppercase">
+                      Company Dashboard
                     </span>
                   </div>
-                ))}
+                  <h1 className="text-3xl font-bold text-white mb-2">
+                    Good morning, Denzel!
+                  </h1>
+                  <p className="text-[14px] text-zinc-500">
+                    Here&apos;s what&apos;s happening with your business today.
+                  </p>
+                </div>
+
+                {/* Decorative 3D S */}
+                <div className="w-[140px] h-[140px] rounded-full bg-gradient-to-br from-[#0a0a12] to-[#11111a] border border-white/[0.06] flex items-center justify-center flex-shrink-0 shadow-2xl">
+                  <svg viewBox="0 0 100 100" className="w-[100px] h-[100px]">
+                    <defs>
+                      <linearGradient
+                        id="sGrad1"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#a855f7" />
+                        <stop offset="50%" stopColor="#22d3ee" />
+                        <stop offset="100%" stopColor="#10b981" />
+                      </linearGradient>
+                      <linearGradient
+                        id="sGrad2"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#ec4899" />
+                        <stop offset="50%" stopColor="#8b5cf6" />
+                        <stop offset="100%" stopColor="#06b6d4" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M75 25 C 55 15, 25 25, 25 45 C 25 60, 45 65, 55 70 C 65 75, 70 80, 60 85 C 50 90, 30 85, 20 75"
+                      fill="none"
+                      stroke="url(#sGrad1)"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M75 25 C 85 30, 90 40, 80 50 C 70 60, 50 55, 40 50"
+                      fill="none"
+                      stroke="url(#sGrad2)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      opacity="0.7"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Stat cards */}
+          <div className="mx-5 mb-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {statCards.map(
+              ({
+                label,
+                value,
+                sublabel,
+                icon: Icon,
+                iconBg,
+                iconColor,
+                data,
+                sparkColor,
+              }) => (
+                <div
+                  key={label}
+                  className="relative rounded-xl bg-[#0f0f16] border border-white/[0.05] p-5 overflow-hidden group"
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div
+                      className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center`}
+                    >
+                      <Icon
+                        className={`w-5 h-5 ${iconColor}`}
+                        strokeWidth={1.5}
+                      />
+                    </div>
+                    <div className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full">
+                      <ArrowUpRight className="w-3 h-3" />
+                      {sublabel}
+                    </div>
+                  </div>
+
+                  <div className="text-2xl font-bold text-white mb-1">
+                    {value}
+                  </div>
+                  <div className="text-[13px] text-zinc-500 mb-4">{label}</div>
+
+                  {/* Sparkline */}
+                  <div className="h-10 -mx-1">
+                    <Sparkline data={data} color={sparkColor} />
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+
+          {/* Bottom row: Clients table + Calendar */}
+          <div className="mx-5 mb-5 grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4">
+            {/* Recent Clients table */}
+            <div className="rounded-xl bg-[#0f0f16] border border-white/[0.05] overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.04]">
+                <h3 className="text-[14px] font-semibold text-white">
+                  Recent Clients
+                </h3>
+                <button className="text-[13px] text-cyan-400 hover:text-cyan-300 font-medium transition-colors">
+                  View all
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full" role="table">
+                  <thead>
+                    <tr className="border-b border-white/[0.03]">
+                      {["Client", "Company", "Status", "Joined", "Action"].map(
+                        (h) => (
+                          <th
+                            key={h}
+                            className="px-5 py-3 text-left text-[11px] font-medium text-zinc-600 uppercase tracking-wider"
+                          >
+                            {h}
+                          </th>
+                        )
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentClients.map(
+                      ({
+                        name,
+                        email,
+                        initials,
+                        avatarColor,
+                        company,
+                        status,
+                        joined,
+                      }) => (
+                        <tr
+                          key={name}
+                          className="border-b border-white/[0.02] hover:bg-white/[0.015] transition-colors"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div
+                                className={`w-9 h-9 rounded-full ${avatarColor} flex items-center justify-center flex-shrink-0`}
+                              >
+                                <span className="text-white text-[11px] font-bold uppercase">
+                                  {initials}
+                                </span>
+                              </div>
+                              <div>
+                                <div className="text-[13px] font-medium text-zinc-200">
+                                  {name}
+                                </div>
+                                <div className="text-[12px] text-zinc-600">
+                                  {email}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-[13px] text-zinc-400">
+                            {company}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-flex items-center text-[11px] font-medium px-2.5 py-1 rounded-full ${
+                                status === "Active"
+                                  ? "bg-emerald-400/10 text-emerald-400"
+                                  : "bg-amber-400/10 text-amber-400"
+                              }`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-[13px] text-zinc-500">
+                            {joined}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <button className="text-[13px] text-zinc-500 hover:text-zinc-300 transition-colors">
+                              •••
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Mini Calendar */}
+            <div className="rounded-xl bg-[#0f0f16] border border-white/[0.05] overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.04]">
+                <h3 className="text-[14px] font-semibold text-white">
+                  July 2026
+                </h3>
+                <div className="flex items-center gap-1">
+                  <button className="w-7 h-7 rounded-lg bg-white/[0.03] border border-white/[0.05] flex items-center justify-center hover:bg-white/[0.06] transition-colors">
+                    <ChevronLeft
+                      className="w-3.5 h-3.5 text-zinc-500"
+                      strokeWidth={2}
+                    />
+                  </button>
+                  <button className="w-7 h-7 rounded-lg bg-white/[0.03] border border-white/[0.05] flex items-center justify-center hover:bg-white/[0.06] transition-colors">
+                    <ChevronRight
+                      className="w-3.5 h-3.5 text-zinc-500"
+                      strokeWidth={2}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-4">
+                {/* Week headers */}
+                <div className="grid grid-cols-7 gap-1 mb-2">
+                  {weekDays.map((d, index) => (
+                    <div
+                      key={index}
+                      className="text-center text-[11px] font-medium text-zinc-600 py-1.5"
+                    >
+                      {d}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Days */}
+                <div className="grid grid-cols-7 gap-1">
+                  {/* Empty cells for days before July 1, 2026 (Wednesday) */}
+                  <div className="aspect-square" />
+                  <div className="aspect-square" />
+                  <div className="aspect-square" />
+
+                  {calendarDays.map(({ day, current, hasEvent, isToday }) => (
+                    <div
+                      key={day}
+                      className={`relative aspect-square flex items-center justify-center rounded-lg text-[13px] font-medium cursor-default transition-colors ${
+                        isToday
+                          ? "bg-cyan-500/15 text-cyan-400 border border-cyan-500/20"
+                          : hasEvent
+                          ? "text-zinc-300 hover:bg-white/[0.05]"
+                          : "text-zinc-500 hover:bg-white/[0.03]"
+                      }`}
+                    >
+                      {day}
+                      {hasEvent && (
+                        <div className="absolute bottom-1 w-1 h-1 rounded-full bg-cyan-400" />
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -266,9 +674,14 @@ function DashboardUI() {
   );
 }
 
+/* ─── Main export ─── */
+
 export default function DashboardShowcase() {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
   const y = useTransform(scrollYProgress, [0, 1], [40, -40]);
 
   return (
@@ -278,15 +691,6 @@ export default function DashboardShowcase() {
       className="relative py-28 px-5 overflow-hidden"
       aria-label="Dashboard showcase"
     >
-      {/* Ambient background */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(34,211,238,0.05) 0%, transparent 65%)",
-        }}
-      />
-
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
         <motion.div
@@ -297,13 +701,14 @@ export default function DashboardShowcase() {
           className="text-center mb-14"
         >
           <span className="badge mb-5 inline-flex">Dashboard preview</span>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl gradient-text leading-tight mb-5">
-            One workspace. Every client.
-            <br className="hidden sm:block" /> Total clarity.
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight mb-5 text-zinc-900 dark:text-white">
+            Every client, project, and invoice.
+            <br className="hidden sm:block" /> One dashboard.
           </h2>
-          <p className="text-base text-zinc-500 max-w-xl mx-auto leading-relaxed font-body">
-            See client health, tasks, invoices, and revenue at a glance. No switching tabs,
-            no chasing emails. Just clean, organized signal.
+          <p className="text-base text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed font-body">
+            Track client status, project progress, and invoices in one place —
+            with messaging and file sharing built in, so conversations stay
+            attached to the work they're about.
           </p>
         </motion.div>
 
@@ -315,42 +720,36 @@ export default function DashboardShowcase() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="relative"
         >
-          {/* Glow under frame */}
-          <div
-            className="absolute -inset-4 rounded-3xl pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 50% at 50% 60%, rgba(34,211,238,0.08) 0%, transparent 70%)",
-            }}
-          />
-
           {/* Browser frame */}
-          <div className="relative rounded-2xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-black/70 glow-card">
+          <div className="relative rounded-2xl overflow-hidden border border-white/[0.08] shadow-2xl shadow-black/40">
             {/* Chrome bar */}
             <div className="bg-[#0f0f16] border-b border-white/[0.06] px-5 py-3 flex items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-rose-500/60" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/60" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/60" />
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-rose-500/50" />
+                <span className="w-3 h-3 rounded-full bg-amber-500/50" />
+                <span className="w-3 h-3 rounded-full bg-emerald-500/50" />
               </div>
-              <div className="flex-1 max-w-[300px] mx-auto">
-                <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.06] rounded-md px-3 py-1.5">
-                  <svg className="w-3 h-3 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <div className="flex-1 max-w-[320px] mx-auto">
+                <div className="flex items-center gap-2 bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-1.5">
+                  <svg
+                    className="w-3.5 h-3.5 text-zinc-600"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <rect x="5" y="11" width="14" height="10" rx="2" />
                     <path d="M8 11V7a4 4 0 018 0v4" />
                   </svg>
-                  <span className="text-[10px] text-zinc-600 flex-1">app.taskly.io/dashboard</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 ml-auto">
-                <div className="w-4 h-4 rounded bg-white/[0.04] flex items-center justify-center">
-                  <ArrowUpRight className="w-2.5 h-2.5 text-zinc-700" />
+                  <span className="text-[11px] text-zinc-600 flex-1">
+                    app.taskly.io/dashboard
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Dashboard UI */}
-            <div className="h-[480px] sm:h-[560px]">
+            <div className="h-[520px] sm:h-[600px]">
               <DashboardUI />
             </div>
           </div>

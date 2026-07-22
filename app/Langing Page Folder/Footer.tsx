@@ -1,20 +1,19 @@
 "use client";
 
-import { motion } from "framer-motion";
-import {
-  GitBranch,
-  X,
-  Link2,
-} from "lucide-react";
+import { GitBranch, X, Link2 } from "lucide-react";
 
 import Link from "next/link";
 
-const links = {
-  Product: ["Features", "Dashboard", "Pricing", "Changelog", "Roadmap"],
-  Company: ["About", "Blog", "Careers", "Press", "Contact"],
-  Legal: ["Privacy", "Terms", "Security", "Cookies"],
-  Resources: ["Docs", "API", "Integrations", "Community", "Status"],
-};
+// Only links to sections/pages that actually exist. The old version
+// had four categories and ~19 links (Blog, Careers, Press, Docs, API,
+// Changelog, Roadmap, Status, Legal pages...) for a solo-built beta
+// product — almost none of those routes exist yet.
+const links = [
+  { label: "Features", href: "#features" },
+  { label: "Dashboard", href: "#dashboard" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "Contact", href: "/contact" },
+];
 
 const socials = [
   { icon: X, href: "https://twitter.com", label: "Twitter / X" },
@@ -26,11 +25,7 @@ const socials = [
 function TasklyLogo() {
   return (
     <div className="relative w-10 h-10 rounded-2xl overflow-hidden">
-      <svg
-        viewBox="0 0 48 48"
-        fill="none"
-        className="w-full h-full"
-      >
+      <svg viewBox="0 0 48 48" fill="none" className="w-full h-full">
         <defs>
           <linearGradient
             id="tasklyGradient"
@@ -46,25 +41,13 @@ function TasklyLogo() {
           </linearGradient>
         </defs>
 
-        <rect
-          width="48"
-          height="48"
-          rx="14"
-          fill="url(#tasklyGradient)"
-        />
+        <rect width="48" height="48" rx="14" fill="url(#tasklyGradient)" />
 
         {/* Stylized geometric T */}
-        <path
-          d="M14 15H34V20H27V34H21V20H14V15Z"
-          fill="#07070B"
-        />
+        <path d="M14 15H34V20H27V34H21V20H14V15Z" fill="#07070B" />
 
         {/* Accent cut */}
-        <path
-          d="M27 20L34 27V34H27V20Z"
-          fill="#0F172A"
-          opacity="0.22"
-        />
+        <path d="M27 20L34 27V34H27V20Z" fill="#0F172A" opacity="0.22" />
       </svg>
     </div>
   );
@@ -76,14 +59,11 @@ export default function Footer() {
       className="relative pt-24 pb-10 px-5 border-t border-white/[0.06]"
       aria-label="Footer"
     >
-      {/* Top divider glow */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent" />
-
       <div className="max-w-6xl mx-auto">
         {/* Main footer */}
-        <div className="grid grid-cols-2 lg:grid-cols-[1.3fr_repeat(4,0.7fr)] gap-x-10 gap-y-14 pb-16">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-12 pb-16">
           {/* Brand section */}
-          <div className="col-span-2 lg:col-span-1 max-w-sm">
+          <div className="max-w-sm">
             <Link
               href="/"
               className="inline-flex items-center gap-3 mb-6 group"
@@ -97,9 +77,8 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-zinc-500 leading-relaxed font-body mb-7">
-              The client portal platform built for modern agencies.
-              Manage projects, invoices, communication, and client
-              relationships from one refined workspace.
+              A client portal built for agencies — projects, invoicing, and
+              messaging in one workspace.
             </p>
 
             {/* Socials */}
@@ -120,51 +99,32 @@ export default function Footer() {
           </div>
 
           {/* Navigation */}
-          {Object.entries(links).map(([category, items]) => (
-            <div key={category}>
-              <h4 className="text-sm font-semibold text-zinc-300 mb-5 font-display tracking-tight">
-                {category}
-              </h4>
+          <div>
+            <h4 className="text-sm font-semibold text-zinc-300 mb-5 font-display tracking-tight">
+              Product
+            </h4>
 
-              <ul className="space-y-3" role="list">
-                {items.map((item) => (
-                  <li key={item}>
-                    <Link
-                      href={`/${item.toLowerCase()}`}
-                      className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-200 font-body"
-                    >
-                      {item}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            <ul className="space-y-3" role="list">
+              {links.map(({ label, href }) => (
+                <li key={label}>
+                  <Link
+                    href={href}
+                    className="text-sm text-zinc-500 hover:text-zinc-200 transition-colors duration-200 font-body"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Bottom bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="flex flex-col sm:flex-row items-center justify-between gap-5 pt-8 border-t border-white/[0.06]"
-        >
+        <div className="pt-8 border-t border-white/[0.06]">
           <p className="text-sm text-zinc-600 font-body">
-            © {new Date().getFullYear()} Taskly Inc. All rights reserved.
+            © {new Date().getFullYear()} Taskly
           </p>
-
-          <div className="flex items-center gap-2.5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-            </span>
-
-            <span className="text-sm text-zinc-600 font-body">
-              All systems operational
-            </span>
-          </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

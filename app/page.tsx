@@ -13,7 +13,7 @@ export default function Home() {
     <main className="relative overflow-x-hidden">
       <Navbar />
       <Hero />
-      <TrustedBy />
+      {/* <TrustedBy /> */}
       <Features />
       <DashboardShowcase />
       <Testimonials />
