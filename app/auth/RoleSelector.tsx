@@ -27,7 +27,6 @@ const roles = [
     description:
       "Manage multiple clients, track projects, handle billing, and deliver a premium portal experience.",
     icon: Building2,
-    badge: "Most popular",
     features: [
       { icon: LayoutDashboard, text: "Full dashboard & analytics" },
       { icon: CreditCard, text: "Billing & invoicing" },
@@ -108,7 +107,6 @@ export default function RoleSelector({
               <span
                 className={`inline-flex items-center rounded-full border px-2 py-0.5 mb-3 text-[10px] font-semibold ${role.badgeColor}`}
               >
-                {role.badge}
               </span>
             )}
 

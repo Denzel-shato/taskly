@@ -2,10 +2,18 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Layers, ArrowRight, ArrowLeft, Check, Building2, User, Sparkles } from "lucide-react";
+import {
+  Layers,
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  Building2,
+  User,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 import Input from "../Input";
-import RoleSelector, {Role} from "../RoleSelector";
+import RoleSelector, { Role } from "../RoleSelector";
 import StepIndicator from "./StepIndicator";
 import { FormData } from "./types";
 import { slideVariants } from "./slideVariants";
@@ -24,7 +32,6 @@ const TEAM_SIZES = [
   "16–50 people",
   "50+ people",
 ];
-
 
 /* ─────────── Main signup page ─────────── */
 
@@ -52,7 +59,6 @@ export default function SignupPage() {
     return unsubscribe;
   }, [router]);
 
-  
   const updateForm = (key: keyof FormData, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
@@ -68,54 +74,16 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center px-5 py-5 relative overflow-hidden">
-
-      {/* ── Subtle grid ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px)",
-          backgroundSize: "52px 52px",
-        }}
-      />
-
-      {/* ── Radial glow — top center ── */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 0%, rgba(6,182,212,0.06) 0%, rgba(99,102,241,0.04) 45%, transparent 70%)",
-        }}
-      />
-
-      {/* ── Subtle ambient — bottom right ── */}
-      <div
-        className="absolute bottom-0 right-0 w-[500px] h-[400px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at 100% 100%, rgba(99,102,241,0.04) 0%, transparent 60%)",
-        }}
-      />
-
-      <div className="relative z-1 w-full max-w-[440px]">
-
-
+    <main className="min-h-screen bg-background flex items-center justify-center px-5 py-5">
+      <div className="w-full max-w-[440px]">
         {/* Card */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-card dark:bg-[#0d0d15] rounded-2xl overflow-hidden"
-          style={{
-            boxShadow:
-              "0 0 0 1px rgba(255,255,255,0.05), 0 24px 56px -12px rgba(0,0,0,0.7), 0 0 0 0.5px rgba(255,255,255,0.02) inset",
-          }}
+          className="rounded-2xl border border-border bg-card overflow-hidden"
         >
-          {/* Top accent line */}
-          <div className="h-px bg-gradient-to-r from-transparent via-cyan-500/25 to-transparent" />
-
-          <div className="px-8 pt-8 pb-7">
+          <div className="px-8  pt-8 pb-7">
             <StepIndicator current={step} />
 
             {/* Animated step content */}
@@ -154,12 +122,12 @@ export default function SignupPage() {
 
           {/* Footer — hidden on confirmation step */}
           {step < 2 && (
-            <div className="px-8 py-4 border-t border-white/[0.04] flex items-center justify-center">
-              <p className="text-[13px] text-zinc-700">
+            <div className="px-8 py-4 border-t border-border flex items-center justify-center">
+              <p className="text-[13px] text-muted-foreground">
                 Already have an account?{" "}
                 <Link
                   href="/auth/login"
-                  className="text-zinc-500 hover:text-white/80 transition-colors duration-200 font-medium"
+                  className="text-foreground hover:opacity-80 transition-opacity duration-200 font-medium"
                 >
                   Sign in
                 </Link>
@@ -174,19 +142,19 @@ export default function SignupPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.35 }}
-            className="text-center text-[11px] text-zinc-700 mt-6 leading-relaxed"
+            className="text-center text-[11px] text-muted-foreground mt-6 leading-relaxed"
           >
             By continuing, you agree to Taskly's{" "}
             <Link
               href="/terms"
-              className="text-zinc-600 underline underline-offset-2 hover:text-zinc-400 transition-colors"
+              className="underline underline-offset-2 hover:text-foreground transition-colors"
             >
               Terms
             </Link>{" "}
             and{" "}
             <Link
               href="/privacy"
-              className="text-zinc-600 underline underline-offset-2 hover:text-zinc-400 transition-colors"
+              className="underline underline-offset-2 hover:text-foreground transition-colors"
             >
               Privacy Policy
             </Link>

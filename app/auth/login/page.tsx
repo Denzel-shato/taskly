@@ -89,33 +89,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen ">
 
-      {/* ── Subtle grid ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px)",
-          backgroundSize: "52px 52px",
-        }}
-      />
-
-      {/* ── Radial glow — top center ── */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 0%, rgba(6,182,212,0.06) 0%, rgba(99,102,241,0.04) 45%, transparent 70%)",
-        }}
-      />
-
-      {/* ── Subtle ambient — bottom right ── */}
-      <div
-        className="absolute bottom-0 right-0 w-[500px] h-[400px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at 100% 100%, rgba(99,102,241,0.04) 0%, transparent 60%)",
-        }}
-      />
+     
 
   
 
@@ -128,7 +102,7 @@ export default function LoginPage() {
             className="h-8 w-8 rounded-lg flex items-center justify-center"
             style={{ backgroundColor: BLUE }}
           >
-<TasklyLogo/>
+         <TasklyLogo/>
           </div>
           <span className="font-semibold text-[14px] text-foreground tracking-tight">
             Taskly
