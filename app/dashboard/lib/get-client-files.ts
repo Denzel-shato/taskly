@@ -19,9 +19,10 @@ import {
   limit,
   getDocs,
 } from "firebase/firestore";
-import { db } from "../../../../lib/firebase/client";
+
 import type { MessageDocument } from "../types/message";
 import type { ClientFile } from "../types/client";
+import { db } from "@/app/lib/firebase/client";
 
 const MESSAGES_TO_SCAN = 50;
 const MAX_FILES = 8;

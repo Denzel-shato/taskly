@@ -2,18 +2,13 @@
 
 import { useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense } from "react";
 
-import {
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-} from "firebase/firestore";
+import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
 
 import { db } from "@/app/lib/firebase/client";
 
-
-export default function VerifyPage() {
+function VerifyContent() {
   const params = useSearchParams();
   const router = useRouter();
 
@@ -26,11 +21,7 @@ export default function VerifyPage() {
         return;
       }
 
-      const tokenRef = doc(
-        db,
-        "emailVerificationTokens",
-        token
-      );
+      const tokenRef = doc(db, "emailVerificationTokens", token);
 
       const tokenSnap = await getDoc(tokenRef);
 
@@ -41,12 +32,9 @@ export default function VerifyPage() {
 
       const { uid } = tokenSnap.data();
 
-      await updateDoc(
-        doc(db, "users", uid),
-        {
-          emailVerified: true,
-        }
-      );
+      await updateDoc(doc(db, "users", uid), {
+        emailVerified: true,
+      });
 
       await deleteDoc(tokenRef);
 
@@ -58,9 +46,21 @@ export default function VerifyPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <h2 className="text-xl font-semibold">
-        Verifying your email...
-      </h2>
+      <h2 className="text-xl font-semibold">Verifying your email...</h2>
     </div>
+  );
+}
+
+export default function VerifyPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <h2 className="text-xl font-semibold">Verifying your email...</h2>
+        </div>
+      }
+    >
+      <VerifyContent />
+    </Suspense>
   );
 }

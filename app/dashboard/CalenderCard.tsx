@@ -2,10 +2,16 @@
 
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarEvent } from "./lib/get-calendar-events";
 
 const weekdays = ["S", "M", "T", "W", "T", "F", "S"];
+interface CalendarCardProps {
+  events: CalendarEvent[];
+}
 
-export default function CalendarCard() {
+export default function CalendarCard({ events }: CalendarCardProps) {
+  // now you can use `events` inside the component
+
   const today = new Date();
   const year = today.getFullYear();
   const month = today.getMonth();

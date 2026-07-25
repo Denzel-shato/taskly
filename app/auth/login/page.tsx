@@ -16,18 +16,19 @@ import { loginSchema, LoginSchema } from "./auth";
 import { useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { TasklyLogo } from "@/app/Langing Page Folder/Navbar";
+import type { Variants } from "framer-motion";
 
 
 
 // Single brand blue used consistently across both panels
 const BLUE = "#06b6d4";
 
-const stagger = {
+const stagger:Variants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
 };
 
-const fadeUp = {
+const fadeUp :Variants = {
   hidden: { opacity: 0, y: 12 },
   show: {
     opacity: 1,

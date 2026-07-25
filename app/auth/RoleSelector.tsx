@@ -41,13 +41,13 @@ const roles = [
     description:
       "Access your project portal, review tasks and invoices, and communicate with your agency.",
     icon: User,
-    badge: null,
+    badge: '',
     features: [
       { icon: CheckCircle2, text: "Tasks & project updates" },
       { icon: FileText, text: "Invoices & documents" },
       { icon: MessageSquare, text: "Direct messaging" },
     ],
-    badgeColor: null,
+    badgeColor:"",
   },
 ];
 
