@@ -17,23 +17,6 @@ export interface Client {
   createdAt?: Timestamp;
 }
 
-/** Status options selectable in the Add Client form. "pending" is reserved for a future workflow. */
-export type NewClientStatus = "active" | "inactive";
-
-/** Shape of a client document as stored in Firestore. */
-export interface ClientDocument {
-  ownerId: string;
-  name: string;
-  company: string;
-  email: string;
-  phone: string;
-  address: string;
-  notes: string;
-  status: ClientStatus;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
-}
-
 /** Shape of the data collected from the Add Client form. */
 export interface NewClientInput {
   name: string;
@@ -42,5 +25,10 @@ export interface NewClientInput {
   phone?: string;
   address?: string;
   notes?: string;
-  status: NewClientStatus;
 }
+
+// ClientDocument and NewClientStatus removed — they belonged to the phantom
+// "clients" collection clients-service.ts was writing to. The real
+// document shape is AgencyClientDocument (wherever that's defined — see
+// note below), used by both get-client-profile.ts and the rewritten
+// clients-service.ts.

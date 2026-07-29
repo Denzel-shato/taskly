@@ -104,7 +104,7 @@ export default function VerifyEmailPage() {
             ) : (
               " your email"
             )}
-            . Click the link to continue.
+            . Click the link to continue. Check your spam if you can't find it.
           </p>
 
           {/* Status */}
@@ -116,7 +116,7 @@ export default function VerifyEmailPage() {
           {/* Resend feedback */}
           {resendSuccess && (
             <p className="text-xs text-emerald-500 mb-4">
-              Verification email resent — check your inbox.
+              Verification email resent — check your inbox
             </p>
           )}
           {resendError && (
