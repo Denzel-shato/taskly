@@ -11,7 +11,7 @@ export const clientFormSchema = z.object({
   .email("Enter a valid email address")
   .max(160, "Email is too long"),
   phone: z.string().trim().max(30, "Phone number is too long").optional(),
-  address: z.string().trim().max(300, "Address is too long").optional(),
+  address: z.string().trim().max(300, "Address is too long.").optional(),
   notes: z.string().trim().max(1000, "Notes are too long").optional(),
   status: z.enum(["active", "inactive"]),
 });
