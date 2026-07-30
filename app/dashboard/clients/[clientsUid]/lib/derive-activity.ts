@@ -31,13 +31,13 @@ function truncate(text: string, maxLength: number): string {
 }
 
 export function deriveClientActivity(
-  projects: ClientProject[],
-  invoices: Invoice[],
-  notes: ClientNote[]
+  projects?: ClientProject[],
+  invoices?: Invoice[],
+  notes?: ClientNote[]
 ): ClientActivity[] {
   const activity: ClientActivity[] = [];
 
-  for (const project of projects) {
+  for (const project of projects ??[]) {
     activity.push({
       uid: `project-created-${project.uid}`,
       clientUid: project.clientUid,
@@ -48,7 +48,7 @@ export function deriveClientActivity(
     });
   }
 
-  for (const invoice of invoices) {
+  for (const invoice of invoices ?? []) {
     // Drafts that were never sent have no issuedDate, and Invoice has no
     // other reliable "doc created at" timestamp today — nothing to log
     // for those until they're actually sent.
@@ -78,7 +78,7 @@ export function deriveClientActivity(
     }
   }
 
-  for (const note of notes) {
+  for (const note of notes ?? []) {
     activity.push({
       uid: `note-added-${note.uid}`,
       clientUid: note.clientUid,

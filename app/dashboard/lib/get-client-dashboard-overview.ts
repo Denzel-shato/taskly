@@ -18,11 +18,12 @@
 // today, plus Documents/Messages (which carry no permission gate at
 // all — always rendered for both roles).
 //
-// Unlike the agency-wide activity feed, notes ARE included here — the
-// reason they were excluded there was the cost of a fan-out query
-// across every client's notes (ClientNote has no agencyId field). That
-// limitation doesn't apply to a single client: querying notes by
-// clientId directly is one bounded query, not a fan-out.
+// Notes are deliberately NOT included in the client activity feed —
+// notes are agency-internal by design (see the notes rule in
+// firestore.rules: no client read path at all, full stop). Activity
+// here is derived from projects + invoices only, same restriction as
+// the agency-wide feed in get-dashboard-overview.ts, just for a
+// different reason (privacy here, fan-out cost there).
 
 import {
   collection,
@@ -36,7 +37,6 @@ import { db } from "@/app/lib/firebase/client";
 import {
   mapProjectDoc,
   mapInvoiceDoc,
-  mapNoteDoc,
   mapMessageDoc,
 } from "../clients/[clientsUid]/lib/firestore-mappers";
 import { deriveClientActivity } from "../clients/[clientsUid]/lib/derive-activity";
@@ -49,7 +49,6 @@ import {
 } from "./dashboard-adapters";
 import type { ProjectDocument } from "../clients/[clientsUid]/types/project";
 import type { InvoiceDocument } from "../clients/[clientsUid]/types/invoice";
-import type { NoteDocument } from "../clients/[clientsUid]/types/note";
 import type { MessageDocument } from "../clients/[clientsUid]/types/message";
 import type { ActivityItem, MessageItem } from "../types/dashboard";
 import type {
@@ -69,7 +68,6 @@ export async function getClientDashboardOverview(
   const [
     projectsSnap,
     invoicesSnap,
-    notesSnap,
     lastMessageSnap,
     recentFiles,
     agencyBranding,
@@ -85,9 +83,6 @@ export async function getClientDashboardOverview(
         collection(db, "invoices"),
         where("clientId", "==", relationshipUid)
       )
-    ),
-    getDocs(
-      query(collection(db, "notes"), where("clientId", "==", relationshipUid))
     ),
     getDocs(
       query(
@@ -107,11 +102,8 @@ export async function getClientDashboardOverview(
   const invoices = invoicesSnap.docs.map((d) =>
     mapInvoiceDoc(d.id, d.data() as InvoiceDocument)
   );
-  const notes = notesSnap.docs.map((d) =>
-    mapNoteDoc(d.id, d.data() as NoteDocument)
-  );
 
-  const activity = deriveClientActivity(projects, invoices, notes)
+  const activity = deriveClientActivity(projects, invoices, [])
     .map(adaptActivityItem)
     .filter((item): item is ActivityItem => item !== null)
     .slice(0, ACTIVITY_LIMIT);

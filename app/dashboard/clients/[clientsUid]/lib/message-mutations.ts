@@ -29,6 +29,7 @@ import {
   updateDoc,
   doc,
   serverTimestamp,
+  setDoc,
 } from "firebase/firestore";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { db, storage } from "../../../../lib/firebase/client";
@@ -91,7 +92,6 @@ async function uploadMessageAttachments(
 
   return attachments;
 }
-
 export async function sendMessage(
   input: CreateMessageInput,
   agencyId: string,
@@ -100,7 +100,27 @@ export async function sendMessage(
   onUploadProgress?: (percent: number) => void,
   senderType: MessageSenderType = "agency"
 ): Promise<ClientMessage> {
-  const docRef = await addDoc(collection(db, "messages"), {
+  // Generate the doc ID up front so uploadMessageAttachments can key the
+  // storage path off it, and the message can be created ONCE with its real
+  // attachments already attached — messages are immutable by design
+  // (`allow update, delete: if false`), so the old create-then-updateDoc
+  // flow was guaranteed to fail on every attachment: the update step had
+  // no rule path at all, not a permissions gap to patch, a boundary that
+  // was working exactly as intended.
+  const messageRef = doc(collection(db, "messages"));
+
+  let attachments: MessageAttachment[] = [];
+  if (files.length > 0) {
+    attachments = await uploadMessageAttachments(
+      agencyId,
+      input.clientId,
+      messageRef.id,
+      files,
+      onUploadProgress
+    );
+  }
+
+  await setDoc(messageRef, {
     agencyId,
     clientId: input.clientId,
     senderId: sender.uid,
@@ -108,24 +128,12 @@ export async function sendMessage(
     senderName: sender.name,
     senderAvatarUrl: sender.avatarUrl ?? null,
     content: input.content,
-    attachments: [],
+    attachments,
     createdAt: serverTimestamp(),
   });
 
-  let attachments: MessageAttachment[] = [];
-  if (files.length > 0) {
-    attachments = await uploadMessageAttachments(
-      agencyId,
-      input.clientId,
-      docRef.id,
-      files,
-      onUploadProgress
-    );
-    await updateDoc(doc(db, "messages", docRef.id), { attachments });
-  }
-
   return {
-    uid: docRef.id,
+    uid: messageRef.id,
     clientUid: input.clientId,
     sender: {
       uid: sender.uid,

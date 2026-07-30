@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuthstore } from "@/app/lib/store/authStore";
-import { getProjectProfile } from "../../lib/get-project-profile";
+import { getProjectProfile } from "../../lib/get-agency-project-profile";
 import type { ProjectProfileData } from "../../../clients/[clientsUid]/types/project";
 import { Skeleton } from "../../../clients/[clientsUid]/components/ui/Skeleton";
 import {

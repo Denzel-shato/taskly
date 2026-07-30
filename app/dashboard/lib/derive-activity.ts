@@ -16,8 +16,6 @@
 import type {
   ClientActivity,
   ClientProject,
-  Invoice,
-  ClientNote,
 } from "../types/client";
 
 const FALLBACK_ACTOR = { uid: "system", name: "Agency Team" };
@@ -31,9 +29,7 @@ function truncate(text: string, maxLength: number): string {
 }
 
 export function deriveClientActivity(
-  projects: ClientProject[],
-  invoices: Invoice[],
-  notes: ClientNote[]
+  projects: ClientProject[]
 ): ClientActivity[] {
   const activity: ClientActivity[] = [];
 
@@ -45,47 +41,6 @@ export function deriveClientActivity(
       actor: projectActor(project),
       description: project.name,
       createdAt: project.createdAt,
-    });
-  }
-
-  for (const invoice of invoices) {
-    // Drafts that were never sent have no issuedDate, and Invoice has no
-    // other reliable "doc created at" timestamp today — nothing to log
-    // for those until they're actually sent.
-    if (invoice.issuedDate) {
-      activity.push({
-        uid: `invoice-created-${invoice.uid}`,
-        clientUid: invoice.clientUid,
-        type: "invoice_created",
-        actor: FALLBACK_ACTOR,
-        description: `Invoice ${invoice.number} · ${
-          invoice.currency
-        } ${invoice.amount.toFixed(2)}`,
-        createdAt: invoice.issuedDate,
-      });
-    }
-    if (invoice.paidDate) {
-      activity.push({
-        uid: `invoice-paid-${invoice.uid}`,
-        clientUid: invoice.clientUid,
-        type: "invoice_paid",
-        actor: FALLBACK_ACTOR,
-        description: `Invoice ${invoice.number} · ${
-          invoice.currency
-        } ${invoice.amount.toFixed(2)}`,
-        createdAt: invoice.paidDate,
-      });
-    }
-  }
-
-  for (const note of notes) {
-    activity.push({
-      uid: `note-added-${note.uid}`,
-      clientUid: note.clientUid,
-      type: "comment_added",
-      actor: note.author,
-      description: truncate(note.content, 140),
-      createdAt: note.createdAt,
     });
   }
 
