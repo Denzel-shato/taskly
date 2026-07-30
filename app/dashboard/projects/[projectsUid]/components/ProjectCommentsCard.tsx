@@ -5,6 +5,12 @@
 // ASSUMPTION: profile shape from useAuthstore exposes uid/name/avatarUrl —
 // inferred from how `actor`/`author` objects look elsewhere (ClientActivity,
 // ClientNote). Adjust the field names if your auth profile differs.
+//
+// Comment posting is agency-only — clients can view project notes but
+// never create them (matches the notes create rule, which only allows
+// isAgencyOwner). The input is hidden entirely for a client viewer rather
+// than shown and left to fail on submit with an unexplained permissions
+// error.
 
 import { useState } from "react";
 import { useAuthstore } from "@/app/lib/store/authStore";
@@ -42,14 +48,19 @@ export function ProjectCommentsCard({
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // agencyId === the signed-in agency's own uid, same convention used
+  // throughout (CreateInvoiceDialog, get-projects-list.ts, etc).
+  const canPost = profile?.uid && profile.accountType === "agency";
+
   async function handlePost() {
     const trimmed = content.trim();
-    if (!trimmed || !profile?.uid) return;
+    if (!trimmed || !profile?.uid || !canPost) return;
 
     setPosting(true);
     setError(null);
     try {
       await addProjectComment({
+        agencyId: profile.uid,
         projectUid,
         clientUid,
         authorId: profile.uid,
@@ -91,21 +102,26 @@ export function ProjectCommentsCard({
         <CardTitle>Comments</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <textarea
-            className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm"
-            rows={3}
-            placeholder="Add a comment…"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-          {error ? <p className="text-sm text-danger">{error}</p> : null}
-          <div className="flex justify-end">
-            <Button onClick={handlePost} disabled={!content.trim() || posting}>
-              {posting ? "Posting…" : "Post comment"}
-            </Button>
+        {canPost ? (
+          <div className="space-y-2">
+            <textarea
+              className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm"
+              rows={3}
+              placeholder="Add a comment…"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+            {error ? <p className="text-sm text-danger">{error}</p> : null}
+            <div className="flex justify-end">
+              <Button
+                onClick={handlePost}
+                disabled={!content.trim() || posting}
+              >
+                {posting ? "Posting…" : "Post comment"}
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {notes.length === 0 ? (
           <p className="text-sm text-muted-foreground">No comments yet.</p>

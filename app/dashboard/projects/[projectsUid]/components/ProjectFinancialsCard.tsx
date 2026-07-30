@@ -78,6 +78,7 @@ export function ProjectFinancialsCard({
 
   const canEdit = profile?.uid && profile.accountType === "agency";
 
+
   async function handleSend(invoice: Invoice) {
     setSendingUid(invoice.uid);
     setSendError(null);
