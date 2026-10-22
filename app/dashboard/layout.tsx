@@ -192,15 +192,14 @@ export default function DashboardRouteLayout({
     if (!authChecked) return;
 
     if (!user) {
-      // ASSUMPTION: adjust this path if your sign-in route lives
-      // somewhere other than "/auth/login".
+    
       router.push("/auth/login");
       return;
     }
 
     if (!user.emailVerified) {
       // Unverified accounts don't get into the dashboard shell at all —
-      // adjust this path if your verify-email route lives elsewhere.
+  
       router.push("/auth/verify-email");
     }
   }, [authChecked, user, router]);
@@ -212,8 +211,6 @@ export default function DashboardRouteLayout({
     setLoggingOut(true);
     try {
       await signOut(auth);
-      // ASSUMPTION: adjust this path if your sign-in route lives
-      // somewhere other than "/login".
       router.push("/auth/login");
     } finally {
       setLoggingOut(false);

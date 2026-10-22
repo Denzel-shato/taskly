@@ -92,6 +92,7 @@ async function uploadMessageAttachments(
 
   return attachments;
 }
+
 export async function sendMessage(
   input: CreateMessageInput,
   agencyId: string,
