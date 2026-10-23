@@ -1,518 +1,871 @@
-# Taskly
 
-A SaaS client & project management app for agencies — track clients, run
-projects, send invoices, and message clients, all from one dashboard.
+Taskly
+Taskly is a client and project management application for agencies. It
+provides a shared workspace for managing client relationships, projects,
+invoices, notes, and client conversations.
 
-**Stack:** Next.js (App Router), Firebase (Firestore, Auth, Storage),
-TypeScript, Tailwind CSS, shadcn-style UI primitives, Zustand (auth state).
+Features
+Agency and client accounts with account-specific dashboard
+experiences.
+Client management with pending and active relationships, contact
+details, search, filtering, and sorting.
+Project tracking with status, priority, progress, deadlines,
+team assignments, and project-level financials.
+Invoice management with line items, calculated totals, invoice
+numbering, status transitions, and PDF generation.
+Client messaging with file attachments and a shared conversation
+thread.
+Notes for agency-internal information and project-scoped notes
+visible to linked clients.
+Dashboard summaries for clients, projects, invoices, revenue,
+conversations, and recent files.
+Calendar views for project deadlines and invoice due dates.
+Profile settings for agency branding and client contact
+information.
+Some areas remain incomplete; see Known
+limitations.
 
-> Confidence key used below: **Confirmed** = full source seen directly.
-> **Inferred** = only seen via an import line or a comment referencing it —
-> purpose is a reasonable read, not a verified one.
+Tech stack
+Next.js App Router
+React and TypeScript
+Firebase Authentication
+Cloud Firestore
+Firebase Storage
+Tailwind CSS
+shadcn-style UI primitives
+Zustand for client-side authentication/profile state
+Zod for form validation
+Architecture
+Taskly uses Firebase directly from the client for authenticated
+application data access. The Firebase client is initialized in
+app/lib/firebase/client.ts. Dashboard routes are grouped under
+app/dashboard/, with page components generally acting as route shells
+and client components handling authenticated reads and interactive
+state.
 
----
+Firestore data is stored primarily in top-level collections. Documents
+are associated through identifiers such as agencyId, clientId, and
+projectId, rather than nested under each agency or client. The invoice
+counter is the exception: it is stored at
+agencies/{agencyId}/counters/invoices.
 
-## Core data model
+Data model
+Collection / path Purpose
 
-Two account types share one `users` collection, distinguished by
-`accountType`. Everything else is a top-level collection scoped by
-`agencyId` / `clientId` / `projectId` fields — **not** subcollections.
+users/{uid} User profile and account type
+(agency or client).
 
-```
-users/{uid}
-  accountType: "agency" | "client"   — set once at creation, locked after
+agencyClients/{relationshipId} Agency-client relationship,
+including invitation/activation
+state and client contact
+details.
 
-agencyClients/{relationshipId}       — the agency<->client relationship itself
-  agencyId, clientUserId (null until claimed), clientEmail, clientName,
-  company, phone, notes, status: "active" | "pending", createdAt,
-  updatedAt, activatedAt
-  — extension fields (filled in later via Edit Client): address, website,
-    timezone, industry, tags
+projects/{projectId} Project status, priority,
+progress, deadline,
+assigned-team snapshot, and
+relationship identifiers.
 
-projects/{projectId}
-  agencyId, clientId, name, status, priority, progress (manual, no tasks
-  system to derive it), dueDate, assignedTeam (denormalized name/avatar
-  snapshot, not just a userId), createdAt
+invoices/{invoiceId} Invoice details, line items,
+calculated amount, currency,
+dates, and status.
 
-invoices/{invoiceId}
-  agencyId, clientId, projectId (optional), number (from an atomic
-  counter, see below), lineItems, amount (always = sum of lineItems),
-  currency, status: "draft" -> "sent" -> "paid", dueDate, issuedDate,
-  paidDate, createdAt, updatedAt
-  "overdue" is never stored — derived at render time (sent + past due).
+notes/{noteId} Agency notes and project-scoped
+notes, with author and
+relationship metadata.
 
-notes/{noteId}
-  agencyId, clientId, projectId (optional), authorId, authorName,
-  authorAvatarUrl, content, attachmentCount, createdAt
-  Agency-internal by default; project-scoped notes are the one exception
-  a linked client can read (view-only — see Security rules below).
+messages/{messageId} Messages shared between an
+agency and its linked client,
+including attachment metadata.
 
-messages/{messageId}
-  agencyId, clientId, senderId, senderType: "agency" | "client",
-  senderName, senderAvatarUrl, content, attachments (plain array, no
-  subcollection), createdAt
-  Immutable once created — no update/delete, by design.
+agencies/{agencyId}/counters/invoices Transaction-backed invoice
+number counter.
 
-agencies/{agencyId}/counters/invoices
-  Atomic invoice-number counter, written inside a Firestore transaction
-  so two invoices created at the same instant can never collide on a
-  number. Not a real "agencies" collection for identity — that's
-  users/{uid}; this subcollection only exists for the counter.
-```
+There is no separate clients collection in the current data model.
+agencyClients represents the relationship and the agency's client
+record; clientUserId is populated when a client claims or activates
+the relationship.
 
-There is **no separate `clients` collection** — `agencyClients` *is* the
-client model. (See "Known gaps / history" — a duplicate `clients`
-collection existed briefly by mistake and was removed.)
+Important data conventions
+users/{uid}.accountType is set during account creation and is not
+intended to change afterward.
+A relationship in agencyClients can be pending or active.
+Invoice status is stored as draft, sent, or paid. overdue is
+derived at render time when a sent invoice is past its due date; it
+is not a persisted status.
+Invoice totals are calculated from line items.
+Messages are immutable after creation. Attachments must be uploaded
+before the message document is created, and their metadata is
+included in that initial write.
+Project progress is manually maintained; it is not calculated from a
+task-management system.
+Project team assignments currently store display information rather
+than references to a complete employee directory.
+Security model
+Firestore and Storage security rules are maintained separately and must
+be deployed through their respective Firebase console rules editors.
 
----
+Firestore
+The Firestore rules use authentication, agency ownership, and linked-client
+relationships to control access. They also validate important fields and
+restrict selected updates to specific state transitions.
 
-## Security rules
+Users: any signed-in user can read user documents. Users can create
+only their own profile, and the initial account type is restricted to
+agency or client. Updates preserve the UID, account type, email, and
+creation timestamp; selected profile fields are type-checked. Profile
+deletion is denied.
+Agency-client relationships: agency owners can read and manage their
+own relationship records. Signed-in clients can read records matching
+their linked UID or email. A client can claim an unclaimed relationship
+when the authenticated email matches, the email is verified, and the
+update follows the permitted activation-field allowlist.
+Projects: reads are allowed to the owning agency and the associated
+client relationship. Creation validates core fields and initial state.
+Updates are agency-only and validate changed fields; deletion is denied.
+Invoices: access checks consider the agency, client relationship, and
+optional project association. Creation starts invoices in draft state.
+Updates are agency-only and constrained to draft editing, sending, or
+marking a sent invoice as paid. Deletion is denied.
+Notes: creation is agency-only and validates author and content
+fields. Notes cannot be updated or deleted. Client access is granted
+through the relationship/project checks expressed in the rules.
+Messages: the sender must match the authenticated UID, and the sender
+type must correspond to agency or linked-client access. Attachment
+metadata is validated, with a maximum of five attachments and a
+per-attachment size below 25 MiB. Message updates and deletes are denied.
+Invoice counter: only the owning agency can read it. Creation starts
+the counter at 1001; updates must increment the current value by one.
+Default access: collections and paths without a matching allow
+rule are denied by default.
+Firestore rules are not query filters. Queries must be constrained so the
+rules can establish that every possible result is authorized. Access checks
+that use get() also depend on the referenced relationship or project
+documents and their fields.
 
-**Confirmed.** Two rules files, each published separately (Firestore
-console Rules tab, and Storage console Rules tab — two different tabs,
-two different publishes).
+Known security limitation: reads on users/{uid} are permitted to any
+authenticated user. This can expose profile fields across agencies, so the
+profile document's read policy should be reviewed before using Taskly for
+tenants that require stronger isolation. The rules validate many fields,
+but this summary is not a substitute for testing each access boundary.
 
-### `firestore.rules`
-- `users`: any signed-in user can read any doc (open on purpose — this
-  is a single-portfolio-piece deployment, not multi-tenant yet, so
-  there's no cross-agency client-privacy boundary to enforce today).
-  `accountType` is locked after creation. No delete (no account-deletion
-  flow exists).
-- `agencyClients`: agency reads/writes their own; a client can read their
-  own linked doc, or a still-pending doc matching their email (needed for
-  self-activation before `clientUserId` is set). Self-activation update
-  is restricted to exactly `clientUserId`/`status`/`activatedAt`/`updatedAt`.
-- `projects` / `invoices`: agency full control; linked client read-only.
-  Each collection has ownership checks keyed to **every field a real
-  query in the app actually filters by** (`agencyId`, `clientId`, and —
-  for invoices — `projectId` too), not just the "primary" field. This
-  matters because Firestore can't verify a `list` query's rule using a
-  field the query itself doesn't filter on — it denies the whole request
-  rather than falling back to a per-document check.
-- `notes`: agency-internal, **except** project-scoped notes, which a
-  linked client can read (view-only — create/update/delete stay
-  agency-only).
-- `messages`: agency and linked client both read/write into their shared
-  thread; `senderId`/`senderType` are validated against the real caller
-  identity on create. **No update or delete, ever** — a sent message is
-  permanent. (This is why attachments must be uploaded and included at
-  message-creation time, not patched in via a follow-up update — see
-  `message-mutations.ts` below.)
-- `agencies/{agencyId}/counters/invoices`: agency-only.
+Complete Firestore rules
+The following is the current Firestore rules source supplied for this
+documentation. Keep it synchronized with the rules deployed in Firebase.
+The canonical source should ideally also live in the repository as
+firestore.rules, with deployment configured through firebase.json.
 
-### `storage.rules`
-Replaces the default 30-day-expiring placeholder. Two real paths:
-- `messages/{agencyId}/{clientId}/{messageId}/{fileName}` — chat
-  attachments (including generated invoice PDFs). Read open to any
-  signed-in user (a `getDownloadURL()` link already carries its own
-  access token, so this doesn't meaningfully change exposure); write
-  restricted to the owning agency or linked client.
-- `users/{agencyId}/logo/{fileName}` — agency branding logo. Read open to
-  any signed-in user; write restricted to that agency.
-- Everything else: denied by default. A new upload path needs its own
-  `match` block before it'll work — the deny-all fallback isn't a
-  placeholder to loosen, it's intentional.
+service cloud.firestore {
+  match /databases/{database}/documents {
 
----
+    // Helper functions 
 
-## `app/dashboard/layout.tsx` — Root dashboard layout
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
-**Confirmed.** Wraps every route under `/dashboard`. Three jobs:
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
 
-- **Auth guard.** Tracks whether the Firebase Auth check has actually
-  resolved (separate from whether a user exists) so it doesn't
-  incorrectly redirect a legitimate signed-in user during the brief
-  window `onAuthStateChanged` starts with `null`. Once resolved, redirects
-  to `/login` if there's no user. The dashboard shell (sidebar, nav, page
-  content) never renders — not even momentarily — for a signed-out
-  visitor; a loading spinner shows until the check completes.
-- **Sidebar user card.** Real signed-in info instead of mock data: avatar
-  photo from `profile.logoUrl` (falling back to initials from
-  `profile.fullName`), and email straight from the Firebase Auth user
-  object (not the profile doc, since email isn't reliably editable there
-  yet).
-- **Logout.** Requires confirmation — clicking it opens a dialog
-  ("Log out? You'll need to sign in again...") and only calls
-  `signOut(auth)` on explicit confirm, then redirects to `/login`.
+   
+    function isAgencyOwner(agencyId) {
+      return isSignedIn() && request.auth.uid == agencyId;
+    }
 
----
+    function isLinkedClient(clientId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/agencyClients/$(clientId)).data.clientUserId == request.auth.uid;
+    }
 
-## `app/dashboard/clients/` — Clients list page
+    function agencyOwnsClient(clientId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/agencyClients/$(clientId)).data.agencyId == request.auth.uid;
+    }
 
-**Confirmed** (from the feature's own README).
+    function agencyOwnsProject(projectId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/projects/$(projectId)).data.agencyId == request.auth.uid;
+    }
 
-```
-clients/
-├── page.tsx                # Main Clients page (data + layout orchestration)
-├── ClientStats.tsx          # Stat cards: total / active / pending / revenue
-├── ClientSearch.tsx         # Search input + status filter + sort dropdown
-├── ClientTable.tsx          # Desktop table + mobile card list
-├── ClientStatusBadge.tsx    # "Active" / "Pending" pill
-├── AddClientModal.tsx       # Form modal for adding a new client
-├── EmptyClientsState.tsx    # Empty state shown when there are zero clients
-├── ToastStake.tsx           # Toast notification stack
-├── hooks/
-│   └── useToast.ts          # Toast state management hook
-├── lib/
-│   ├── clients.ts           # LEGACY, UNUSED — old standalone-client Firestore calls
-│   └── clientFormSchema.ts  # Zod schema + types for the Add Client form
-├── types/
-│   └── client.ts             # UI-facing `Client` type (legacy, still used for display)
-└── services/
-    └── agencyClients.ts      # All real Firestore logic for agency-client relationships
-        (createAgencyClientRelationship, activatePendingRelationships,
-        subscribeToAgencyClients, getAgencyClients, updateAgencyClient,
-        deleteAgencyClient)
-```
+    function isLinkedClientOfProject(projectId) {
+      return isSignedIn() &&
+        isLinkedClient(get(/databases/$(database)/documents/projects/$(projectId)).data.clientId);
+    }
 
-The page and its components stay purely presentational — all Firestore
-access goes through `services/agencyClients.ts`. `createAgencyClientRelationship`
-looks up `users` by email at creation time to decide `active` vs `pending`
-synchronously; `activatePendingRelationships` runs on every
-`onAuthStateChanged` event and batch-activates any pending relationship
-matching the signed-in user's email (errors are swallowed/logged, never
-thrown, so a background hiccup can't block someone from logging in).
+function isValidAttachment(a) {
+  return a.name is string
+    && a.url is string
+    && a.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
+    && a.contentType is string
+    && a.sizeBytes is number
+    && a.sizeBytes > 0
+    && a.sizeBytes < 26214400;
+}
 
-**Composite index required:** `agencyClients (clientEmail Asc, status Asc)`
-for the pending-activation query.
+function attachmentsValid(attachments) {
+  return attachments.size() <= 5 &&
+    (attachments.size() < 1 || isValidAttachment(attachments[0])) &&
+    (attachments.size() < 2 || isValidAttachment(attachments[1])) &&
+    (attachments.size() < 3 || isValidAttachment(attachments[2])) &&
+    (attachments.size() < 4 || isValidAttachment(attachments[3])) &&
+    (attachments.size() < 5 || isValidAttachment(attachments[4]));
+  
+}
+                           // Actual collections
 
----
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(uid)
+  && request.resource.data.uid == request.auth.uid
+  && request.resource.data.accountType in ["agency", "client"]
+  && request.resource.data.email is string
+  && request.resource.data.fullName is string
+  && request.resource.data.profileCompleted == false
+  && request.resource.data.createdAt is timestamp
+  && (
+       (request.resource.data.accountType == "agency"
+         && request.resource.data.companyName is string
+         && request.resource.data.teamSize is string)
+       ||
+       (request.resource.data.accountType == "client"
+         && request.resource.data.companyName == null
+         && request.resource.data.teamSize == null)
+     );
+      allow update: if isOwner(uid)
+  && request.resource.data.uid == resource.data.uid
+  && request.resource.data.accountType == resource.data.accountType
+  && request.resource.data.email == resource.data.email
+  && request.resource.data.createdAt == resource.data.createdAt
+  && request.resource.data.fullName is string
+  && request.resource.data.profileCompleted is bool
+  && (!('emailVerified' in request.resource.data.diff(resource.data).affectedKeys()))
+  && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt is timestamp)
+  && (!('address' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.address is string)
+  && (!('phone' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.phone is string)
+  && (!('website' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.website is string)
+  && (!('logoUrl' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.logoUrl is string);
+      allow delete: if false;
+    }
 
-## `app/dashboard/clients/[clientsUid]/` — Single client profile
+    match /agencyClients/{clientId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        (isSignedIn() && resource.data.clientUserId == request.auth.uid) ||
+        (isSignedIn() && resource.data.clientEmail == request.auth.token.email);
 
-**Confirmed** (from the feature's own README).
+      allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && request.resource.data.clientName is string
+  && request.resource.data.clientEmail is string
+  && request.resource.data.company is string
+  && request.resource.data.phone is string
+  && request.resource.data.notes is string
+  && request.resource.data.revenue is number
+  && request.resource.data.activeProjects is number
+  && request.resource.data.status in ["pending", "active"]
+  && request.resource.data.createdAt is timestamp
+  && request.resource.data.updatedAt is timestamp
+  && (request.resource.data.clientUserId == null || request.resource.data.clientUserId is string)
+  && (request.resource.data.activatedAt == null || request.resource.data.activatedAt is timestamp)
+  && (!('address' in request.resource.data) || request.resource.data.address is string);
 
-```
-[clientsUid]/
-├── page.tsx                       # Thin server shell — passes clientUid down
-├── chat/
-│   ├── page.tsx                   # Thin server shell, same pattern
-│   ├── ChatPageClient.tsx         # Fetches client identity, renders header + ChatView
-│   └── ChatView.tsx               # Message list + composer, file attachments
-├── components/
-│   ├── ClientProfileClient.tsx    # Owns all page state; fetches client-side
-│   ├── ClientHeader.tsx           # Avatar, contact info, status badge, actions
-│   ├── ClientSummaryCards.tsx     # KPI cards
-│   ├── ClientProfileTabs.tsx      # Tab shell
-│   ├── ClientOverview.tsx         # Overview tab
-│   ├── ClientProjectsTable.tsx    # Projects tab
-│   ├── ClientInvoicesTable.tsx    # Invoices tab
-│   ├── ClientActivityTab.tsx      # Activity tab shell
-│   ├── ClientActivityTimelineList.tsx # Shared timeline list (also used by Overview)
-│   ├── ClientNotes.tsx            # Notes tab: add/view internal notes
-│   ├── ClientSidebar.tsx          # Health score, quick contact, deadlines, recent files
-│   ├── ClientProfileSkeleton.tsx  # Loading state, mirrors the real layout
-│   ├── EditClientDialog.tsx       # Edit Client modal
-│   ├── CreateProjectDialog.tsx    # Create Project modal
-│   ├── CreateInvoiceDialog.tsx    # Create Invoice modal
-│   ├── EmptyState.tsx             # Shared empty-state component
-│   └── ui/                        # Local shadcn-style primitives
-├── types/
-│   ├── client.ts                  # UI-facing types (Client, ClientProject, Invoice, ClientNote, ClientMessage)
-│   ├── agency-client.ts           # Real Firestore doc shape for `agencyClients`
-│   ├── agency.ts                  # AgencyDocument/AgencyBranding types — backs
-│   │                                # get-agency-branding.ts and agency-mutations.ts
-│   ├── project.ts                 # Real Firestore doc shape for `projects`
-│   ├── note.ts                    # Real Firestore doc shape for `notes`
-│   ├── message.ts                 # Real Firestore doc shape for `messages` + MessageAttachment
-│   └── invoice.ts                 # Real Firestore doc shape for `invoices`
+     allow update: if
+    (isAgencyOwner(resource.data.agencyId) &&
+      request.resource.data.agencyId == resource.data.agencyId &&
+      request.resource.data.clientName is string &&
+      request.resource.data.company is string &&
+      request.resource.data.phone is string &&
+      request.resource.data.notes is string &&
+      request.resource.data.address is string &&
+      request.resource.data.website is string &&
+      request.resource.data.timezone is string &&
+      request.resource.data.industry is string &&
+      request.resource.data.tags is list &&
+      request.resource.data.updatedAt is timestamp) ||
+
+    (isSignedIn() &&
+      request.auth.token.email == resource.data.clientEmail &&
+      request.auth.token.email_verified == true &&
+      resource.data.clientUserId == null &&
+      request.resource.data.clientUserId == request.auth.uid &&
+      request.resource.data.status == "active" &&
+      request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["clientUserId", "status", "activatedAt", "updatedAt"]));
+      allow delete: if isAgencyOwner(resource.data.agencyId);
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        isLinkedClient(resource.data.clientId);
+      allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && agencyOwnsClient(request.resource.data.clientId)
+  && request.resource.data.name is string
+  && request.resource.data.description is string
+  && request.resource.data.status == "upcoming"
+  && request.resource.data.priority in ["low", "medium", "high", "urgent"]
+  && request.resource.data.progress == 0
+  && request.resource.data.assignedTeam is list
+  && request.resource.data.archived == false
+  && (request.resource.data.dueDate == null || request.resource.data.dueDate is timestamp)
+  && request.resource.data.createdAt is timestamp
+  && request.resource.data.updatedAt is timestamp
+  && request.resource.data.completedAt == null;
+
+
+  
+      allow update: if isAgencyOwner(resource.data.agencyId)
+  && request.resource.data.agencyId == resource.data.agencyId
+  && request.resource.data.clientId == resource.data.clientId
+  && request.resource.data.updatedAt is timestamp
+  && (!('name' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.name is string)
+  && (!('description' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.description is string)
+  && (!('status' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.status in ["upcoming", "in_progress", "completed", "cancelled", "archived"])
+  && (!('priority' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.priority in ["low", "medium", "high", "urgent"])
+  && (!('progress' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.progress is number)
+  && (!('dueDate' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.dueDate == null || request.resource.data.dueDate is timestamp)
+  && (!('assignedTeam' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.assignedTeam is list)
+  && (!('archived' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.archived is bool)
+  && (!('completedAt' in request.resource.data.diff(resource.data).affectedKeys()) || (resource.data.completedAt == null && request.resource.data.completedAt is timestamp));
+    allow delete: if false;
+    
+    }
+
+
+    match /invoices/{invoiceId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        (resource.data.projectId != null && agencyOwnsProject(resource.data.projectId)) ||
+        isLinkedClient(resource.data.clientId) ||
+        (resource.data.projectId != null && isLinkedClientOfProject(resource.data.projectId));
+     allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && agencyOwnsClient(request.resource.data.clientId)
+  && (request.resource.data.projectId == null || agencyOwnsProject(request.resource.data.projectId))
+  && request.resource.data.number is string
+  && request.resource.data.lineItems is list
+  && request.resource.data.amount is number
+  && request.resource.data.currency is string
+  && request.resource.data.status == "draft"
+  && request.resource.data.notes is string
+  && request.resource.data.issuedDate == null
+  && request.resource.data.dueDate is timestamp
+  && request.resource.data.paidDate == null
+  && request.resource.data.createdAt is timestamp
+  && request.resource.data.updatedAt is timestamp;
+
+
+     allow update: if isAgencyOwner(resource.data.agencyId)
+  && request.resource.data.agencyId == resource.data.agencyId
+  && request.resource.data.clientId == resource.data.clientId
+  && request.resource.data.projectId == resource.data.projectId
+  && request.resource.data.number == resource.data.number
+  && request.resource.data.updatedAt is timestamp
+  && (
+    // Branch A: edit a draft (updateDraftInvoice)
+    (resource.data.status == "draft"
+      && request.resource.data.status == "draft"
+      && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["lineItems", "amount", "dueDate", "notes", "updatedAt"])
+      && request.resource.data.lineItems is list
+      && request.resource.data.amount is number
+      && request.resource.data.dueDate is timestamp
+      && request.resource.data.notes is string)
+    ||
+    // Branch B: send (sendInvoice)
+    (resource.data.status == "draft"
+      && request.resource.data.status == "sent"
+      && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["status", "issuedDate", "updatedAt"])
+      && request.resource.data.issuedDate is timestamp)
+    ||
+    // Branch C: mark paid (markInvoiceAsPaid)
+    (resource.data.status == "sent"
+      && request.resource.data.status == "paid"
+      && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["status", "paidDate", "updatedAt"])
+      && request.resource.data.paidDate is timestamp)
+  );
+    allow delete : if false ;
+    }
+
+    match /notes/{noteId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        (resource.data.projectId != null && agencyOwnsProject(resource.data.projectId)) ||
+        (resource.data.projectId != null && isLinkedClientOfProject(resource.data.projectId));
+      allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && agencyOwnsClient(request.resource.data.clientId)
+  && (request.resource.data.projectId == null || agencyOwnsProject(request.resource.data.projectId))
+  && request.resource.data.authorId == request.auth.uid
+  && request.resource.data.authorName is string
+  && (request.resource.data.authorAvatarUrl == null || request.resource.data.authorAvatarUrl is string)
+  && request.resource.data.content is string
+  && request.resource.data.attachmentCount == 0
+  && request.resource.data.createdAt is timestamp
+  && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+      allow update: if false;
+      allow delete : if false;
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        isLinkedClient(resource.data.clientId);
+
+      allow create: if request.resource.data.senderId == request.auth.uid
+  && (
+    (isAgencyOwner(request.resource.data.agencyId)
+      && agencyOwnsClient(request.resource.data.clientId)
+      && request.resource.data.senderType == "agency")
+    ||
+    (isLinkedClient(request.resource.data.clientId)
+      && get(/databases/$(database)/documents/agencyClients/$(request.resource.data.clientId)).data.agencyId == request.resource.data.agencyId
+      && request.resource.data.senderType == "client")
+  )
+  && request.resource.data.senderName is string
+  && (request.resource.data.senderAvatarUrl == null || request.resource.data.senderAvatarUrl is string)
+  && request.resource.data.content is string
+  && request.resource.data.attachments is list
+  && attachmentsValid(request.resource.data.attachments)
+  && request.resource.data.createdAt is timestamp;
+      allow update, delete: if false;
+    }
+
+   
+match /agencies/{agencyId}/counters/{counterId} {
+  allow read: if isAgencyOwner(agencyId);
+
+  allow create: if isAgencyOwner(agencyId)
+    && request.resource.data.keys().hasOnly(["current"])
+    && request.resource.data.current is number
+    && request.resource.data.current == 1001;
+
+  allow update: if isAgencyOwner(agencyId)
+    && request.resource.data.keys().hasOnly(["current"])
+    && request.resource.data.current is number
+    && request.resource.data.current == resource.data.current + 1;
+}
+
+  }
+}
+Firebase Storage
+The current rules define two upload locations:
+
+messages/{agencyId}/{clientId}/{messageId}/{fileName} for message
+attachments, including invoice PDFs delivered through chat.
+users/{agencyId}/logo/{fileName} for agency logos.
+Writes are restricted to the relevant agency or linked client, according
+to the path. Other paths are denied by default and need explicit rules
+before they can be used. Read access to the listed paths is available to
+signed-in users; download URLs should be treated as shareable access
+links.
+
+Project structure
+The following trees document the main dashboard routes and the
+responsibilities of their files. Comments describe the intended
+responsibilities reflected in the current project documentation; verify
+them against the source when making structural changes.
+
+Dashboard overview
+app/dashboard/
+├── calendar/
+│   ├── page.tsx
+│   └── components/
+│       ├── CalendarClient.tsx
+│       └── CalendarGrid.tsx
+├── clients/
+│   ├── page.tsx
+│   ├── ClientStats.tsx
+│   ├── ClientSearch.tsx
+│   ├── ClientTable.tsx
+│   ├── ClientStatusBadge.tsx
+│   ├── AddClientModal.tsx
+│   ├── EmptyClientsState.tsx
+│   ├── ToastStake.tsx
+│   ├── hooks/
+│   │   └── useToast.ts
+│   ├── lib/
+│   │   ├── clients.ts
+│   │   └── clientFormSchema.ts
+│   ├── types/
+│   │   └── client.ts
+│   └── services/
+│       └── agencyClients.ts
+├── clients/[clientsUid]/
+│   ├── page.tsx
+│   ├── chat/
+│   │   ├── page.tsx
+│   │   ├── ChatPageClient.tsx
+│   │   └── ChatView.tsx
+│   ├── components/
+│   │   ├── ClientProfileClient.tsx
+│   │   ├── ClientHeader.tsx
+│   │   ├── ClientSummaryCards.tsx
+│   │   ├── ClientProfileTabs.tsx
+│   │   ├── ClientOverview.tsx
+│   │   ├── ClientProjectsTable.tsx
+│   │   ├── ClientInvoicesTable.tsx
+│   │   ├── ClientActivityTab.tsx
+│   │   ├── ClientActivityTimelineList.tsx
+│   │   ├── ClientNotes.tsx
+│   │   ├── ClientSidebar.tsx
+│   │   ├── ClientProfileSkeleton.tsx
+│   │   ├── EditClientDialog.tsx
+│   │   ├── CreateProjectDialog.tsx
+│   │   ├── CreateInvoiceDialog.tsx
+│   │   ├── EmptyState.tsx
+│   │   └── ui/
+│   ├── types/
+│   │   ├── client.ts
+│   │   ├── agency-client.ts
+│   │   ├── agency.ts
+│   │   ├── project.ts
+│   │   ├── note.ts
+│   │   ├── message.ts
+│   │   └── invoice.ts
+│   └── lib/
+│       ├── get-client-profile.ts
+│       ├── get-client-basic.ts
+│       ├── get-client-files.ts
+│       ├── get-agency-branding.ts
+│       ├── get-lifetime-revenue.ts
+│       ├── firestore-mappers.ts
+│       ├── derive.ts
+│       ├── derive-activity.ts
+│       ├── client-mutations.ts
+│       ├── agency-mutations.ts
+│       ├── project-mutations.ts
+│       ├── note-mutations.ts
+│       ├── invoice-mutations.ts
+│       ├── invoice-helpers.ts
+│       ├── message-mutations.ts
+│       ├── message-listeners.ts
+│       ├── invoice-pdf.ts
+│       ├── team-directory.ts
+│       ├── permissions/
+│       │   └── client-permissions.ts
+│       └── format.ts
+├── invoices/[invoicesUid]/
+│   └── lib/
+│       └── send-invoice-via-chat.ts
+├── messages/
+│   └── lib/
+│       └── get-conversations-list.ts
+├── projects/
+│   ├── page.tsx
+│   ├── components/
+│   │   ├── ProjectsListClient.tsx
+│   │   ├── ProjectsSummaryCards.tsx
+│   │   └── ProjectsTable.tsx
+│   └── lib/
+│       └── get-projects-list.ts
+├── projects/[projectsUid]/
+│   ├── components/
+│   │   ├── ProjectDetailClient.tsx
+│   │   ├── ProjectHeader.tsx
+│   │   ├── ProjectStatusCard.tsx
+│   │   ├── ProjectTeamCard.tsx
+│   │   ├── ProjectCommentsCard.tsx
+│   │   └── ProjectFinancialsCard.tsx
+│   └── lib/
+│       ├── get-agency-project-profile.ts
+│       ├── add-project-comment.ts
+│       └── update-project-team.ts
+├── settings/
+│   ├── page.tsx
+│   └── components/
+│       └── SettingsClient.tsx
 └── lib/
-    ├── get-client-profile.ts      # Real read: client + projects + invoices + notes + files
-    ├── get-client-basic.ts        # Lightweight client-identity read, used by the chat route
-    ├── get-client-files.ts        # Derives "recent files" from message attachments
-    ├── get-agency-branding.ts     # Real read: agency name/logo/contact for branding
-    ├── get-lifetime-revenue.ts    # Computes true lifetime + last-year revenue from actual
-    │                                # paid invoices, rather than the denormalized (and never
-    │                                # updated) `revenue` field on each agencyClients doc —
-    │                                # powers the Clients list page's stat card
-    ├── firestore-mappers.ts       # Converts raw Firestore docs -> UI types (mapProjectDoc,
-    │                               # mapInvoiceDoc, mapNoteDoc, mapMessageDoc, mapAgencyClientDoc)
-    ├── derive.ts                  # projectProgress/financials calculations (computeFinancials)
-    ├── derive-activity.ts         # Derives the Activity timeline from projects/invoices/notes
-    ├── client-mutations.ts        # updateClient — real write
-    ├── agency-mutations.ts        # updateAgencyBranding — writes agency/client profile fields
-    │                                # (name -> fullName, address, phone, website, logo) to
-    │                                # users/{uid} via setDoc+merge (works even if the doc has
-    │                                # never been touched by this flow before), plus the
-    │                                # Storage logo/avatar upload. Powers the Settings page for
-    │                                # both account types.
-    ├── project-mutations.ts       # createProject — real write
-    ├── note-mutations.ts          # createNote — real write
-    ├── invoice-mutations.ts       # createInvoice / sendInvoice / markInvoiceAsPaid /
-    │                               # updateDraftInvoice — real writes, atomic invoice-number counter
-    ├── invoice-helpers.ts         # getInvoiceDisplayStatus, calculateInvoiceTotal
-    ├── message-mutations.ts       # sendMessage — writes the message doc (with its Storage-
-    │                               # uploaded attachments already resolved) + generates the
-    │                               # doc ID up front so uploads can be keyed to it before the
-    │                               # doc is created, since messages can never be updated after
-    ├── message-listeners.ts       # subscribeToMessages — live onSnapshot listener
-    ├── invoice-pdf.ts             # generateInvoicePdf — async, builds the invoice PDF file
-    ├── team-directory.ts         # MOCK — no real members collection yet
-    ├── permissions/
-    │   └── client-permissions.ts # MOCK — hardcoded true/false today
-    └── format.ts                  # Currency/date/initials formatting helpers
-```
+    ├── get-dashboard-overview.ts
+    ├── get-client-dashboard-overview.ts
+    ├── dashboard-adapters.ts
+    ├── get-recent-agency-files.ts
+    └── get-calendar-events.ts
+Shared application code:
 
-**Why fetching happens client-side, not in `page.tsx`:** a Server
-Component has no access to the browser's Firebase Auth session, so any
-Firestore read from `page.tsx` looks unauthenticated to security rules
-regardless of how permissive they are. `ClientProfileClient` fetches in
-a `useEffect` where the real session exists; `page.tsx` stays a thin
-shell.
-
-**Auth-timing guard:** both the message listener and the profile fetch
-wait on `profile?.uid` (i.e. `onAuthStateChanged` having resolved) before
-querying — firing a read before the auth listener resolves can be
-silently denied, and `onSnapshot` doesn't auto-retry after an error.
-
----
-
-## `app/dashboard/settings/` — Agency & client profile settings
-
-**Confirmed.** One route, one page, branches on `profile.accountType`
-rather than having separate agency/client settings pages.
-
-```
-settings/
-├── page.tsx                  # Thin server shell
-└── components/
-    └── SettingsClient.tsx    # Fetches via get-agency-branding.ts, saves via
-                                # agency-mutations.ts. Agency sees the full branding
-                                # form (name, logo, address, email [locked], phone,
-                                # website — "this appears on invoices"). Client sees a
-                                # reduced version (name, avatar photo, email [locked],
-                                # phone — no address/website, "visible to your agency").
-                                # The save call omits address/website entirely for
-                                # clients rather than sending blank strings, so a
-                                # client's user doc never picks up fields it has no
-                                # use for.
-```
-
----
-
-## `app/dashboard/calendar/` — Calendar
-
-**Confirmed** (UI components). Note: the fetch function powering this
-(`get-calendar-events.ts`) is documented separately under
-`app/dashboard/lib/` below — it was surfaced there during debugging and
-is left as-is here rather than duplicated.
-
-```
-calendar/
-├── page.tsx                  # Thin server shell
-└── components/
-    ├── CalendarClient.tsx    # Owns the currently-viewed month, fetches events,
-    │                          # month navigation (prev/next/Today), color legend
-    └── CalendarGrid.tsx      # Custom month-grid rendering (6-week grid, dimmed
-                                # leading/trailing days from adjacent months). Event
-                                # chips color-coded: blue for project deadlines, amber
-                                # for invoice due dates, red for anything overdue —
-                                # reusing the same "derived, not stored" overdue logic
-                                # as the invoices feature. Clicking a chip navigates to
-                                # the project (or client, if an invoice has no linked
-                                # project).
-```
-
----
-
-## `app/dashboard/projects/` — Projects list page
-
-**Confirmed.** Agency-wide list, separate from the single-project detail
-page below.
-
-```
-projects/
-├── page.tsx                       # Thin server shell
-├── components/
-│   ├── ProjectsListClient.tsx     # Fetches via get-projects-list.ts, owns loading/error
-│   │                                # state, composes the KPI cards + table
-│   ├── ProjectsSummaryCards.tsx   # KPI cards: Total Projects / In Progress / Completed /
-│   │                                # Overdue (computed client-side from the fetched list)
-│   └── ProjectsTable.tsx          # Searchable (project or client name) / filterable
-│                                    # (status, priority) / sortable (click column headers)
-│                                    # table. Client name is denormalized onto each row.
-│                                    # Row click navigates to that project's detail page.
-└── lib/
-    └── get-projects-list.ts       # Fetches every project for the agency, then batch-joins
-                                     # client names via a single `in`-query over the distinct
-                                     # clientIds involved (chunked at 30, Firestore's `in`
-                                     # cap) — not a lookup per row.
-```
-
----
-
-## `app/dashboard/projects/[projectsUid]/` — Single project detail
-
-**Confirmed**, except where marked inferred.
-
-```
-[projectsUid]/
-├── components/
-│   ├── ProjectDetailClient.tsx    # Owns page state; same fetch/auth-timing pattern as
-│   │                               # ClientProfileClient; wires handleSendInvoice
-│   ├── ProjectHeader.tsx          # INFERRED — breadcrumb/header using {project, client}
-│   ├── ProjectStatusCard.tsx      # INFERRED — status/progress display + edit (agency-only)
-│   ├── ProjectTeamCard.tsx        # Assigned-team list; add/remove is agency-only
-│   │                               # (STUBBED: manual name entry only, no real user directory —
-│   │                               # userId is a `manual:<uuid>` placeholder pending an
-│   │                               # employee/role system)
-│   ├── ProjectCommentsCard.tsx    # Project-scoped notes/comments; posting is agency-only —
-│   │                               # a linked client can view but the input is hidden for them
-│   └── ProjectFinancialsCard.tsx  # This project's invoices + financials; New Invoice/Send
-│                                   # buttons are agency-only, client sees read-only
-└── lib/
-    ├── get-agency-project-profile.ts # Real read: one project + client ref + this project's
-    │                                   # invoices/notes (filtered by projectId, not clientId)
-    ├── add-project-comment.ts        # Real write to `notes`, projectId set, agencyId required
-    │                                   # by the create rule
-    └── update-project-team.ts        # INFERRED — real write for assignedTeam (add/remove)
-```
-
-`get-agency-project-profile.ts` financial data is computed from this
-project's own invoices only (`computeFinancials`, shared with the client
-page). The client ref returned also carries `email`/`phone`/`address` now
-(pulled from the same `agencyClients` doc as name/company), needed so
-`sendInvoiceViaChat` has enough for the invoice PDF's billing header.
-
----
-
-## `app/dashboard/invoices/[invoicesUid]/` — Invoice actions
-
-**Partially confirmed** — only `send-invoice-via-chat.ts` has been seen
-directly; the rest of this folder (an invoice detail page, presumably
-`InvoiceActionsCard`) is referenced but not yet reviewed.
-
-```
-[invoicesUid]/
-└── lib/
-    └── send-invoice-via-chat.ts   # Orchestrates "send": fetch agency branding ->
-                                     # generateInvoicePdf() -> sendMessage() (posts the PDF
-                                     # into the agency<->client chat) -> sendInvoice() (flips
-                                     # draft -> sent, stamps issuedDate). No Firestore writes
-                                     # live in this file itself — pure orchestration.
-```
-
----
-
-## `app/dashboard/lib/` — Dashboard overview (agency + client)
-
-**Confirmed.**
-
-```
-dashboard/lib/
-├── get-dashboard-overview.ts        # Agency-side dashboard. One fetch per collection
-│                                     # (agencyClients, projects, invoices, conversations,
-│                                     # recent files), every stat card/activity/sparkline
-│                                     # derived from that shared data. Notes are deliberately
-│                                     # excluded from this feed (ClientNote has no agencyId —
-│                                     # an agency-wide feed would need a fan-out query across
-│                                     # every client's notes).
-├── get-client-dashboard-overview.ts # Client-side counterpart. profile.uid for a client is
-│                                     # NOT an agencyId — the real agencyId/relationship id
-│                                     # has to be resolved first. Returns the same
-│                                     # DashboardOverview shape so page.tsx's render logic
-│                                     # doesn't need to branch. Notes are NOT included here
-│                                     # either — kept agency-internal by product decision, not
-│                                     # a cost tradeoff like the agency-wide feed.
-├── dashboard-adapters.ts             # INFERRED — adaptServiceClientToDashboardClient,
-│                                     # adaptActivityItem, adaptConversationToMessageItem,
-│                                     # adaptInvoiceToPaymentItem, adaptFileToDocumentItem,
-│                                     # getLastNMonthBuckets, formatRelativeTime, initials
-├── get-recent-agency-files.ts        # INFERRED — agency-wide recent-files list (parallel to
-│                                     # get-client-files.ts, but agency-scoped)
-└── get-calendar-events.ts            # INFERRED (NOT YET REVIEWED) — surfaced a "Missing or
-                                      # insufficient permissions" error during this session
-                                      # that was never actually diagnosed; check this before
-                                      # assuming it's fixed.
-```
-
-`get-dashboard-overview.ts` stat-card sparklines: client-count and
-revenue are genuinely accurate historical reconstructions (immutable
-`createdAt`/`paidDate`), but active-project-count and pending-invoice
-sparklines are labeled proxies ("created per month" / "due per month")
-since neither `ProjectDocument` nor `InvoiceDocument` tracks status
-history — only current status is knowable.
-
----
-
-## `app/dashboard/messages/` — Agency-side conversations list
-
-**Inferred / not yet reviewed.**
-
-```
-messages/
-└── lib/
-    └── get-conversations-list.ts   # INFERRED — powers the agency dashboard's message
-                                      # preview card; not yet reviewed directly
-```
-
----
-
-## `app/lib/` — Shared app-level code
-
-**Partially confirmed.**
-
-```
 app/lib/
 ├── firebase/
-│   └── client.ts                   # Firebase app/auth/db initialization (confirmed, used
-│                                     # by every Firestore call in the app)
+│   └── client.ts
 └── store/
-    └── authStore.ts                # INFERRED — Zustand store holding the signed-in user's
-                                      # profile (uid, email, fullName, accountType,
-                                      # companyName?, teamSize? — no avatar field exists yet)
-```
+    └── authStore.ts
+Clients list: app/dashboard/clients/
+File Responsibility
 
----
+page.tsx Main Clients page; coordinates data
+and layout.
 
-## Rules-related design decisions made this session (worth remembering)
+ClientStats.tsx Displays total, active, pending,
+and revenue statistics.
 
-- **`users` read access is intentionally open** to any signed-in user —
-  a deliberate simplification for this portfolio-piece stage, not an
-  oversight. Revisit once team-collaboration / multi-agency features
-  make a real client-privacy boundary matter.
-- **`notes` are agency-internal, except project-scoped notes on the
-  project-detail page**, which a linked client can view (never
-  create/update/delete). This is a narrower carve-out than "clients can
-  read notes" generally — client-side dashboard activity feeds
-  deliberately still exclude notes entirely.
-- **`messages` are immutable by design.** Any flow that attaches files
-  must resolve the attachment upload *before* writing the message doc
-  (generate the doc ID up front, upload, then create once) — there is no
-  update path to patch attachments in afterward.
-- **Firestore `list` queries can only be proven against fields the query
-  itself filters by.** Any collection queried by more than one field
-  shape across the app (e.g. `invoices` queried by `clientId` on one page
-  and by `projectId` on another) needs an ownership-check disjunct for
-  *each* shape, not just the "obvious" one — this was the root cause of
-  most of the permission errors debugged this session.
+ClientSearch.tsx Search input, status filter, and
+sort controls.
 
----
+ClientTable.tsx Desktop table and mobile card
+layout.
 
-## Known gaps / open decisions (carried over + updated)
+ClientStatusBadge.tsx Active/pending status indicator.
 
-- **A duplicate `clients` collection/service existed briefly** —
-  `clients-service.ts` + `types/client.ts`'s `ClientDocument`/`NewClientInput`
-  — from an earlier scaffolding pass that never got wired to the real
-  `agencyClients` model. It's been corrected; the legacy `lib/clients.ts`
-  in the clients-list feature is separately still present but unused (see
-  that folder's own notes).
-- **`address` field** collected in the Add Client form isn't part of the
-  `agencyClients` schema and isn't saved anywhere yet.
-- **`accountManager` and `healthScore`** (shown in the client sidebar)
-  have no home in Firestore yet — still mock/undefined in practice.
-- **Activity attribution on projects/invoices is generic** — neither
-  `ProjectDocument` nor `InvoiceDocument` stores who created them, so
-  those Activity entries fall back to a generic "Agency Team" actor.
-- **"View", "Download PDF", "Export"** on invoices (outside the
-  send-via-chat flow) are inert placeholders.
-- **Team assignment** (`ProjectTeamCard`) is manual-entry only — no real
-  members/employee-account system exists yet.
-- **`getSearchIndex` (Navbar) and `getCalendarEvents`** both threw
-  permission errors during this session's debugging pass and were never
-  actually traced to a root cause — check these before assuming the
-  rules overhaul covers them.
-- **Storage rules cover only two confirmed upload paths** (`messages/...`
-  and `users/{agencyId}/logo/...`). Any other upload path (project files,
-  avatars, etc.) will hit the deny-all fallback until it gets its own
-  `match` block.
+AddClientModal.tsx Form for creating an agency-client
+relationship.
+
+EmptyClientsState.tsx Empty state when no clients are
+available.
+
+ToastStake.tsx Toast notification stack.
+
+hooks/useToast.ts Toast state management.
+
+lib/clientFormSchema.ts Zod schema and types for the Add
+Client form.
+
+services/agencyClients.ts Firestore operations for
+agency-client relationships.
+
+lib/clients.ts is a legacy, unused module containing the previous
+standalone-client Firestore calls. types/client.ts is a UI-facing
+legacy type that is still used for display. The active Firestore
+relationship operations are centralized in services/agencyClients.ts:
+createAgencyClientRelationship, activatePendingRelationships,
+subscribeToAgencyClients, getAgencyClients, updateAgencyClient,
+and deleteAgencyClient.
+
+When a relationship is created, createAgencyClientRelationship checks
+for an existing user with the supplied email and selects the initial
+active or pending status. activatePendingRelationships runs on
+authentication-state changes and batch-activates pending relationships
+matching the signed-in user's email. Activation errors are logged rather
+than propagated to the authentication flow.
+
+Required Firestore composite index: agencyClients with
+clientEmail ascending and status ascending, used by the
+pending-activation query.
+
+Client profile: app/dashboard/clients/[clientsUid]/
+File or directory Responsibility
+
+page.tsx Thin route shell that passes the
+client UID to the client-side
+profile.
+
+chat/page.tsx Chat route shell.
+
+chat/ChatPageClient.tsx Loads client identity and renders
+the chat header and view.
+
+chat/ChatView.tsx Message list, composer, and file
+attachments.
+
+components/ClientProfileClient.tsx Owns profile page state and
+client-side data fetching.
+
+components/ClientHeader.tsx Avatar, contact information,
+status, and actions.
+
+components/ClientSummaryCards.tsx Client profile KPI cards.
+
+components/ClientProfileTabs.tsx Profile tab navigation.
+
+components/ClientOverview.tsx Overview tab content.
+
+components/ClientProjectsTable.tsx Client projects table.
+
+components/ClientInvoicesTable.tsx Client invoices table.
+
+components/ClientActivityTab.tsx Activity tab shell.
+
+components/ClientActivityTimelineList.tsx Shared activity timeline, also used
+by the Overview tab.
+
+components/ClientNotes.tsx Add and view notes.
+
+components/ClientSidebar.tsx Health score, contact shortcut,
+deadlines, and recent files.
+
+components/ClientProfileSkeleton.tsx Loading skeleton matching the
+profile layout.
+
+components/EditClientDialog.tsx Client editing dialog.
+
+components/CreateProjectDialog.tsx Project creation dialog.
+
+components/CreateInvoiceDialog.tsx Invoice creation dialog.
+
+components/EmptyState.tsx Shared empty-state component.
+
+components/ui/ Local shadcn-style UI primitives.
+
+types/client.ts UI-facing client, project, invoice,
+note, and message types.
+
+types/agency-client.ts Firestore shape for agencyClients
+documents.
+
+types/agency.ts Agency document and branding types.
+
+types/project.ts Project document type.
+
+types/note.ts Note document type.
+
+types/message.ts Message document and attachment
+types.
+
+types/invoice.ts Invoice document type.
+
+lib/get-client-profile.ts Reads client details, projects,
+invoices, notes, and files.
+
+lib/get-client-basic.ts Lightweight client identity read
+used by the chat route.
+
+lib/get-client-files.ts Derives recent files from message
+attachments.
+
+lib/get-agency-branding.ts Reads agency name, logo, and
+contact details.
+
+lib/get-lifetime-revenue.ts Calculates lifetime and
+previous-year revenue from paid
+invoices.
+
+lib/firestore-mappers.ts Maps Firestore documents to UI
+types.
+
+lib/derive.ts Project progress and financial
+calculations.
+
+lib/derive-activity.ts Derives the activity timeline from
+projects, invoices, and notes.
+
+lib/client-mutations.ts Client record updates.
+
+lib/agency-mutations.ts Updates agency/client profile
+fields and handles logo/avatar
+uploads.
+
+lib/project-mutations.ts Project creation and related
+mutations.
+
+lib/note-mutations.ts Note creation.
+
+lib/invoice-mutations.ts Invoice creation, sending, payment
+marking, and draft updates.
+
+lib/invoice-helpers.ts Invoice display status and total
+calculations.
+
+lib/message-mutations.ts Creates messages after attachment
+uploads have completed.
+
+lib/message-listeners.ts Real-time message subscription.
+
+lib/invoice-pdf.ts Generates invoice PDF files.
+
+lib/team-directory.ts Placeholder team-directory
+implementation; no real member
+collection yet.
+
+lib/permissions/client-permissions.ts Placeholder permission helpers with
+hardcoded results.
+
+lib/format.ts Currency, date, and initials
+formatting.
+
+The route shells remain thin because Firestore reads require the
+browser's authenticated Firebase session. Profile data fetching and the
+message listener should wait until the authentication state has resolved
+and the signed-in user's UID is available.
+
+Other dashboard areas
+app/dashboard/calendar/: calendar page and components.
+CalendarClient.tsx owns month navigation and event loading;
+CalendarGrid.tsx renders the month grid and event chips.
+app/dashboard/projects/: agency-wide project list, summary cards,
+filters, sorting, and project-list data access.
+app/dashboard/projects/[projectsUid]/: project detail UI, project
+data access, comments, team assignment, and project financials.
+app/dashboard/invoices/[invoicesUid]/lib/send-invoice-via-chat.ts:
+coordinates agency branding lookup, invoice PDF generation, message
+creation, and the invoice status transition from draft to sent.
+app/dashboard/settings/: shared settings page for agency branding
+and client profile details.
+app/dashboard/lib/: dashboard overview data, adapters, recent
+agency files, and calendar event retrieval.
+app/dashboard/messages/lib/get-conversations-list.ts: agency-side
+conversation list data access.
+Key implementation details
+Authentication and dashboard routes
+app/dashboard/layout.tsx waits for Firebase Authentication's initial
+state check before deciding whether to render dashboard content.
+Signed-out visitors are redirected to /login; a loading state is shown
+while authentication is unresolved.
+
+Client-side data listeners and profile fetches should wait until the
+authenticated user's profile/UID is available. Starting Firestore
+requests before the auth state resolves can result in permission errors,
+and a failed onSnapshot listener does not automatically recover from
+every initial error.
+
+Client relationship activation
+When an agency creates a relationship, the app checks whether a user
+with the supplied email already exists and chooses the appropriate
+relationship status. Pending relationships can be activated when the
+matching client signs in. The activation update is restricted by
+Firestore rules to the relationship's activation fields.
+
+Invoice numbering and delivery
+Invoice numbers use a Firestore transaction-backed counter to avoid
+collisions between concurrent invoice creations. The send-via-chat flow
+fetches agency branding, generates an invoice PDF, posts the PDF as a
+message attachment, and then transitions the invoice from draft to
+sent.
+
+Dashboard data
+Dashboard summaries are derived from shared collection reads rather than
+issuing separate reads for every statistic. Historical client counts and
+revenue are reconstructed from creation/payment dates. Some project and
+invoice trend charts use proxy metrics because status history is not
+stored.
+
+Local development
+Install a supported Node.js version and npm.
+
+Clone the repository and install dependencies:
+
+git clone https://github.com/Denzel-shato/taskly.git
+cd taskly
+npm install
+Configure the Firebase project and any required client configuration
+using the settings referenced by app/lib/firebase/client.ts.
+
+Start the Next.js development server:
+
+npm run dev
+The available npm scripts are defined in package.json. Firebase
+Authentication, Firestore, and Storage must be configured for the
+application's connected features to work. Deploy the Firestore and
+Storage rules separately when updating access controls.
+
+Known limitations
+User documents are readable by any authenticated user; stronger
+tenant isolation may be needed for production use across unrelated
+agencies.
+The team directory is not implemented. Project team assignment
+currently relies on manual entry.
+Client sidebar fields such as account manager and health score are
+not backed by a complete persisted model.
+The address collected in the Add Client form is not currently
+persisted through the agency-client relationship flow.
+Project and invoice activity attribution may fall back to a generic
+agency-team label because creator IDs are not stored on those
+records.
+Invoice actions such as standalone viewing, PDF download, and export
+are incomplete outside the send-via-chat flow.
+Search-index and calendar-event reads have previously encountered
+Firestore permission errors and should be verified against the
+deployed rules.
+Storage rules currently cover message attachments and agency logos
+only. Additional upload locations require explicit rules.
+The permissions helper and team directory include placeholder/mock
+behavior.
+Project progress is manually entered; there is no task system from
+which to calculate it.
+Some dashboard trend values are approximations because the
+application does not retain full status-change history.
