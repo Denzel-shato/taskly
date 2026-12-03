@@ -18,8 +18,6 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
       GCLOUD_PROJECT: demo-portfolio-capture
       FIREBASE_CLI_DISABLE_TELEMETRY: '1'
-      CAPTURE_TOOLS: ${{ runner.temp }}/capture-tools
-      CAPTURE_OUTPUT: ${{ runner.temp }}/portfolio-captures
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +29,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Configure temporary paths
+        run: |
+          echo "CAPTURE_TOOLS=$RUNNER_TEMP/capture-tools" >> "$GITHUB_ENV"
+          echo "CAPTURE_OUTPUT=$RUNNER_TEMP/portfolio-captures" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Prepare emulator-only build
         run: node scripts/portfolio-capture/prepare.mjs
