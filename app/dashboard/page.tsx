@@ -22,7 +22,6 @@ import { doc, getDoc } from "firebase/firestore";
 import { useAuthstore } from "../lib/store/authStore";
 import { getDashboardOverview, type DashboardOverview } from "./lib/get-dashboard-overview";
 import { getClientDashboardOverview } from "./lib/get-client-dashboard-overview";
-import { getCalendarEvents, type CalendarEvent } from "./calendar/lib/get-calendar-events";
 import { getMyClientRelationships } from "./clients/[clientsUid]/lib/get-my-client-relationship";
 import AgencyDashboardView from "./AgencyDashboardView";
 import ClientDashboardView from "./ClientDashboardView";
@@ -45,7 +44,6 @@ export default function DashboardPage() {
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
-  const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -122,24 +120,6 @@ export default function DashboardPage() {
     };
   }, [profile?.uid, profile?.accountType]);
 
-  useEffect(() => {
-    if (!profile?.uid || profile.accountType !== "agency") return;
-    let cancelled = false;
-
-    getCalendarEvents(profile.uid)
-      .then((events) => {
-        if (cancelled) return;
-        setCalendarEvents(events);
-      })
-      .catch((err) => {
-        console.error("[DashboardPage] getCalendarEvents failed:", err);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [profile?.uid, profile?.accountType]);
-
   if (profile?.accountType === "agency") {
     return (
       <AgencyDashboardView
@@ -152,7 +132,7 @@ export default function DashboardPage() {
 
   return (
     <ClientDashboardView
-      profile={profile as Profile}
+      profile={profile as Profile | null}
       overview={overview}
       loading={overviewLoading}
     />
