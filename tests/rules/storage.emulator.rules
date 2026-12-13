@@ -1,0 +1,10 @@
+// Test fixture only. Storage is deliberately deny-all until an exported,
+// verified test copy of the deployed rules is available. Never deploy this file.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,95 @@
+name: Taskly redesign foundations
+
+on:
+  push:
+    branches:
+      - "redesign/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  foundations:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_APP_ENV: test
+      NEXT_PUBLIC_HOST_ENV: test
+      NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "true"
+      NEXT_PUBLIC_FIREBASE_API_KEY: demo-api-key
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-taskly.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-taskly
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-taskly.appspot.com
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:000000000000:web:0000000000000000000000"
+      NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1
+      NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT: "9099"
+      NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_HOST: 127.0.0.1
+      NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT: "8080"
+      NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1
+      NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_PORT: "9199"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Fetch the protected-path comparison base
+        env:
+          PROTECTED_PATHS_BASE: ${{ github.event.pull_request.base.ref || 'fix/invoice-pdf-layout-issue-date' }}
+        run: git fetch origin "+refs/heads/$PROTECTED_PATHS_BASE:refs/remotes/origin/$PROTECTED_PATHS_BASE"
+
+      - name: Check redesign path boundaries
+        env:
+          PROTECTED_PATHS_BASE: ${{ github.event.pull_request.base.ref || 'fix/invoice-pdf-layout-issue-date' }}
+        run: node scripts/check-protected-paths.mjs
+
+      - name: Install locked project dependencies
+        run: npm ci
+
+      - name: Install temporary browser-test tooling
+        run: npm install --no-save --package-lock=false @playwright/test @axe-core/playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Check lint debt against the recorded baseline
+        run: npm run lint:baseline
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Generate and verify invoice PDF samples
+        run: npm run samples:pdf
+
+      - name: Production build
+        run: npm run build
+
+      - name: Firestore rules tests (emulator only)
+        run: npm run test:rules
+
+      - name: Browser, route and accessibility baseline (emulators only)
+        run: npx firebase-tools@latest emulators:exec --config tests/rules/firebase.test.json --only auth,firestore,storage --project demo-taskly "npm run test:e2e"
+
+      - name: Upload visual and test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskly-redesign-foundation-artifacts
+          path: |
+            artifacts/visual-baselines/**
+            test-results/**
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,4 +1,4 @@
- @import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   /* Base */
@@ -15,20 +15,19 @@
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #f43f5e;
-  
+
   --primary: #3B82F6;
-  
   --primary-foreground: #ffffff;
- 
+
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
- 
+
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
- 
+
   --popover: #ffffff;
   --popover-foreground: #18181b;
- 
+
   --input: #e4e4e7;
   --ring: #3B82F6;
 }
@@ -43,9 +42,9 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -56,6 +55,18 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Approved Taskly design-system tokens; consumed in the design-system phase. */
+  --color-taskly-paper: var(--taskly-paper);
+  --color-taskly-plate: var(--taskly-plate);
+  --color-taskly-ink: var(--taskly-ink);
+  --color-taskly-secondary: var(--taskly-secondary);
+  --color-taskly-rule: var(--taskly-rule);
+  --color-taskly-accent: var(--taskly-accent);
+  --color-taskly-alert: var(--taskly-alert);
+  --font-taskly-sans: var(--font-schibsted);
+  --font-taskly-serif: var(--font-newsreader);
+  --font-taskly-mono: var(--font-plex);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -71,25 +82,85 @@
 
     /* Decorative tokens only used in dark glow/grid backgrounds */
     --grid-line: rgba(255, 255, 255, 0.015);
-    
+
     --primary: #3B82F6;
     --primary-foreground: #06070d;
- 
+
     --secondary: rgba(255, 255, 255, 0.06);
     --secondary-foreground: #f4f4f5;
- 
+
     --accent: rgba(255, 255, 255, 0.06);
     --accent-foreground: #f4f4f5;
- 
+
     --popover: #0b0d16;
     --popover-foreground: #f4f4f5;
- 
+
     --input: rgba(255, 255, 255, 0.1);
     --ring: #3B82F6;
   }
 }
+
 :root {
   --grid-line: rgba(0, 0, 0, 0.025);
+}
+
+/*
+ * Approved Taskly tokens. These are intentionally separate from the legacy
+ * application variables above so this foundation commit does not restyle
+ * existing screens. Phase 3 will migrate presentation components to them.
+ */
+:root {
+  --taskly-paper: #F4F5F3;
+  --taskly-plate: #FFFFFF;
+  --taskly-ink: #121415;
+  --taskly-secondary: #4F5557;
+  --taskly-rule: #D5D8D5;
+  --taskly-accent: #1F35B8;
+  --taskly-alert: #A3271C;
+
+  --taskly-space-unit: 4px;
+  --taskly-radius: 2px;
+  --taskly-rule-width: 1px;
+  --taskly-focus-width: 2px;
+  --taskly-focus-offset: 3px;
+  --taskly-control-boundary: var(--taskly-secondary);
+  --taskly-focus-ring: var(--taskly-accent);
+}
+
+:root[data-theme="light"] {
+  --taskly-paper: #F4F5F3;
+  --taskly-plate: #FFFFFF;
+  --taskly-ink: #121415;
+  --taskly-secondary: #4F5557;
+  --taskly-rule: #D5D8D5;
+  --taskly-accent: #1F35B8;
+  --taskly-alert: #A3271C;
+}
+
+:root[data-theme="dark"] {
+  --taskly-paper: #0F1112;
+  --taskly-plate: #151819;
+  --taskly-ink: #ECEEEC;
+  --taskly-secondary: #A3A9AA;
+  --taskly-rule: #2A2E30;
+  --taskly-accent: #93A2FF;
+  --taskly-alert: #FF8A7A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --taskly-paper: #0F1112;
+    --taskly-plate: #151819;
+    --taskly-ink: #ECEEEC;
+    --taskly-secondary: #A3A9AA;
+    --taskly-rule: #2A2E30;
+    --taskly-accent: #93A2FF;
+    --taskly-alert: #FF8A7A;
+  }
+}
+
+.taskly-optical {
+  font-optical-sizing: auto;
 }
 
 body {
