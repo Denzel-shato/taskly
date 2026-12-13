@@ -78,6 +78,28 @@ interface ProjectsTableProps {
   projects: ProjectListItem[];
 }
 
+function SortableHead({ label, sortKeyValue, activeSortKey, sortAsc, onToggle }: {
+  label: string;
+  sortKeyValue: SortKey;
+  activeSortKey: SortKey;
+  sortAsc: boolean;
+  onToggle: (key: SortKey) => void;
+}) {
+  return (
+    <TableHead aria-sort={activeSortKey === sortKeyValue ? (sortAsc ? "ascending" : "descending") : "none"}>
+      <button
+        type="button"
+        aria-label={"Sort by " + label}
+        onClick={() => onToggle(sortKeyValue)}
+        className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+      >
+        {label}
+        <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+      </button>
+    </TableHead>
+  );
+}
+
 export function ProjectsTable({ projects }: ProjectsTableProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -135,27 +157,7 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
     }
   }
 
-  function SortableHead({
-    label,
-    sortKeyValue,
-  }: {
-    label: string;
-    sortKeyValue: SortKey;
-  }) {
-    return (
-      <TableHead aria-sort={sortKey === sortKeyValue ? (sortAsc ? "ascending" : "descending") : "none"}>
-        <button
-          type="button"
-          aria-label={"Sort by " + label}
-          onClick={() => toggleSort(sortKeyValue)}
-          className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-        >
-          {label}
-          <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-        </button>
-      </TableHead>
-    );
-  }
+
 
   return (
     <div className="taskly-agency-project-table space-y-4">
@@ -231,12 +233,12 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
           <Table className="taskly-agency-project-table-grid">
             <TableHeader>
               <TableRow>
-                <SortableHead label="Project" sortKeyValue="name" />
-                <SortableHead label="Client" sortKeyValue="client" />
+                <SortableHead label="Project" sortKeyValue="name" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
+                <SortableHead label="Client" sortKeyValue="client" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
                 <TableHead>Status</TableHead>
                 <TableHead>Priority</TableHead>
-                <SortableHead label="Progress" sortKeyValue="progress" />
-                <SortableHead label="Due Date" sortKeyValue="dueDate" />
+                <SortableHead label="Progress" sortKeyValue="progress" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
+                <SortableHead label="Due Date" sortKeyValue="dueDate" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
                 <TableHead>Team</TableHead>
               </TableRow>
             </TableHeader>
