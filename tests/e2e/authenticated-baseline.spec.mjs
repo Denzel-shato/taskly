@@ -24,7 +24,7 @@ async function captureDashboard(page, role, width, height, theme) {
   } else {
     await expect(page.getByText("Client Dashboard", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
   }
-  await expect(page.getByText(record, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
   await expect(nav).toBeVisible();
   if (role === "agency" && width === 390) {
