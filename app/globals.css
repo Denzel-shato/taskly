@@ -740,7 +740,12 @@ body {
 }
 
 .taskly-dialog {
-  width: min(100%, 480px);
+  position: fixed;
+  z-index: 101;
+  top: 50%;
+  left: 50%;
+  width: min(100% - 40px, 480px);
+  transform: translate(-50%, -50%);
   max-height: min(80vh, 720px);
   overflow: auto;
   border: 1px solid var(--taskly-rule);
@@ -792,7 +797,12 @@ body {
 }
 
 .taskly-command-dialog {
-  width: min(100%, 560px);
+  position: fixed;
+  z-index: 101;
+  top: min(18vh, 160px);
+  left: 50%;
+  width: min(100% - 40px, 560px);
+  transform: translateX(-50%);
   overflow: hidden;
   border: 1px solid var(--taskly-rule);
   background: var(--taskly-plate);
@@ -1434,4 +1444,12 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+:root[data-theme="dark"] .taskly-status-tag--paid,
+:root[data-theme="dark"] .taskly-status-tag--active,
+:root[data-theme="dark"] .taskly-status-tag--completed {
+  color: #A6D8B5;
+  border-color: color-mix(in srgb, #A6D8B5 38%, var(--taskly-rule));
 }
