@@ -27,10 +27,6 @@ import { sendInvoiceViaChat } from "../../../invoices/[invoicesUid]/lib/send-inv
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
 
 function ProjectDetailSkeleton() {
-  if (profile?.accountType === "client") {
-    return <ClientProjectDetailView data={data} />;
-  }
-
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <Skeleton className="h-8 w-64" />
@@ -118,6 +114,10 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
         </p>
       </div>
     );
+  }
+
+  if (profile?.accountType === "client") {
+    return <ClientProjectDetailView data={data} />;
   }
 
   async function handleSendInvoice(invoice: Invoice) {
