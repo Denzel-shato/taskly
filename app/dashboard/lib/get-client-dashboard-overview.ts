@@ -148,12 +148,11 @@ export async function getClientDashboardOverview(
   }));
 
   // --- Upcoming deadlines — project due dates only (no invoice due
-  // dates, since client no longer has invoice visibility). Same
-  // "overdue" definition as get-calendar-events.ts: past due AND not in
-  // a resolved/closed status.
+  // dates, since client no longer has invoice visibility). Exclude resolved
+  // projects; unresolved past-due projects remain visible as overdue.
   const now = Date.now();
   const upcomingDeadlines: UpcomingDeadline[] = projects
-    .filter((p) => p.dueDate)
+    .filter((p) => p.dueDate && p.status !== "completed" && p.status !== "cancelled" && p.status !== "archived")
     .map((p) => ({
       id: p.uid,
       title: p.name,
