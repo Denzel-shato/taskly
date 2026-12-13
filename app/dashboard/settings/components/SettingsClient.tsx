@@ -138,7 +138,7 @@ export function SettingsClient() {
               <AvatarFallback className="text-lg">{getInitials(name || "A")}</AvatarFallback>
             </Avatar>
             <div>
-              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+              <Button type="button" variant="outline" size="sm" className="taskly-client-settings__upload" onClick={() => fileInputRef.current?.click()}>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 {logoPreview ? `Change ${isAgency ? "logo" : "photo"}` : `Upload ${isAgency ? "logo" : "photo"}`}
               </Button>
@@ -195,7 +195,7 @@ export function SettingsClient() {
           {saved && !error && <p className="text-sm text-success">Saved.</p>}
 
           <div className="flex justify-end">
-            <Button onClick={handleSave} disabled={isSaving}>
+            <Button className="taskly-client-settings__save" onClick={handleSave} disabled={isSaving}>
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Save Changes
             </Button>
