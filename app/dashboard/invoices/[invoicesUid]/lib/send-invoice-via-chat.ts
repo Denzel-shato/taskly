@@ -4,12 +4,14 @@
 // Delegates to deliverInvoice() (clients/[clientsUid]/lib/invoice-delivery.ts),
 // the same implementation the client profile uses.
 //
-// InvoiceClientRef only carries {uid, name, company?} — no email/phone/
-// address. generateInvoicePdf treats every client field but `name` as
-// optional and omits whatever is missing, so this degrades gracefully
-// rather than needing an extra fetch just for the "Bill to" block.
+// The client reference carries the optional billing fields (email, phone,
+// address), loaded from the same agencyClients document the client profile
+// uses. They go through toBillingDetails() exactly as in
+// send-invoice-notifications.ts, so the "Bill to" block is identical on
+// every path; fields that are not set are simply omitted from the PDF.
 
 import type { MessageSender } from "../../../clients/[clientsUid]/lib/message-mutations";
+import { toBillingDetails } from "../../../clients/[clientsUid]/lib/billing-details";
 import { deliverInvoice } from "../../../clients/[clientsUid]/lib/invoice-delivery";
 import { createInvoiceDeliveryDeps } from "../../../clients/[clientsUid]/lib/invoice-delivery-deps";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
@@ -23,7 +25,7 @@ export async function sendInvoiceViaChat(
 ): Promise<Invoice> {
   return deliverInvoice(createInvoiceDeliveryDeps(agencyId, client.uid), {
     invoice,
-    client: { name: client.name, company: client.company },
+    client: toBillingDetails(client),
     sender,
   });
 }

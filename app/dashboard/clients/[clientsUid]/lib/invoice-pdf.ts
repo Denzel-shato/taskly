@@ -11,18 +11,13 @@
 
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import type { BillingDetails } from "./billing-details";
 import { formatCurrency, formatDate } from "./format";
 import { lineTotal, total as invoiceTotal } from "./money";
 import type { Invoice } from "../types/client";
 import type { AgencyBranding } from "../types/agency";
 
-interface InvoicePdfClient {
-  name: string;
-  company?: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-}
+type InvoicePdfClient = BillingDetails;
 
 const INK = "#18181b";
 const MUTED = "#71717a";

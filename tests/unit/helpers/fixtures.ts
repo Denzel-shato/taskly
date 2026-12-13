@@ -34,6 +34,7 @@ export const clientFull = {
   company: "Harbourline Foods",
   email: "rudo@harbourline.example",
   phone: "+44 20 7946 0018",
+  address: "12 Quayside, Bristol BS1 4XX",
 };
 
 export const sender = { uid: "agency_1", name: "Tariro Moyo", avatarUrl: null };

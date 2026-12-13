@@ -123,14 +123,7 @@ export function ClientProfileClient({
     };
     const updated = await sendInvoiceNotification(
       invoice,
-      {
-        uid: client.uid,
-        name: client.name,
-        company: client.company,
-        email: client.email,
-        phone: client.phone,
-        address: client.address,
-      },
+      client,
       client.agencyId,
       sender
     );

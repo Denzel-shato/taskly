@@ -71,12 +71,17 @@ export interface UpdateInvoiceInput {
 // the "/dashboard/projects list + detail routes" section in
 // types/project.ts.
 
-/** Minimal client reference shown on an invoice's own header/breadcrumb —
- *  not the full Client shape, just enough to link back and display. */
+/** Client reference attached to an invoice page. Besides what the header
+ *  and breadcrumb need, it carries the optional billing fields so sending
+ *  from this page prints the same Bill To block as every other path (see
+ *  lib/billing-details.ts). */
 export interface InvoiceClientRef {
   uid: string;
   name: string;
   company?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
 }
 
 /** Minimal project reference — only present when the invoice bills a

@@ -69,8 +69,9 @@ import { sendInvoiceViaChat } from "@/app/dashboard/invoices/[invoicesUid]/lib/s
 import { sendInvoiceNotification } from "@/app/dashboard/clients/[clientsUid]/lib/send-invoice-notifications";
 import { __resetInFlightForTests } from "@/app/dashboard/clients/[clientsUid]/lib/invoice-delivery";
 
-const invoicePage = () =>
-  sendInvoiceViaChat(draftInvoice(), { uid: clientFull.uid, name: clientFull.name, company: clientFull.company }, "agency_1", sender);
+// Billing consistency across all three entry points lives in
+// billing-consistency.test.ts (real loaders, real PDFs, compared).
+const invoicePage = () => sendInvoiceViaChat(draftInvoice(), clientFull, "agency_1", sender);
 const clientProfile = () => sendInvoiceNotification(draftInvoice(), clientFull, "agency_1", sender);
 
 const paths = [
@@ -137,7 +138,7 @@ describe.each(paths)("issue date through %s", (_name, send) => {
   const STORED = new Date("2026-11-25T12:00:00Z");
   const send1004 = (overrides: Parameters<typeof draftInvoice>[0]) =>
     send === invoicePage
-      ? sendInvoiceViaChat(draftInvoice(overrides), { uid: clientFull.uid, name: clientFull.name, company: clientFull.company }, "agency_1", sender)
+      ? sendInvoiceViaChat(draftInvoice(overrides), clientFull, "agency_1", sender)
       : sendInvoiceNotification(draftInvoice(overrides), clientFull, "agency_1", sender);
 
   it("keeps a stored issue date (Nov 25) on the PDF, the message and the saved invoice", async () => {
@@ -160,21 +161,5 @@ describe.each(paths)("issue date through %s", (_name, send) => {
     backend.invoiceStatus.set("inv_1004", "sent");
     await expect(send1004({ status: "sent", issuedDate: STORED })).rejects.toMatchObject({ code: "already_sent" });
     expect(backend.messages).toHaveLength(0);
-  });
-});
-
-describe("the two paths agree", () => {
-  it("produce the same invoice content; only the Bill-to detail differs", async () => {
-    await invoicePage();
-    const viaPage = await pdfText(backend.messages[0].files[0]);
-
-    backend.messages.length = 0;
-    backend.invoiceStatus.set("inv_1004", "draft");
-    __resetInFlightForTests();
-    await clientProfile();
-    const viaProfile = await pdfText(backend.messages[0].files[0]);
-
-    const strip = (t: string) => t.replace(/rudo@harbourline\.example|\+44 20 7946 0018/g, "").replace(/\s+/g, " ");
-    expect(strip(viaProfile)).toBe(strip(viaPage));
   });
 });

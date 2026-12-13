@@ -34,6 +34,7 @@ import type {
 } from "../../clients/[clientsUid]/types/project";
 import type { InvoiceDocument } from "../../clients/[clientsUid]/types/invoice";
 import type { NoteDocument } from "../../clients/[clientsUid]/types/note";
+import { billingRefFromAgencyClient } from "../../clients/[clientsUid]/lib/billing-details";
 import type { AgencyClientDocument } from "../../clients/[clientsUid]/types/agency-client";
 
 export async function getProjectProfile(
@@ -51,15 +52,10 @@ export async function getProjectProfile(
   );
   const client = clientSnap.exists()
     ? (() => {
-        const c = clientSnap.data() as AgencyClientDocument;
-        return {
-          uid: clientSnap.id,
-          name: c.clientName,
-          company: c.company || undefined,
-          email: c.clientEmail || undefined,
-          phone: c.phone || undefined,
-          address: c.address || undefined,
-        };
+        return billingRefFromAgencyClient(
+          clientSnap.id,
+          clientSnap.data() as AgencyClientDocument
+        );
       })()
     : { uid: projectDoc.clientId, name: "Unknown client" };
 

@@ -4,6 +4,7 @@
 // Kept separate from invoice-delivery.ts so the delivery rules can be
 // tested without Firebase.
 
+import type { BillingDetails } from "./billing-details";
 import type { DeliveryDeps } from "./invoice-delivery";
 import { sendInvoice } from "./invoice-mutations";
 import { generateInvoicePdf } from "./invoice-pdf";
@@ -18,13 +19,7 @@ import { formatCurrency, formatDate } from "./format";
 import { Timestamp } from "firebase/firestore";
 import type { AgencyBranding } from "../types/agency";
 
-export interface PdfClient {
-  name: string;
-  company?: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-}
+export type PdfClient = BillingDetails;
 
 export function createInvoiceDeliveryDeps(
   agencyId: string,
