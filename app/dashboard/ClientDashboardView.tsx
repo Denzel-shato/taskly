@@ -95,7 +95,7 @@ function ProjectsPanel({ projects }: { projects: ProjectListItemForCard[] }) {
                   <span className={"taskly-client-status is-" + project.status}>{statusLabel(project.status)}</span>
                 </span>
                 <span className="taskly-client-progress">
-                  <span className="taskly-client-progress__track"><span style={{ width: Math.max(0, Math.min(100, project.progress)) + "%" }} /></span>
+                  <span className="taskly-client-progress__track" role="progressbar" aria-label={project.name + " progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0, Math.min(100, project.progress))}><span style={{ width: Math.max(0, Math.min(100, project.progress)) + "%" }} /></span>
                   <span className="taskly-client-progress__value">{Math.max(0, Math.min(100, project.progress))}%</span>
                 </span>
                 <span className="taskly-client-project__meta">
