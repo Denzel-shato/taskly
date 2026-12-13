@@ -99,7 +99,7 @@ function RecentClientsPanel({ clients }: { clients: NonNullable<DashboardOvervie
               <Link href={"/dashboard/clients/" + client.id} key={client.id} className="taskly-agency-mobile-client">
                 <span className="taskly-agency-avatar" aria-hidden="true">{client.initials}</span>
                 <span className="taskly-agency-client-copy"><strong>{client.name}</strong><small>{client.company || client.email}</small></span>
-                <StatusTag status={client.status} />
+                <ClientStatusBadge status={client.status} />
               </Link>
             ))}
           </div>
