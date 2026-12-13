@@ -36,7 +36,11 @@ function isActive(href: string, activeHref: string) {
 function Brand() {
   return (
     <Link href="/dashboard" className="taskly-brand" aria-label="Taskly workspace home">
-      <span className="taskly-brand__mark" aria-hidden="true">T</span>
+      <span className="taskly-brand__mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" focusable="false">
+          <path fill="currentColor" d="M2 2h14v4h-1V4h-5v11h3v1H5v-1h3V4H3v2H2Z" />
+        </svg>
+      </span>
       <span>Taskly</span>
     </Link>
   );

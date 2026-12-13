@@ -54,11 +54,12 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
         <button
           type="button"
           className="taskly-command-trigger"
-          aria-label="Open Taskly search"
+          aria-label="Search Taskly ⌘ K"
+          aria-keyshortcuts="Meta+K Control+K"
         >
           <Search size={16} aria-hidden="true" />
           <span>Search Taskly</span>
-          <kbd>⌘ K</kbd>
+          <kbd aria-hidden="true">⌘ K</kbd>
         </button>
       </DialogPrimitive.Trigger>
 

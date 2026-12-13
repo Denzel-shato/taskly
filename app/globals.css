@@ -1591,3 +1591,9 @@ body {
   .taskly-field__input,
   .taskly-command-input-row input { font-size: 16px; }
 }
+
+/* Keep keyboard focus visible inside the horizontally scrollable table. */
+.taskly-table-wrap:focus-visible {
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: -2px;
+}

@@ -21,7 +21,7 @@ export function DataTable<Row extends { id: string }>({
   caption,
 }: DataTableProps<Row>) {
   return (
-    <div className="taskly-table-wrap">
+    <div className="taskly-table-wrap" role="region" aria-label={caption} tabIndex={0}>
       <table className="taskly-table">
         <caption className="taskly-sr-only">{caption}</caption>
         <thead>

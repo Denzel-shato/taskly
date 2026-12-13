@@ -35,6 +35,12 @@ test.describe("Taskly Phase 3 design-system gallery", () => {
               name: "Mobile primary navigation",
             }),
           ).toBeVisible();
+          const tableRegion = page.getByRole("region", { name: "Recent invoices" });
+          await expect(tableRegion).toHaveAttribute("tabindex", "0");
+          await tableRegion.focus();
+          await expect(tableRegion).toBeFocused();
+          await tableRegion.evaluate((region) => region.blur());
+          await page.evaluate(() => window.scrollTo(0, 0));
         }
 
         await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -76,7 +82,7 @@ test.describe("Taskly Phase 3 design-system gallery", () => {
   }) => {
     await page.goto("/dev/design-system");
 
-    await page.getByRole("button", { name: "Open Taskly search" }).click();
+    await page.getByRole("button", { name: "Search Taskly ⌘ K" }).click();
     const searchDialog = page.getByRole("dialog", { name: "Search Taskly" });
     await expect(searchDialog).toBeVisible();
     await page.getByRole("textbox", { name: "Search pages and workspaces" }).fill("invoice");
