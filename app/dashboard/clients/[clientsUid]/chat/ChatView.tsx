@@ -382,6 +382,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           <Paperclip className="h-4 w-4" aria-hidden="true" />
         </Button>
         <Textarea
+          aria-label="Write a message"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
