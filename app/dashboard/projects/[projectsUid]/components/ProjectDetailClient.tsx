@@ -8,6 +8,7 @@
 // results), track a `cancelled` flag against unmount, .then/.catch.
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import { getProjectProfile } from "../../lib/get-agency-project-profile";
 import type { ProjectProfileData } from "../../../clients/[clientsUid]/types/project";
@@ -26,7 +27,21 @@ import { computeFinancials } from "../../../clients/[clientsUid]/lib/derive";
 import { sendInvoiceViaChat } from "../../../invoices/[invoicesUid]/lib/send-invoice-via-chat";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
 
-function ProjectDetailSkeleton() {
+function ProjectDetailSkeleton({ client }: { client: boolean }) {
+  if (client) {
+    return (
+      <div className="taskly-client-project-detail" aria-label="Loading project">
+        <div className="taskly-client-skeleton taskly-client-skeleton--heading" />
+        <div className="taskly-client-skeleton taskly-client-skeleton--panel" />
+        <div className="taskly-client-project-detail__grid">
+          <div className="taskly-client-skeleton taskly-client-skeleton--panel" />
+          <div className="taskly-client-skeleton taskly-client-skeleton--panel" />
+        </div>
+        <div className="taskly-client-skeleton taskly-client-skeleton--panel" />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <Skeleton className="h-8 w-64" />
@@ -46,6 +61,27 @@ function ProjectDetailSkeleton() {
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function ProjectDetailMessage({ client, title, message }: { client: boolean; title: string; message: string }) {
+  if (client) {
+    return (
+      <div className="taskly-client-project-detail">
+        <section className="taskly-client-panel taskly-client-panel--message">
+          <p className="taskly-eyebrow">Project workspace</p>
+          <h1>{title}</h1>
+          <p>{message}</p>
+          <Link href="/dashboard/projects" className="taskly-client-text-link">Return to projects</Link>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <p className="text-sm text-danger">{message}</p>
     </div>
   );
 }
@@ -93,26 +129,26 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
   }, [load]);
 
   if (loading) {
-    return <ProjectDetailSkeleton />;
+    return <ProjectDetailSkeleton client={profile?.accountType === "client"} />;
   }
 
   if (notFound) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
-        <p className="text-sm text-muted-foreground">
-          This project doesn&apos;t exist, or you don&apos;t have access to it.
-        </p>
-      </div>
+      <ProjectDetailMessage
+        client={profile?.accountType === "client"}
+        title="This project isn’t available."
+        message="It may have been removed, or your account may no longer have access to it."
+      />
     );
   }
 
   if (error || !data) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
-        <p className="text-sm text-danger">
-          {error ?? "Something went wrong."}
-        </p>
-      </div>
+      <ProjectDetailMessage
+        client={profile?.accountType === "client"}
+        title="We couldn’t load this project."
+        message={error ?? "Something went wrong. Please try again."}
+      />
     );
   }
 
