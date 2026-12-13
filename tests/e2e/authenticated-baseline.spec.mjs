@@ -31,7 +31,8 @@ async function captureDashboard(page, role, width, height, theme) {
     await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Tariro\./ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Recent clients", exact: true })).toBeVisible();
   } else {
-    await expect(page.getByText("Client Dashboard", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Rudo\./ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Recent activity", exact: true })).toBeVisible();
   }
   await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
@@ -106,6 +107,46 @@ async function captureAgencyList(page, route, title, width, height, theme) {
   await page.screenshot({ path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"), fullPage: width > 900, animations: "disabled" });
 }
 
+
+async function captureClientRoute(page, route, slug, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, client.email);
+  await page.goto(route);
+  if (slug === "projects") {
+    await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("link", { name: /Packaging refresh/ })).toBeVisible();
+  } else if (slug === "project-detail") {
+    await expect(page.getByRole("heading", { name: "Packaging refresh", exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Project progress", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Project financials", exact: true })).toBeVisible();
+  } else if (slug === "messages") {
+    await expect(page.getByText("Field & Margin Studio", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("The packaging proofs are ready for your review.", { exact: true })).toBeVisible();
+    await expect(page.getByPlaceholder("Write a message…")).toBeVisible();
+  } else if (slug === "settings") {
+    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByLabel("Name")).toBeVisible();
+  }
+  const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
+  await expect(nav).toBeVisible();
+  if (width === 390) await assertMobileNavigationAnchored(nav, height);
+  const overflow = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
+  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const directory = "artifacts/visual-baselines/client-portal";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
+}
+
 test.describe("Taskly authenticated visual baseline (fictional emulator data)", () => {
   test.describe.configure({ mode: "serial", timeout: 60_000 });
   test.beforeAll(async () => { testEnvironment = await seedFictionalWorkspace({ reset: true }); });
@@ -151,6 +192,35 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
       for (const theme of ["light", "dark"]) {
         test(["agency", title.toLowerCase(), width + "x" + height, theme].join(" / "), async ({ page }) => {
           await captureAgencyList(page, route, title, width, height, theme);
+        });
+      }
+    }
+  }
+
+
+  test("client project filters return only the selected records", async ({ page }) => {
+    await signIn(page, client.email);
+    await page.goto("/dashboard/projects");
+    const search = page.getByRole("textbox", { name: "Search your projects" });
+    await search.fill("Wholesale");
+    await expect(page.getByRole("link", { name: /Wholesale catalogue/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Packaging refresh/ })).toHaveCount(0);
+    await search.fill("");
+    await page.getByRole("combobox", { name: "Filter projects by status" }).selectOption("completed");
+    await expect(page.getByRole("link", { name: /Website relaunch/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Packaging refresh/ })).toHaveCount(0);
+  });
+
+  for (const [route, slug] of [
+    ["/dashboard/projects", "projects"],
+    ["/dashboard/projects/packaging", "project-detail"],
+    ["/dashboard/messages", "messages"],
+    ["/dashboard/settings", "settings"],
+  ]) {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      for (const theme of ["light", "dark"]) {
+        test(["client", slug, width + "x" + height, theme].join(" / "), async ({ page }) => {
+          await captureClientRoute(page, route, slug, width, height, theme);
         });
       }
     }
