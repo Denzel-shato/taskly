@@ -1,6 +1,6 @@
 # Phase 6 — client workspace
 
-Status: implementation in progress  
+Status: ready for review  
 Base: `redesign/phase-5-agency-workspace`
 
 ## Objective
@@ -49,4 +49,4 @@ The client dashboard has a recent shared-files preview, but the standalone Docum
 
 ## Verification
 
-The authenticated emulator suite must cover client dashboard, projects list, project detail, messages and settings at desktop and mobile sizes in both themes. Keep role checks, relationship isolation, attachment flows and existing agency screens intact. Review the generated screenshots, run the complete lint baseline, TypeScript, unit, PDF, production build, Firestore emulator and browser/accessibility checks. No production deployment or Firebase project changes.
+The authenticated emulator suite covers the client dashboard, projects list, project detail, messages and settings at desktop and mobile sizes in both themes. It also verifies client project filtering, attachment selection, real-time message sending and current-participant message alignment. The generated screenshots have been reviewed. Axe reports zero violations on all five client routes. The full push-triggered foundation workflow passed: lint baseline, TypeScript, unit tests, PDF generation, production build, Firestore emulator rules, browser routes and accessibility checks. No production deployment or Firebase project changes.
