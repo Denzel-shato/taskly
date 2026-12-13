@@ -34,7 +34,7 @@ function ProjectProgress({ project }: { project: ProjectListItem }) {
   const progress = Math.max(0, Math.min(100, project.progress));
   return (
     <span className="taskly-client-project-progress">
-      <span className="taskly-client-project-progress__track" role="progressbar" aria-label="Project completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: progress + "%" }} /></span>
+      <span className="taskly-client-project-progress__track" role="progressbar" aria-label={project.name + " progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: progress + "%" }} /></span>
       <span>{progress}%</span>
     </span>
   );
