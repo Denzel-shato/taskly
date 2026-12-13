@@ -211,10 +211,10 @@ async function prepareCapture(
 async function captureDashboard(
   page,
   role,
-  width: number,
-  height: number,
-  theme: "light" | "dark",
-): Promise<void> {
+  width,
+  height,
+  theme,
+) {
   const email = role === "agency" ? agency.email : client.email;
   await prepareCapture(page, width, height, theme);
   await signIn(page, email);
@@ -261,12 +261,12 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await testEnvironment?.cleanup();
   });
 
-  const roles = ["agency", "client"] as const;
+  const roles = ["agency", "client"];
   const viewports = [
     { name: "desktop", width: 1440, height: 900 },
     { name: "mobile", width: 390, height: 844 },
-  ] as const;
-  const themes = ["light", "dark"] as const;
+  ];
+  const themes = ["light", "dark"];
 
   for (const role of roles) {
     for (const viewport of viewports) {
