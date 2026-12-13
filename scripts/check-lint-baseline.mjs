@@ -39,12 +39,19 @@ console.log(
   `ESLint baseline: ${errors} errors / ${baseline.errors} allowed; ${warnings} warnings / ${baseline.warnings} allowed (audit baseline: ${baseline.source}).`,
 );
 
+
 if (
   fatalErrors > 0 ||
   errors > baseline.errors ||
   warnings > baseline.warnings
 ) {
   console.error("Lint debt increased beyond the recorded pre-redesign baseline.");
+  for (const file of reports.filter((entry) => entry.errorCount > 0)) {
+    console.error(`\\n${file.filePath}`);
+    for (const message of file.messages.filter((entry) => entry.severity === 2)) {
+      console.error(`  ${message.line ?? 0}:${message.column ?? 0} ${message.ruleId ?? "fatal"} — ${message.message}`);
+    }
+  }
   process.exit(1);
 }
 
