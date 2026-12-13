@@ -21,11 +21,16 @@ import { ProjectStatusCard } from "./ProjectStatusCard";
 import { ProjectTeamCard } from "./ProjectTeamCard";
 import { ProjectCommentsCard } from "./ProjectCommentsCard";
 import { ProjectFinancialsCard } from "./ProjectFinancialsCard";
+import { ClientProjectDetailView } from "./ClientProjectDetailView";
 import { computeFinancials } from "../../../clients/[clientsUid]/lib/derive";
 import { sendInvoiceViaChat } from "../../../invoices/[invoicesUid]/lib/send-invoice-via-chat";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
 
 function ProjectDetailSkeleton() {
+  if (profile?.accountType === "client") {
+    return <ClientProjectDetailView data={data} />;
+  }
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <Skeleton className="h-8 w-64" />
