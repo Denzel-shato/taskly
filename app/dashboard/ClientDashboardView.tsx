@@ -55,7 +55,7 @@ function ActivityPanel({ items }: { items: ActivityItem[] }) {
       <div className="taskly-client-panel__header">
         <div><p className="taskly-eyebrow">The latest</p><h2 id="client-activity-title">Recent activity</h2></div>
       </div>
-      {visibleItems.length ? (
+      {items.length ? (
         <ol className="taskly-client-activity">
           {items.slice(0, 6).map(item => {
             const Icon = activityIcons[item.type];
@@ -121,7 +121,7 @@ function DeadlinesPanel({ items, projects }: { items: NonNullable<DashboardOverv
       <div className="taskly-client-panel__header">
         <div><p className="taskly-eyebrow">Coming up</p><h2 id="client-deadlines-title">Project deadlines</h2></div>
       </div>
-      {items.length ? (
+      {visibleItems.length ? (
         <ul className="taskly-client-simple-list">
           {visibleItems.slice(0, 4).map(item => (
             <li key={item.id}>
