@@ -1,19 +1,9 @@
 "use client";
 // app/dashboard/page.tsx
 //
-// UPDATED AGAIN:
-// - TaskCard/TeamCard commented out (not removed) — no real Task/
-//   TeamMember schema exists yet; per your call, that's deferred until
-//   the invitation system + proper SaaS pass. Easy to re-enable later,
-//   left in place rather than deleted so the permission gates and mock
-//   imports aren't lost.
-// - CalendarCard now wired to the real getCalendarEvents() (projects +
-//   invoices due dates, joined with client names).
-//
-// ASSUMPTION: CalendarCard's prop is `events: CalendarEvent[]` — I
-// haven't seen CalendarCard.tsx itself, only the data-fetch file you
-// just shared. If the real prop name differs, this is the one line to
-// fix (`<CalendarCard events={...} />`).
+// Resolves the signed-in profile and loads the existing role-specific
+// overview data. Presentation lives in AgencyDashboardView and
+// ClientDashboardView; the Firebase data and permission paths stay here.
 
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, User as firebaseUser } from "firebase/auth";
@@ -65,15 +55,10 @@ export default function DashboardPage() {
   }, [user, setProfile]);
 
   useEffect(() => {
-    // Branches by role rather than blocking clients outright. profile.uid
-    // is NOT an agencyId for a client account — it's resolved via their
-    // agencyClients relationship first (getMyClientRelationships), same
-    // as the messages/projects routes. Both branches populate the same
-    // `overview` shape, so nothing below this effect needs to know which
-    // path ran — existing hasPermission() checks per card already
-    // correctly hide what a client shouldn't see (view_revenue,
-    // view_payments_card, view_clients, view_projects_card all absent
-    // from client's entry in roles.ts).
+    // A client uid is not an agencyId. Resolve the linked
+    // agencyClients relationship first, then load only that client's
+    // overview. An unlinked account receives an empty overview rather
+    // than fabricated workspace data.
     if (!profile?.uid) return;
     let cancelled = false;
     setOverviewLoading(true);
