@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays, CheckCircle2, FileText, MessageSquare, Users } from "lucide-react";
-import type { ProjectProfileData } from "../../clients/[clientsUid]/types/project";
-import type { ProjectStatus, ProjectPriority } from "../../clients/[clientsUid]/types/project";
-import { getInvoiceDisplayStatus } from "../../clients/[clientsUid]/lib/invoice-helpers";
+import type { ProjectProfileData } from "../../../clients/[clientsUid]/types/project";
+import type { ProjectStatus, ProjectPriority } from "../../../clients/[clientsUid]/types/project";
+import { getInvoiceDisplayStatus } from "../../../clients/[clientsUid]/lib/invoice-helpers";
 
 const statusLabels: Record<ProjectStatus, string> = {
   upcoming: "Upcoming",
