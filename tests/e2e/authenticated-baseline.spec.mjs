@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { Timestamp, doc, setDoc } from "firebase/firestore";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const PROJECT_ID = "demo-taskly";
 const AUTH_EMULATOR = "http://127.0.0.1:9099";
@@ -190,7 +190,7 @@ async function seedFictionalWorkspace(): Promise<void> {
   ]);
 }
 
-async function signIn(page: Page, email: string): Promise<void> {
+async function signIn(page, email) {
   await page.goto("/auth/login");
   await page.getByPlaceholder("you@company.com").fill(email);
   await page.getByPlaceholder("Enter your password").fill(PASSWORD);
@@ -199,7 +199,7 @@ async function signIn(page: Page, email: string): Promise<void> {
 }
 
 async function prepareCapture(
-  page: Page,
+  page,
   width: number,
   height: number,
   theme: "light" | "dark",
@@ -209,7 +209,7 @@ async function prepareCapture(
 }
 
 async function captureDashboard(
-  page: Page,
+  page,
   role: "agency" | "client",
   width: number,
   height: number,
@@ -239,7 +239,7 @@ async function captureDashboard(
     content:
       "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}",
   });
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
 
   mkdirSync("artifacts/visual-baselines/authenticated", { recursive: true });
   const filename = `${role}-dashboard-${width}x${height}-${theme}.png`;
