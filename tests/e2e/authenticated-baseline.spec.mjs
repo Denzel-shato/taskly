@@ -54,10 +54,10 @@ async function captureAgencyList(page, route, title, width, height, theme) {
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({ timeout: 20_000 });
   if (route.endsWith("/clients")) {
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
-    await expect(page.getByText(client.fullName, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(client.fullName, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   } else {
     await expect(page.getByRole("textbox", { name: "Search projects or clients" })).toBeVisible();
-    await expect(page.getByText("Packaging refresh", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Packaging refresh", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
