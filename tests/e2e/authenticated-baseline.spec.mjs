@@ -13,6 +13,15 @@ async function signIn(page, email) {
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 });
 }
 
+async function assertMobileNavigationAnchored(nav, viewportHeight) {
+  await expect(nav).toHaveCSS("position", "fixed");
+  const bounds = await nav.boundingBox();
+  expect(bounds, "mobile navigation should have a measurable viewport box").not.toBeNull();
+  expect(Math.abs(bounds.y + bounds.height - viewportHeight),
+    "mobile navigation should sit flush with the bottom of the viewport").toBeLessThanOrEqual(2);
+  expect(bounds.height, "mobile navigation should retain its touch area").toBeGreaterThanOrEqual(60);
+}
+
 async function captureDashboard(page, role, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -27,6 +36,7 @@ async function captureDashboard(page, role, width, height, theme) {
   await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
   await expect(nav).toBeVisible();
+  if (width === 390) await assertMobileNavigationAnchored(nav, height);
   if (role === "agency" && width === 390) {
     await nav.getByRole("button", { name: "More", exact: true }).click();
     const more = page.getByRole("dialog", { name: "More workspace sections" });
@@ -59,7 +69,7 @@ async function captureDashboard(page, role, width, height, theme) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const directory = "artifacts/visual-baselines/authenticated";
   mkdirSync(directory, { recursive: true });
-  await page.screenshot({ path: join(directory, [role, "dashboard", width + "x" + height, theme].join("-") + ".png"), fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: join(directory, [role, "dashboard", width + "x" + height, theme].join("-") + ".png"), fullPage: width > 900, animations: "disabled" });
 }
 
 
@@ -78,12 +88,17 @@ async function captureAgencyList(page, route, title, width, height, theme) {
     await expect(page.getByText("Packaging refresh", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  if (width === 390) {
+    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
+    await expect(nav).toBeVisible();
+    await assertMobileNavigationAnchored(nav, height);
+  }
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const directory = "artifacts/visual-baselines/agency";
   mkdirSync(directory, { recursive: true });
   const slug = route.endsWith("/clients") ? "clients" : "projects";
-  await page.screenshot({ path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"), fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"), fullPage: width > 900, animations: "disabled" });
 }
 
 test.describe("Taskly authenticated visual baseline (fictional emulator data)", () => {
