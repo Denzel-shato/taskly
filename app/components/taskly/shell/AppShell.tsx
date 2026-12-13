@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CommandBar } from "./CommandBar";
 import { ThemeToggle } from "./ThemeToggle";
+import { SectionTabs, type TasklySectionTab } from "../primitives/SectionTabs";
 
 export interface TasklyNavItem {
   label: string;
@@ -21,6 +22,8 @@ export interface AppShellProps {
   activeHref: string;
   navGroups: TasklyNavGroup[];
   mobileItems: TasklyNavItem[];
+  sectionTabs?: TasklySectionTab[];
+  activeSectionHref?: string;
   user: { name: string; email: string; initials?: string };
   children: ReactNode;
   actions?: ReactNode;
@@ -45,6 +48,8 @@ export function AppShell({
   activeHref,
   navGroups,
   mobileItems,
+  sectionTabs,
+  activeSectionHref,
   user,
   children,
   actions,
@@ -113,6 +118,12 @@ export function AppShell({
             </div>
           </header>
 
+          {sectionTabs && sectionTabs.length > 0 && (
+            <SectionTabs
+              items={sectionTabs}
+              activeHref={activeSectionHref ?? sectionTabs[0].href}
+            />
+          )}
           <main className="taskly-main-content">{children}</main>
 
           <nav className="taskly-mobile-nav" aria-label="Mobile primary navigation">
