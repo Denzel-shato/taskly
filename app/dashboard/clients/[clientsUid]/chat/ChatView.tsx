@@ -231,7 +231,6 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           />
         ) : (
           messages.map((message, index) => {
-            const isAgencyMessage = message.sender.type === "agency";
             const isOwnMessage = message.sender.type === (profile?.accountType ?? "agency");
             const previousMessage = index > 0 ? messages[index - 1] : null;
             const showDateSeparator =
@@ -267,9 +266,9 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                     {message.content && (
                       <div
                         className={
-                          isAgencyMessage
-                            ? "taskly-chat-view__bubble is-agency px-3.5 py-2 text-sm"
-                            : "taskly-chat-view__bubble is-client px-3.5 py-2 text-sm"
+                          isOwnMessage
+                            ? "taskly-chat-view__bubble is-own px-3.5 py-2 text-sm"
+                            : "taskly-chat-view__bubble is-other px-3.5 py-2 text-sm"
                         }
                       >
                         {message.content}
