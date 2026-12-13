@@ -47,7 +47,7 @@ export function ChatAgencyHeader({ agencyId }: { agencyId: string }) {
   }, [agencyId]);
 
   return (
-    <div className="flex items-center gap-2.5 border-b border-border px-1 pb-3">
+    <div className="taskly-chat-agency-header flex items-center gap-2.5 border-b border-border px-1 pb-3">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt={name ?? ""} className="h-8 w-8 shrink-0 rounded-full object-cover" />
