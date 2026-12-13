@@ -95,6 +95,7 @@ export function MessagesRouteClient() {
 
   return (
     <div className="taskly-client-messages">
+      <h1 className="taskly-sr-only">Messages</h1>
       <ChatAgencyHeader agencyId={relationship.agencyId} />
       <ChatView
         clientId={relationship.relationshipUid}
