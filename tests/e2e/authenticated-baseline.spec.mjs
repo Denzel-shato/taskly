@@ -38,11 +38,16 @@ async function captureDashboard(page, role, width, height, theme) {
   await expect(nav).toBeVisible();
   if (width === 390) await assertMobileNavigationAnchored(nav, height);
   if (role === "agency" && width === 390) {
-    await nav.getByRole("button", { name: "More", exact: true }).click();
+    const moreTrigger = nav.getByRole("button", { name: "More", exact: true });
+    await moreTrigger.click();
     const more = page.getByRole("dialog", { name: "More workspace sections" });
     for (const name of ["Messages", "Documents", "Calendar", "Settings"]) await expect(more.getByRole("link", { name, exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(more).toBeHidden();
+    await expect(moreTrigger).toBeFocused();
+    // Preserve the focus-restoration assertion, but don't capture its
+    // keyboard focus ring in the neutral visual baseline.
+    await moreTrigger.evaluate(element => element.blur());
   }
   if (role === "client") {
     for (const name of ["Clients", "Invoices", "Documents", "Calendar"]) await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
