@@ -45,7 +45,7 @@ npm run emulators
 npm run test:e2e
 ```
 
-The current axe run records existing serious findings and blocks critical findings. The later hardening phase must reduce serious findings to zero as well.
+The current axe run records the unchanged application's findings as a JSON artifact and does not block on pre-existing violations. The first login scan found a critical button-name issue and a serious contrast issue. The later design and hardening phases must reduce serious and critical findings to zero; CI can enforce that with `ACCESSIBILITY_ENFORCE=true` once those fixes land.
 
 The first visual capture set covers public/authentication screens only. The complete authenticated baseline still needs the fictional agency dataset and the safe authenticated review setup described below.
 

@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Fetch the protected-path comparison base
         env:
@@ -90,6 +90,7 @@ jobs:
           name: taskly-redesign-foundation-artifacts
           path: |
             artifacts/visual-baselines/**
+            artifacts/accessibility-baseline/**
             test-results/**
           if-no-files-found: warn
           retention-days: 14
