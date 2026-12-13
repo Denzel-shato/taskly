@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Receipt,
   Users,
+  Settings,
 } from "lucide-react";
 import { AppShell, type TasklyNavGroup, type TasklyNavItem } from "../shell/AppShell";
 import { Button, DataTable, Dialog, Divider, MoneyValue, SectionHeading, StatusTag, TextField } from "../primitives";
@@ -22,14 +23,15 @@ const navGroups: TasklyNavGroup[] = [
       { label: "Clients", href: "/dashboard/clients", icon: <Users size={17} /> },
       { label: "Projects", href: "/dashboard/projects", icon: <FolderKanban size={17} /> },
       { label: "Invoices", href: "/dashboard/invoices", icon: <Receipt size={17} /> },
-      { label: "Messages", href: "/dashboard/messages", icon: <MessageSquare size={17} /> },
     ],
   },
   {
     label: "Operations",
     items: [
+      { label: "Messages", href: "/dashboard/messages", icon: <MessageSquare size={17} /> },
       { label: "Documents", href: "/dashboard/documents", icon: <FileText size={17} /> },
       { label: "Calendar", href: "/dashboard/calendar", icon: <CalendarDays size={17} /> },
+      { label: "Settings", href: "/dashboard/settings", icon: <Settings size={17} /> },
     ],
   },
 ];
@@ -39,7 +41,6 @@ const mobileItems: TasklyNavItem[] = [
   { label: "Clients", href: "/dashboard/clients", icon: <Users size={18} /> },
   { label: "Projects", href: "/dashboard/projects", icon: <FolderKanban size={18} /> },
   { label: "Invoices", href: "/dashboard/invoices", icon: <Receipt size={18} /> },
-  { label: "Messages", href: "/dashboard/messages", icon: <MessageSquare size={18} /> },
 ];
 
 interface InvoiceRow {
@@ -73,6 +74,7 @@ export function DesignSystemGallery() {
         { label: "Tables", href: "#table-heading", count: 3 },
       ]}
       activeSectionHref="#overview"
+      workspaceName="Field & Margin Studio"
       user={{ name: "Tariro Moyo", email: "accounts@fieldmargin.example", initials: "TM" }}
       actions={
         <Link className="taskly-button taskly-button--primary taskly-button--compact" href="/dashboard/clients">

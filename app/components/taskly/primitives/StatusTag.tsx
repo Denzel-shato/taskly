@@ -5,6 +5,7 @@ export type TasklyStatus =
   | "overdue"
   | "active"
   | "pending"
+  | "upcoming"
   | "in_progress"
   | "completed"
   | "cancelled";
@@ -16,9 +17,14 @@ const labels: Record<TasklyStatus, string> = {
   overdue: "Overdue",
   active: "Active",
   pending: "Pending",
+  upcoming: "Upcoming",
   in_progress: "In progress",
   completed: "Completed",
   cancelled: "Cancelled",
+};
+
+const glyphs: Record<TasklyStatus, string> = {
+  draft: "□", sent: "◧", paid: "✓", overdue: "▲", active: "✓", pending: "□", upcoming: "□", in_progress: "◧", completed: "✓", cancelled: "×",
 };
 
 export function StatusTag({
@@ -30,7 +36,7 @@ export function StatusTag({
 }) {
   return (
     <span className={`taskly-status-tag taskly-status-tag--${status}`}>
-      <span className="taskly-status-tag__marker" aria-hidden="true" />
+      <span className="taskly-status-tag__marker" aria-hidden="true">{glyphs[status]}</span>
       {label ?? labels[status]}
     </span>
   );

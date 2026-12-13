@@ -1597,3 +1597,85 @@ body {
   outline: 2px solid var(--taskly-focus-ring);
   outline-offset: -2px;
 }
+
+/* Phase 3: integrated, permission-aware workspace shell. Legacy screens
+   remain intact until their dedicated redesign phases. */
+:root:has(.taskly-workspace) {
+  --background: var(--taskly-paper);
+  --foreground: var(--taskly-ink);
+  --card: var(--taskly-plate);
+  --border: var(--taskly-rule);
+  --muted: color-mix(in srgb, var(--taskly-ink) 5%, var(--taskly-paper));
+  --muted-foreground: var(--taskly-secondary);
+  --popover: var(--taskly-plate);
+  --popover-foreground: var(--taskly-ink);
+  --input: var(--taskly-secondary);
+  --ring: var(--taskly-accent);
+}
+:root[data-theme="light"]:has(.taskly-workspace) { color-scheme: light; }
+:root[data-theme="dark"]:has(.taskly-workspace) { color-scheme: dark; }
+.taskly-sidebar {
+  background: var(--taskly-paper);
+  min-height: 0;
+}
+.taskly-brand { margin-bottom: 20px; font-weight: 650; }
+.taskly-workspace-identity { display: grid; gap: 3px; margin: 0 8px 20px; min-width: 0; }
+.taskly-workspace-identity span { color: var(--taskly-secondary); font-size: 12px; }
+.taskly-workspace-identity strong { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.taskly-nav-group { margin: 0; padding: 10px 0; }
+.taskly-nav-group + .taskly-nav-group { border-top: 1px solid var(--taskly-rule); }
+.taskly-nav-link { min-height: 36px; }
+.taskly-nav-link.is-active { background: none; font-weight: 600; }
+.taskly-nav-link.is-active::before { background: var(--taskly-ink); }
+.taskly-topbar { min-height: 52px; padding-block: 4px; background: var(--taskly-paper); }
+.taskly-topbar__title { flex: 1; min-width: 0; }
+.taskly-route-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taskly-topbar__actions { flex-shrink: 0; gap: 8px; }
+.taskly-account-trigger, .taskly-quick-trigger {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; min-height: 44px; padding: 0 10px; border: 1px solid var(--taskly-secondary);
+  border-radius: 2px; color: var(--taskly-ink); background: transparent; font-size: 12px;
+  cursor: pointer;
+}
+.taskly-account-avatar {
+  width: 24px; height: 24px; display: inline-grid; place-items: center;
+  background: var(--taskly-plate); border: 1px solid var(--taskly-rule); font-size: 12px;
+}
+.taskly-account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.taskly-account-name { max-width: 110px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.taskly-menu {
+  z-index: 110; width: max-content; min-width: 180px; max-width: calc(100vw - 24px);
+  padding: 6px; border: 1px solid var(--taskly-rule); background: var(--taskly-plate);
+  color: var(--taskly-ink); box-shadow: 0 8px 24px rgb(0 0 0 / 12%); border-radius: 4px;
+  font-family: var(--font-schibsted), sans-serif; font-size: 13px;
+}
+.taskly-menu [role="menuitem"] { display: flex; align-items: center; min-height: 44px; gap: 8px; padding: 8px 10px; cursor: pointer; outline: none; }
+.taskly-menu [role="menuitem"][data-highlighted] { background: color-mix(in srgb, var(--taskly-ink) 7%, var(--taskly-plate)); outline: 2px solid var(--taskly-focus-ring); outline-offset: -2px; }
+.taskly-menu-identity { display: grid; gap: 4px; padding: 10px; border-bottom: 1px solid var(--taskly-rule); overflow-wrap: anywhere; }
+.taskly-menu-identity span { color: var(--taskly-secondary); font-size: 12px; }
+.taskly-more-link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--taskly-rule); color: var(--taskly-ink); }
+.taskly-more-link[aria-current="page"] { font-weight: 600; }
+.taskly-status-tag, :root[data-theme="dark"] .taskly-status-tag {
+  min-height: 20px; padding: 0; border: 0; color: var(--taskly-ink); font-weight: 500;
+}
+.taskly-status-tag--overdue, :root[data-theme="dark"] .taskly-status-tag--overdue { color: var(--taskly-alert); }
+.taskly-status-tag__marker { width: auto; height: auto; background: none; font: 14px/1 var(--font-schibsted), sans-serif; }
+.taskly-section-tabs a.is-active::after { background: var(--taskly-ink); bottom: 0; }
+.taskly-ledger__figures strong { font-variant-numeric: normal; }
+.taskly-dialog-overlay, .taskly-command-overlay { backdrop-filter: none; }
+@media (max-width: 900px) {
+  .taskly-topbar { min-height: 52px; padding-inline: 12px; }
+  .taskly-topbar__actions { gap: 4px; }
+  .taskly-breadcrumb { display: none; }
+  .taskly-account-trigger, .taskly-quick-trigger { width: 44px; min-width: 44px; padding: 0; }
+  .taskly-account-name, .taskly-quick-trigger span { display: none; }
+  .taskly-mobile-nav__item { position: relative; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+  .taskly-mobile-nav__item.is-active { color: var(--taskly-ink); }
+  .taskly-mobile-nav__item.is-active::before { content: ""; position: absolute; top: 0; left: 8px; right: 8px; height: 2px; background: var(--taskly-ink); }
+  .taskly-workspace .taskly-main-content { padding-inline: 20px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 620px) {
+  .taskly-ledger__figures { grid-template-columns: 1fr; gap: 0; }
+  .taskly-ledger__figures div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--taskly-rule); }
+  .taskly-ledger__figures div:last-child { border-bottom: 0; }
+}

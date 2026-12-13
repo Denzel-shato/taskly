@@ -12,7 +12,7 @@ export interface CommandBarItem {
   description?: string;
 }
 
-export function CommandBar({ items }: { items: CommandBarItem[] }) {
+export function CommandBar({ items, recordSearch }: { items: CommandBarItem[]; recordSearch?: (query: string) => CommandBarItem[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -20,12 +20,13 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return items;
-    return items.filter((item) =>
+    const pages = items.filter((item) =>
       `${item.label} ${item.group ?? ""} ${item.description ?? ""}`
         .toLowerCase()
         .includes(term),
     );
-  }, [items, query]);
+    return [...(recordSearch?.(query) ?? []), ...pages];
+  }, [items, query, recordSearch]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -70,7 +71,7 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
             Search Taskly
           </DialogPrimitive.Title>
           <DialogPrimitive.Description className="taskly-sr-only">
-            Search and navigate to a workspace section.
+            Search and navigate to permitted workspace pages and records.
           </DialogPrimitive.Description>
           <div className="taskly-command-input-row">
             <Search size={18} aria-hidden="true" />
@@ -102,11 +103,11 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
             {filtered.length ? (
               <ul>
                 {filtered.map((item) => (
-                  <li key={item.href}>
+                  <li key={item.href + "|" + item.label}>
                     <button type="button" onClick={() => goTo(item.href)}>
                       <span>
                         <strong>{item.label}</strong>
-                        {item.group && <small>{item.group}</small>}
+                        {(item.group || item.description) && <small>{[item.group, item.description].filter(Boolean).join(" · ")}</small>}
                       </span>
                       <ArrowRight size={15} aria-hidden="true" />
                     </button>
