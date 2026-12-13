@@ -2705,9 +2705,8 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
 .taskly-client-settings button {
   min-height:38px; border-radius:0!important; box-shadow:none!important; font-size:11px!important;
 }
-.taskly-client-settings button[data-variant="default"],.taskly-client-settings button:not([data-variant]) {
-  border-color:var(--taskly-ink)!important; background:var(--taskly-ink)!important; color:var(--taskly-paper)!important;
-}
+.taskly-client-settings__upload { border:1px solid var(--taskly-rule)!important; background:var(--taskly-paper)!important; color:var(--taskly-ink)!important; }
+.taskly-client-settings__save { border:1px solid var(--taskly-ink)!important; background:var(--taskly-ink)!important; color:var(--taskly-paper)!important; }
 .taskly-client-settings input:not([type="file"]) {
   min-height:40px; border:1px solid var(--taskly-rule)!important; border-radius:0!important;
   background:var(--taskly-paper)!important; color:var(--taskly-ink)!important;
