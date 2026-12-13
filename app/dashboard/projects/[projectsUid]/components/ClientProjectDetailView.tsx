@@ -62,7 +62,7 @@ export function ClientProjectDetailView({ data }: { data: ProjectProfileData }) 
           <strong>{progress}%</strong>
         </div>
         <div className="taskly-client-project-progress-panel__body">
-          <div className="taskly-client-project-progress-panel__track"><span style={{ width: progress + "%" }} /></div>
+          <div className="taskly-client-project-progress-panel__track" role="progressbar" aria-label="Project completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: progress + "%" }} /></div>
           <div className="taskly-client-project-progress-panel__labels"><span>{statusLabels[project.status]}</span><span>{progress === 100 ? "Complete" : "Latest update"}</span></div>
         </div>
       </section>
