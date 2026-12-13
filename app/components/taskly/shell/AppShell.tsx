@@ -50,7 +50,7 @@ function AccountMenu({ user, onLogout }: { user: ShellUser; onLogout: () => void
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger asChild>
-        <button type="button" className="taskly-account-trigger" aria-label={initials + " " + user.name + " account"}>
+        <button type="button" className="taskly-account-trigger" aria-label={user.name}>
           <Avatar.Root className="taskly-account-avatar" aria-hidden="true">
             <Avatar.Image src={user.logoUrl} alt="" />
             <Avatar.Fallback>{initials}</Avatar.Fallback>
