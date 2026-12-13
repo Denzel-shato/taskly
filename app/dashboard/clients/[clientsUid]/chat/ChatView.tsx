@@ -231,7 +231,8 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           />
         ) : (
           messages.map((message, index) => {
-            const isAgency = message.sender.type === "agency";
+            const isAgencyMessage = message.sender.type === "agency";
+            const isOwnMessage = message.sender.type === (profile?.accountType ?? "agency");
             const previousMessage = index > 0 ? messages[index - 1] : null;
             const showDateSeparator =
               !previousMessage ||
@@ -248,10 +249,10 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                 )}
                 <div
                   className={`taskly-chat-view__row flex gap-2 ${
-                    isAgency ? "flex-row-reverse" : "flex-row"
+                    isOwnMessage ? "flex-row-reverse" : "flex-row"
                   }`}
                 >
-                  {!isAgency && (
+                  {!isOwnMessage && (
                     <Avatar className="h-7 w-7 shrink-0">
                       <AvatarFallback className="text-xs">
                         {getInitials(message.sender.name)}
@@ -260,13 +261,13 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                   )}
                   <div
                     className={`flex max-w-[75%] flex-col gap-1 ${
-                      isAgency ? "items-end" : "items-start"
+                      isOwnMessage ? "items-end" : "items-start"
                     }`}
                   >
                     {message.content && (
                       <div
                         className={
-                          isAgency
+                          isAgencyMessage
                             ? "taskly-chat-view__bubble is-agency px-3.5 py-2 text-sm"
                             : "taskly-chat-view__bubble is-client px-3.5 py-2 text-sm"
                         }
