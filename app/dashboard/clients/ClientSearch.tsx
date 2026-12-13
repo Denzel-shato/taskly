@@ -50,7 +50,7 @@ export default function ClientSearch({
         />
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="taskly-agency-filter-row flex items-center gap-2.5">
         {/* Status filter pills */}
         <div className="taskly-agency-filter-group flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1">
           {statuses.map((s) => (

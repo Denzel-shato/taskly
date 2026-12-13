@@ -158,7 +158,7 @@ function InvoicePanel({ items }: { items: PaymentItem[] }) {
           <span className="taskly-agency-invoice-icon"><ReceiptText size={17} aria-hidden="true" /></span>
           <span className="taskly-agency-simple-copy"><strong>{item.client}</strong><small>{item.date}</small></span>
           <span className="taskly-agency-invoice-amount">{currency(item.amount)}</span>
-          <span className={"taskly-agency-invoice-state " + (item.status === "paid" ? "is-paid" : "is-sent")}>{item.status === "paid" ? "Paid" : "Sent"}</span>
+          <span className={"taskly-agency-invoice-state is-" + item.status}>{item.status === "paid" ? "Paid" : item.status === "pending" ? "Pending" : "Failed"}</span>
         </li>)}
       </ul> : <div className="taskly-agency-empty taskly-agency-empty--compact"><ReceiptText size={19} aria-hidden="true" /><strong>No invoice activity yet</strong><p>Invoices you send and payments you record will appear here.</p></div>}
     </section>

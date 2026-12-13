@@ -1822,3 +1822,16 @@ body {
   width:5px!important; height:5px!important; background:var(--taskly-secondary)!important;
 }
 .taskly-agency-mobile-client .taskly-agency-client-status { flex:none; }
+
+/* Small-screen filter controls wrap as a group rather than extending the page. */
+.taskly-agency-filter-row { min-width:0; flex-wrap:wrap; }
+.taskly-agency-filter-group { min-width:0; max-width:100%; }
+.taskly-agency-sort { min-width:0; max-width:100%; }
+.taskly-agency-sort select { max-width:100%; }
+.taskly-agency-invoice-state.is-pending { color:var(--taskly-secondary); }
+.taskly-agency-invoice-state.is-failed { color:#a33; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:420px) {
+  .taskly-agency-filter-row { width:100%; justify-content:space-between; gap:8px; }
+  .taskly-agency-filter-group { flex:1 1 auto; flex-wrap:wrap; }
+  .taskly-agency-sort { flex:0 1 auto; }
+}

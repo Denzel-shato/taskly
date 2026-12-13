@@ -37,7 +37,24 @@ async function captureDashboard(page, role, width, height, theme) {
   if (role === "client") {
     for (const name of ["Clients", "Invoices", "Documents", "Calendar"]) await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const overflow = await page.evaluate(() => {
+    const offenders = [...document.body.querySelectorAll("*")].filter(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 &&
+        (rect.left < -1 || rect.right > window.innerWidth + 1);
+    }).slice(0, 12).map(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName.toLowerCase(),
+        className: typeof element.className === "string" ? element.className.slice(0, 120) : "",
+        left: Math.round(rect.left), right: Math.round(rect.right),
+        width: Math.round(rect.width), scrollWidth: element.scrollWidth,
+      };
+    });
+    return { documentWidth: document.documentElement.scrollWidth, bodyWidth: document.body.scrollWidth, viewport: window.innerWidth, offenders };
+  });
+  expect(overflow.documentWidth, JSON.stringify(overflow, null, 2)).toBeLessThanOrEqual(overflow.viewport);
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const directory = "artifacts/visual-baselines/authenticated";
