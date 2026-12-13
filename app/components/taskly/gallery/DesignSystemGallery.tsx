@@ -66,6 +66,13 @@ export function DesignSystemGallery() {
       activeHref="/dashboard/clients"
       navGroups={navGroups}
       mobileItems={mobileItems}
+      sectionTabs={[
+        { label: "Overview", href: "#overview" },
+        { label: "Invoices", href: "#invoice-heading", count: 3 },
+        { label: "Projects", href: "#ledger-heading" },
+        { label: "Files", href: "#type-heading", count: 4 },
+      ]}
+      activeSectionHref="#overview"
       user={{ name: "Tariro Moyo", email: "tariro@northstar.example", initials: "TM" }}
       actions={
         <Link className="taskly-button taskly-button--primary taskly-button--compact" href="/dashboard/clients">
@@ -135,7 +142,7 @@ export function DesignSystemGallery() {
           </div>
         </section>
 
-        <section className="taskly-gallery-section" aria-labelledby="ledger-heading">
+        <section id="overview" className="taskly-gallery-section" aria-labelledby="ledger-heading">
           <div className="taskly-gallery-section__heading">
             <h2 id="ledger-heading">Client account</h2>
             <p>One financial record, with the important numbers first.</p>
