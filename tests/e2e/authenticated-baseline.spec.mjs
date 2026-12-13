@@ -36,7 +36,7 @@ async function assertClientAccessibility(page, slug) {
   mkdirSync(reportDirectory, { recursive: true });
   writeFileSync(join(reportDirectory, slug + ".json"), JSON.stringify(report, null, 2));
   console.log("Client portal axe scan " + slug + ": " + results.violations.length + " violation group(s), " + severe.length + " serious/critical.");
-  expect(severe).toEqual([]);
+  expect(results.violations).toEqual([]);
 }
 
 async function captureDashboard(page, role, width, height, theme) {
