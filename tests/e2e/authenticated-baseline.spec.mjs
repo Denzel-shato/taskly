@@ -23,6 +23,22 @@ async function assertMobileNavigationAnchored(nav, viewportHeight) {
   expect(bounds.height, "mobile navigation should retain its touch area").toBeGreaterThanOrEqual(60);
 }
 
+async function assertClientAccessibility(page, slug) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const severe = results.violations.filter(violation => violation.impact === "critical" || violation.impact === "serious");
+  const report = results.violations.map(violation => ({
+    id: violation.id,
+    impact: violation.impact,
+    help: violation.help,
+    nodes: violation.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })),
+  }));
+  const reportDirectory = "artifacts/accessibility-baseline/client-portal";
+  mkdirSync(reportDirectory, { recursive: true });
+  writeFileSync(join(reportDirectory, slug + ".json"), JSON.stringify(report, null, 2));
+  console.log("Client portal axe scan " + slug + ": " + results.violations.length + " violation group(s), " + severe.length + " serious/critical.");
+  expect(severe).toEqual([]);
+}
+
 async function captureDashboard(page, role, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -76,6 +92,7 @@ async function captureDashboard(page, role, width, height, theme) {
   expect(overflow.documentWidth, JSON.stringify(overflow, null, 2)).toBeLessThanOrEqual(overflow.viewport);
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  if (role === "client" && width === 1440 && theme === "light") await assertClientAccessibility(page, "dashboard");
   const directory = "artifacts/visual-baselines/authenticated";
   mkdirSync(directory, { recursive: true });
   await page.screenshot({ path: join(directory, [role, "dashboard", width + "x" + height, theme].join("-") + ".png"), fullPage: width > 900, animations: "disabled" });
@@ -141,21 +158,7 @@ async function captureClientRoute(page, route, slug, width, height, theme) {
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  if (width === 1440 && theme === "light") {
-    const results = await new AxeBuilder({ page }).analyze();
-    const severe = results.violations.filter(violation => violation.impact === "critical" || violation.impact === "serious");
-    const report = results.violations.map(violation => ({
-      id: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      nodes: violation.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })),
-    }));
-    const reportDirectory = "artifacts/accessibility-baseline/client-portal";
-    mkdirSync(reportDirectory, { recursive: true });
-    writeFileSync(join(reportDirectory, slug + ".json"), JSON.stringify(report, null, 2));
-    console.log("Client portal axe scan " + slug + ": " + results.violations.length + " violation group(s), " + severe.length + " serious/critical.");
-    expect(severe).toEqual([]);
-  }
+  if (width === 1440 && theme === "light") await assertClientAccessibility(page, slug);
   const directory = "artifacts/visual-baselines/client-portal";
   mkdirSync(directory, { recursive: true });
   await page.screenshot({
