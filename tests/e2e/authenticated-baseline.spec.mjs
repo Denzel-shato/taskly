@@ -279,7 +279,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   });
   test("account menu preserves sign out confirmation", async ({ page }) => {
     await signIn(page, agency.email);
-    await page.getByRole("button", { name: "Tariro Moyo", exact: true }).click();
+    await page.getByRole("button", { name: /Tariro Moyo/ }).click();
     await page.getByRole("menuitem", { name: "Log out", exact: true }).click();
     const confirmation = page.getByRole("dialog", { name: "Log out?" });
     await expect(confirmation).toBeVisible();
