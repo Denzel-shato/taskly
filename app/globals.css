@@ -2621,3 +2621,62 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-client-invoice-list__status { grid-column:1; }
   .taskly-client-invoice-list__amount { grid-column:2; grid-row:1/3; }
 }
+
+
+/* Client conversation. */
+.taskly-client-messages {
+  display:flex; width:100%; height:min(720px,calc(100dvh - 170px)); min-height:500px;
+  flex-direction:column; overflow:hidden; border:1px solid var(--taskly-rule);
+  background:var(--taskly-plate);
+}
+.taskly-chat-agency-header {
+  min-height:64px; flex:none; gap:11px!important; padding:12px 17px!important;
+  border-bottom:1px solid var(--taskly-rule)!important;
+  color:var(--taskly-ink);
+}
+.taskly-chat-agency-header img,.taskly-chat-agency-header > span {
+  width:34px!important; height:34px!important; border:1px solid var(--taskly-rule);
+  border-radius:0!important; background:var(--taskly-paper)!important; color:var(--taskly-ink)!important;
+}
+.taskly-chat-agency-header > span { font-size:10px!important; }
+.taskly-chat-agency-header > span:last-child { font-size:12px!important; font-weight:600!important; }
+.taskly-chat-view { min-height:0; background:var(--taskly-plate); }
+.taskly-chat-view__messages { padding:16px 17px!important; }
+.taskly-chat-view__date { gap:10px; color:var(--taskly-secondary); }
+.taskly-chat-view__date::before,.taskly-chat-view__date::after { height:1px; flex:1; background:var(--taskly-rule); content:""; }
+.taskly-chat-view__date > span { border:0!important; border-radius:0!important; background:transparent!important; color:var(--taskly-secondary)!important; font-family:var(--font-plex),monospace; font-size:10px!important; font-weight:400!important; }
+.taskly-chat-view__row { align-items:flex-end; gap:9px!important; }
+.taskly-chat-view__row > div { min-width:0; }
+.taskly-chat-view__row .rounded-full { border-radius:0!important; }
+.taskly-chat-view__bubble {
+  max-width:min(100%,620px); border:1px solid var(--taskly-rule);
+  border-radius:2px!important; line-height:1.55; overflow-wrap:anywhere;
+}
+.taskly-chat-view__bubble.is-agency { background:color-mix(in srgb,var(--taskly-ink) 5%,var(--taskly-plate)); color:var(--taskly-ink); }
+.taskly-chat-view__bubble.is-client { border-color:var(--taskly-ink); background:var(--taskly-ink); color:var(--taskly-paper); }
+.taskly-chat-view__time { color:var(--taskly-secondary)!important; font-family:var(--font-plex),monospace; font-size:10px!important; }
+.taskly-chat-view__row a { border-radius:2px!important; }
+.taskly-chat-view__pending-file { border-radius:2px!important; background:var(--taskly-paper)!important; }
+.taskly-chat-view__composer {
+  flex:none; gap:8px!important; padding:12px 14px!important;
+  border-top:1px solid var(--taskly-rule); box-shadow:none!important;
+}
+.taskly-chat-view__composer > button {
+  width:40px; height:40px; flex:none; border-radius:0!important;
+  border-color:var(--taskly-rule)!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important; box-shadow:none!important;
+}
+.taskly-chat-view__textarea {
+  min-height:40px!important; max-height:140px; border:1px solid var(--taskly-rule)!important;
+  border-radius:0!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important; box-shadow:none!important; font-size:12px!important;
+}
+.taskly-chat-view__textarea:focus-visible { outline:2px solid var(--taskly-focus-ring)!important; outline-offset:2px; }
+.taskly-chat-view__error { margin:0; padding:8px 14px!important; border-top:1px solid var(--taskly-rule); font-size:11px!important; }
+@media(max-width:760px) {
+  .taskly-client-messages { height:min(680px,calc(100dvh - 220px)); min-height:420px; }
+  .taskly-chat-agency-header { min-height:58px; padding:10px 13px!important; }
+  .taskly-chat-view__messages { padding:13px!important; }
+  .taskly-chat-view__composer { padding:10px!important; }
+  .taskly-chat-view__bubble { max-width:82%; }
+}
