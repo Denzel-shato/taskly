@@ -13,3 +13,5 @@ export { StatusTag } from "./StatusTag";
 export type { TasklyStatus } from "./StatusTag";
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";
+export { SectionTabs } from "./SectionTabs";
+export type { TasklySectionTab } from "./SectionTabs";
