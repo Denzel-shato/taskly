@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
-import { Card, CardContent, CardHeader, CardTitle } from "../../clients/[clientsUid]/components/ui/Card";
+import { Card, CardContent, CardHeader } from "../../clients/[clientsUid]/components/ui/Card";
 import { Button } from "../../clients/[clientsUid]/components/ui/Button";
 import { Input } from "../../clients/[clientsUid]/components/ui/Input";
 import { Label } from "../../clients/[clientsUid]/components/ui/Label";
@@ -129,7 +129,7 @@ export function SettingsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{isAgency ? "Agency Profile" : "Profile"}</CardTitle>
+          <h2 className="text-base font-semibold leading-none tracking-tight">{isAgency ? "Agency Profile" : "Profile"}</h2>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center gap-4">
