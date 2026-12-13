@@ -45,9 +45,7 @@ function VerifyContent() {
   }, [params, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <h2 className="text-xl font-semibold">Verifying your email...</h2>
-    </div>
+    <section className="taskly-entry-panel"><h1>Verifying your email</h1><p className="taskly-entry-intro" role="status">Checking your verification link before continuing.</p></section>
   );
 }
 
@@ -55,9 +53,7 @@ export default function VerifyPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <h2 className="text-xl font-semibold">Verifying your email...</h2>
-        </div>
+        <section className="taskly-entry-panel"><h1>Verifying your email</h1><p role="status">Checking your verification link.</p></section>
       }
     >
       <VerifyContent />
