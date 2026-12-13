@@ -2665,8 +2665,8 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   max-width:min(100%,620px); border:1px solid var(--taskly-rule);
   border-radius:2px!important; line-height:1.55; overflow-wrap:anywhere;
 }
-.taskly-chat-view__bubble.is-agency { background:color-mix(in srgb,var(--taskly-ink) 5%,var(--taskly-plate)); color:var(--taskly-ink); }
-.taskly-chat-view__bubble.is-client { border-color:var(--taskly-ink); background:var(--taskly-ink); color:var(--taskly-paper); }
+.taskly-chat-view__bubble.is-other { background:color-mix(in srgb,var(--taskly-ink) 5%,var(--taskly-plate)); color:var(--taskly-ink); }
+.taskly-chat-view__bubble.is-own { border-color:var(--taskly-ink); background:var(--taskly-ink); color:var(--taskly-paper); }
 .taskly-chat-view__time { color:var(--taskly-secondary)!important; font-family:var(--font-plex),monospace; font-size:10px!important; }
 .taskly-chat-view__row a { border-radius:2px!important; }
 .taskly-chat-view__pending-file { border-radius:2px!important; background:var(--taskly-paper)!important; }
