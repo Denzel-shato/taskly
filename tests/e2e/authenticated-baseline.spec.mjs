@@ -34,6 +34,8 @@ async function captureDashboard(page, role, width, height, theme) {
   } else {
     await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Rudo\./ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Recent activity", exact: true })).toBeVisible();
+    const deadlines = page.getByRole("region", { name: "Project deadlines" });
+    await expect(deadlines.getByRole("link", { name: /Website relaunch/ })).toHaveCount(0);
   }
   await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
