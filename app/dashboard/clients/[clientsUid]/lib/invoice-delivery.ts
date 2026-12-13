@@ -10,7 +10,9 @@
 //                    valid and agree. Nothing is written.
 //   2. Resume check- if a delivery message for this invoice already exists
 //                    (an earlier attempt delivered but failed to update the
-//                    status), skip delivery and reuse its issue date.
+//                    status), skip delivery and reuse its issue date. Without
+//                    one, a date already stored on the invoice is kept; only
+//                    a draft that never had a date is stamped with "now".
 //   3. Delivery    - render the PDF from the invoice AS IT WILL BE ONCE SENT
 //                    (status "sent", issue date set), upload it and post the
 //                    message under a deterministic id. The invoice is still a
@@ -89,6 +91,20 @@ export function validateInvoiceForSend(invoice: Invoice): string | null {
   return null;
 }
 
+/**
+ * The issue date is stamped once and never replaced. Precedence:
+ *   1. the date on an earlier delivery message (handled in run());
+ *   2. a date already stored on the invoice record;
+ *   3. "now", only for a genuinely new draft that has never had one.
+ * Invoices that are already sent or paid never reach this point: run()
+ * rejects them in preflight, so their stored date is never touched.
+ */
+export function resolveIssuedDate(invoice: Invoice, now: () => Date): Date {
+  const stored = invoice.issuedDate;
+  if (stored instanceof Date && !Number.isNaN(stored.getTime())) return stored;
+  return now();
+}
+
 export function deliverInvoice<Client, Agency, Sender>(
   deps: DeliveryDeps<Client, Agency, Sender>,
   args: { invoice: Invoice; client: Client; sender: Sender }
@@ -131,7 +147,7 @@ async function run<Client, Agency, Sender>(
       issuedDate = existing.issuedDate;
       alreadyDelivered = true;
     } else {
-      issuedDate = deps.now();
+      issuedDate = resolveIssuedDate(invoice, deps.now);
     }
   } catch (cause) {
     throw new InvoiceDeliveryError(

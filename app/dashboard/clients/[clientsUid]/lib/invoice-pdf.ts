@@ -28,6 +28,9 @@ const INK = "#18181b";
 const MUTED = "#71717a";
 const BRAND = "#3b82f6";
 const LINE = "#e4e4e7";
+/** Width (pt) of the Issue Date / Due Date / Status block, label column
+ *  plus value column. Exported so the layout test can state its intent. */
+export const META_BLOCK_WIDTH = 160;
 
 async function loadImageAsDataUrl(url: string): Promise<string | null> {
   try {
@@ -128,7 +131,12 @@ export async function generateInvoicePdf(
     doc.text(line, marginX, billY);
   });
 
-  const metaX = pageWidth - marginX;
+  // Two fixed columns: labels are left-aligned at one x, values are
+  // right-aligned to the page margin (the same right edge as the INVOICE
+  // heading and the table). The block is wide enough that the widest label
+  // and the widest date never meet, so rows cannot overlap.
+  const metaRight = pageWidth - marginX;
+  const metaLabelX = metaRight - META_BLOCK_WIDTH;
   const metaLabels: Array<[string, string]> = [
     ["Issue Date", invoice.issuedDate ? formatDate(invoice.issuedDate) : "—"],
     ["Due Date", formatDate(invoice.dueDate)],
@@ -142,10 +150,10 @@ export async function generateInvoicePdf(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.setTextColor(MUTED);
-    doc.text(label, metaX - 90, metaY, { align: "left" });
+    doc.text(label, metaLabelX, metaY, { align: "left" });
     doc.setFont("helvetica", "normal");
     doc.setTextColor(INK);
-    doc.text(value, metaX, metaY, { align: "right" });
+    doc.text(value, metaRight, metaY, { align: "right" });
     metaY += 16;
   });
 

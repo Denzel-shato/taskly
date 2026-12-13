@@ -133,6 +133,36 @@ describe.each(paths)("%s", (_name, send) => {
   });
 });
 
+describe.each(paths)("issue date through %s", (_name, send) => {
+  const STORED = new Date("2026-11-25T12:00:00Z");
+  const send1004 = (overrides: Parameters<typeof draftInvoice>[0]) =>
+    send === invoicePage
+      ? sendInvoiceViaChat(draftInvoice(overrides), { uid: clientFull.uid, name: clientFull.name, company: clientFull.company }, "agency_1", sender)
+      : sendInvoiceNotification(draftInvoice(overrides), clientFull, "agency_1", sender);
+
+  it("keeps a stored issue date (Nov 25) on the PDF, the message and the saved invoice", async () => {
+    const updated = await send1004({ issuedDate: STORED });
+
+    expect(updated.issuedDate).toEqual(STORED);
+    expect(backend.messages[0].invoiceIssuedAt).toEqual(STORED);
+    const text = await pdfText(backend.messages[0].files[0]);
+    expect(text).toContain("Issue Date Nov 25, 2026");
+    expect(text).not.toContain("Dec 13, 2026");
+  });
+
+  it("stamps today only on a genuinely new draft", async () => {
+    const updated = await send1004({});
+    expect(updated.issuedDate).toEqual(new Date("2026-12-13T12:00:00Z"));
+    expect(await pdfText(backend.messages[0].files[0])).toContain("Issue Date Dec 13, 2026");
+  });
+
+  it("refuses to re-send an already sent invoice: nothing is posted and the date is untouched", async () => {
+    backend.invoiceStatus.set("inv_1004", "sent");
+    await expect(send1004({ status: "sent", issuedDate: STORED })).rejects.toMatchObject({ code: "already_sent" });
+    expect(backend.messages).toHaveLength(0);
+  });
+});
+
 describe("the two paths agree", () => {
   it("produce the same invoice content; only the Bill-to detail differs", async () => {
     await invoicePage();

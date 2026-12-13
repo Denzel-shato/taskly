@@ -24,6 +24,12 @@ vi.mock("@/app/dashboard/clients/[clientsUid]/lib/get-agency-branding", () => ({
 import { sendInvoiceViaChat } from "@/app/dashboard/invoices/[invoicesUid]/lib/send-invoice-via-chat";
 import { sendInvoiceNotification } from "@/app/dashboard/clients/[clientsUid]/lib/send-invoice-notifications";
 
+// INV-1004 is an existing record whose stored issue date is Nov 25, 2026
+// (due Dec 9 = 14 days later, matching its payment terms). Sending must keep
+// that date. INV-1008 is a genuinely new draft, so it is stamped with the
+// (frozen) send date, Dec 13, 2026.
+const INV_1004_STORED_ISSUE_DATE = new Date("2026-11-25T12:00:00Z");
+
 const dir = path.resolve(__dirname, "../../docs/engineering/evidence/pdf/after");
 
 describe("PDF samples", () => {
@@ -34,8 +40,8 @@ describe("PDF samples", () => {
   });
 
   it("writes samples from both send paths and an edge-case invoice", async () => {
-    await sendInvoiceViaChat(draftInvoice(), { uid: clientFull.uid, name: clientFull.name, company: clientFull.company }, "agency_1", sender);
-    await sendInvoiceNotification(draftInvoice(), clientFull, "agency_1", sender);
+    await sendInvoiceViaChat(draftInvoice({ issuedDate: INV_1004_STORED_ISSUE_DATE }), { uid: clientFull.uid, name: clientFull.name, company: clientFull.company }, "agency_1", sender);
+    await sendInvoiceNotification(draftInvoice({ issuedDate: INV_1004_STORED_ISSUE_DATE }), clientFull, "agency_1", sender);
     await sendInvoiceNotification(
       draftInvoice({
         uid: "inv_1008",
@@ -46,6 +52,7 @@ describe("PDF samples", () => {
           { uid: "c", description: "Sundries", quantity: 3, unitPrice: 0.1 },
         ],
         amount: 12628.1,
+        dueDate: new Date("2026-12-27T12:00:00Z"),
         notes: "",
       }),
       clientFull,
