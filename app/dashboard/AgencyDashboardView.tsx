@@ -9,7 +9,7 @@ import {
 import type { DashboardOverview } from "./lib/get-dashboard-overview";
 import type { Profile } from "./page";
 import type { ActivityItem, ActivityType, PaymentItem } from "./types/dashboard";
-import { StatusTag } from "../components/taskly/primitives/StatusTag";
+import ClientStatusBadge from "./clients/ClientStatusBadge";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -89,7 +89,7 @@ function RecentClientsPanel({ clients }: { clients: NonNullable<DashboardOvervie
                   <span className="taskly-agency-avatar" aria-hidden="true">{client.initials}</span>
                   <span className="taskly-agency-client-copy"><strong>{client.name}</strong><small>{client.company || client.email}</small></span>
                 </span>
-                <span role="cell"><StatusTag status={client.status} /></span>
+                <span role="cell"><ClientStatusBadge status={client.status} /></span>
                 <span role="cell" className="taskly-agency-client-date">{client.dateJoined}</span>
               </Link>
             ))}
