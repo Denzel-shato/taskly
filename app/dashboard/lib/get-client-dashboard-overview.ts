@@ -8,22 +8,14 @@
 // getMyClientRelationships(), same as the messages/projects routes
 // already do.
 //
-// Returns the exact same DashboardOverview shape as
-// getDashboardOverview() so page.tsx's existing render logic and
-// permission checks (hasPermission(...) per card) don't need to change
-// at all — client's roles.ts entry already correctly excludes
-// view_revenue/view_payments_card/view_clients/view_projects_card, so
-// those fields are just left empty here rather than computed and then
-// hidden. Only view_activity actually needs real data for a client
-// today, plus Documents/Messages (which carry no permission gate at
-// all — always rendered for both roles).
+// Returns the shared DashboardOverview contract for the role-specific
+// client workspace. Only records belonging to the resolved client
+// relationship are queried; agency-wide aggregates are not computed.
 //
-// Notes are deliberately NOT included in the client activity feed —
-// notes are agency-internal by design (see the notes rule in
-// firestore.rules: no client read path at all, full stop). Activity
-// here is derived from projects + invoices only, same restriction as
-// the agency-wide feed in get-dashboard-overview.ts, just for a
-// different reason (privacy here, fan-out cost there).
+// The dashboard activity feed is derived from the client's project and
+// invoice records. Project notes are intentionally not part of this
+// overview feed; the project detail route retains its separate,
+// relationship-authorized notes loader.
 
 import {
   collection,
