@@ -93,7 +93,7 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
               <button
                 type="button"
                 aria-label="Close add client dialog"
-                onClick={onClose}>
+                onClick={onClose}
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
               >
                 <X className="h-4 w-4" />
