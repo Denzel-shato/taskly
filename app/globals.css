@@ -2680,3 +2680,47 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-chat-view__composer { padding:10px!important; }
   .taskly-chat-view__bubble { max-width:82%; }
 }
+
+
+/* Client profile settings; agency settings keep their existing presentation. */
+.taskly-client-settings { padding-top:4px!important; color:var(--taskly-ink); }
+.taskly-client-settings > div:first-child h1 {
+  margin:0 0 5px; color:var(--taskly-ink);
+  font:400 32px/1.12 var(--font-newsreader),Georgia,serif!important;
+  letter-spacing:-.035em;
+}
+.taskly-client-settings > div:first-child p { color:var(--taskly-secondary); font-size:12px; line-height:1.5; }
+.taskly-client-settings > div:last-child {
+  overflow:hidden; border:1px solid var(--taskly-rule)!important; border-radius:0!important;
+  background:var(--taskly-plate)!important; box-shadow:none!important;
+}
+.taskly-client-settings > div:last-child > div:first-child {
+  padding:16px 18px!important; border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-client-settings > div:last-child > div:first-child h3 {
+  color:var(--taskly-ink); font-size:13px; font-weight:600;
+}
+.taskly-client-settings > div:last-child > div:last-child { padding:18px!important; }
+.taskly-client-settings .rounded-full { border-radius:0!important; }
+.taskly-client-settings button {
+  min-height:38px; border-radius:0!important; box-shadow:none!important; font-size:11px!important;
+}
+.taskly-client-settings button[data-variant="default"],.taskly-client-settings button:not([data-variant]) {
+  border-color:var(--taskly-ink)!important; background:var(--taskly-ink)!important; color:var(--taskly-paper)!important;
+}
+.taskly-client-settings input:not([type="file"]) {
+  min-height:40px; border:1px solid var(--taskly-rule)!important; border-radius:0!important;
+  background:var(--taskly-paper)!important; color:var(--taskly-ink)!important;
+  box-shadow:none!important; font-size:12px!important;
+}
+.taskly-client-settings input:focus-visible {
+  outline:2px solid var(--taskly-focus-ring)!important; outline-offset:2px;
+}
+.taskly-client-settings label { color:var(--taskly-ink)!important; font-size:11px!important; font-weight:600!important; }
+.taskly-client-settings .text-xs { color:var(--taskly-secondary); font-size:10px!important; }
+.taskly-client-settings .text-success { color:var(--taskly-ink)!important; }
+@media(max-width:600px) {
+  .taskly-client-settings { padding-inline:0!important; }
+  .taskly-client-settings > div:last-child > div:last-child { padding:14px!important; }
+  .taskly-client-settings .grid-cols-2 { grid-template-columns:minmax(0,1fr); }
+}
