@@ -219,7 +219,7 @@ export default function ClientsPage() {
             className="taskly-agency-primary-action flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-medium text-white"
           >
             <UserPlus className="h-[15px] w-[15px]" />
-            <span className="hidden sm:inline">Add client</span>
+            <span>Add client</span>
           </motion.button>
         </motion.div>
 

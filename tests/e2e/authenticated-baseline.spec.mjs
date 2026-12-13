@@ -72,6 +72,7 @@ async function captureAgencyList(page, route, title, width, height, theme) {
   if (route.endsWith("/clients")) {
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
     await expect(page.getByText(client.fullName, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+    if (route.endsWith("/clients")) await expect(page.locator(".taskly-agency-client-stat__value").first()).toHaveText("1");
   } else {
     await expect(page.getByRole("textbox", { name: "Search projects or clients" })).toBeVisible();
     await expect(page.getByText("Packaging refresh", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });

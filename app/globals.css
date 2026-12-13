@@ -2087,3 +2087,198 @@ body {
 @media(prefers-reduced-motion:reduce) {
   .taskly-agency-list-loading span::after { animation:none!important; }
 }
+
+
+/* Agency overview layout. Keep the data-first dashboard calm and legible. */
+.taskly-agency-dashboard {
+  display:grid; width:min(100%,1120px); gap:22px; margin-inline:auto;
+  padding:4px 0 32px; color:var(--taskly-ink);
+}
+.taskly-agency-heading {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
+  padding:4px 0 10px;
+}
+.taskly-agency-heading h1 {
+  margin:0; color:var(--taskly-ink);
+  font:400 clamp(30px,3.2vw,40px)/1.12 var(--font-newsreader),Georgia,serif;
+  letter-spacing:-.035em;
+}
+.taskly-agency-heading > div:first-child > p:last-child {
+  margin:9px 0 0; max-width:58ch; color:var(--taskly-secondary);
+  font-size:14px; line-height:1.6;
+}
+.taskly-agency-heading .taskly-eyebrow { margin-bottom:8px; }
+.taskly-agency-heading__context {
+  display:flex; align-items:center; gap:9px; max-width:240px;
+  padding:9px 12px; border:1px solid var(--taskly-rule);
+  color:var(--taskly-secondary); font-size:12px;
+}
+.taskly-agency-heading__context span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.taskly-agency-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.taskly-agency-metric {
+  display:grid; min-width:0; gap:10px; padding:16px 17px 14px;
+  border:1px solid var(--taskly-rule); background:var(--taskly-plate);
+}
+.taskly-agency-metric__top {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  color:var(--taskly-secondary); font-size:12px;
+}
+.taskly-agency-metric__top svg { flex:none; }
+.taskly-agency-metric > strong {
+  overflow-wrap:anywhere; color:var(--taskly-ink);
+  font-size:clamp(24px,2.2vw,31px); font-weight:500;
+  line-height:1.1; letter-spacing:-.04em; font-variant-numeric:tabular-nums;
+}
+.taskly-agency-metric > p { margin:0; color:var(--taskly-secondary); font-size:11px; line-height:1.4; }
+.taskly-agency-grid { display:grid; align-items:start; gap:14px; }
+.taskly-agency-grid--primary { grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr); }
+.taskly-agency-grid--secondary { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.taskly-agency-panel { min-width:0; border:1px solid var(--taskly-rule); background:var(--taskly-plate); }
+.taskly-agency-panel__header {
+  display:flex; min-height:72px; align-items:flex-end; justify-content:space-between;
+  gap:12px; padding:15px 17px 13px; border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-agency-panel__header .taskly-eyebrow { margin-bottom:3px; font-size:10px; }
+.taskly-agency-panel__header h2 { margin:0; color:var(--taskly-ink); font-size:15px; font-weight:600; letter-spacing:-.015em; }
+.taskly-agency-text-link,.taskly-agency-inline-action {
+  display:inline-flex; min-height:40px; align-items:center; justify-content:center;
+  gap:5px; color:var(--taskly-ink); font-size:12px;
+  text-decoration:underline; text-underline-offset:3px;
+}
+.taskly-agency-client-table { display:grid; }
+.taskly-agency-client-row {
+  display:grid; min-height:66px; grid-template-columns:minmax(0,1.5fr) minmax(90px,.65fr) minmax(85px,.6fr);
+  align-items:center; gap:12px; padding:9px 17px;
+  border-bottom:1px solid var(--taskly-rule); color:var(--taskly-ink); text-decoration:none;
+}
+.taskly-agency-client-row:last-child { border-bottom:0; }
+.taskly-agency-client-row:not(.taskly-agency-client-row--head):hover {
+  background:color-mix(in srgb,var(--taskly-ink) 3%,var(--taskly-plate));
+}
+.taskly-agency-client-row--head {
+  min-height:38px; color:var(--taskly-secondary);
+  font-family:var(--font-plex),monospace; font-size:10px;
+  letter-spacing:.06em; text-transform:uppercase;
+}
+.taskly-agency-client-identity { display:flex; min-width:0; align-items:center; gap:10px; }
+.taskly-agency-avatar {
+  display:inline-flex; width:34px; height:34px; flex:none; align-items:center;
+  justify-content:center; border:1px solid var(--taskly-rule);
+  background:var(--taskly-paper); color:var(--taskly-ink);
+  font-size:11px; font-weight:600;
+}
+.taskly-agency-client-copy,.taskly-agency-simple-copy { display:grid; min-width:0; gap:3px; }
+.taskly-agency-client-copy strong,.taskly-agency-simple-copy strong {
+  overflow:hidden; color:var(--taskly-ink); font-size:12px;
+  font-weight:600; text-overflow:ellipsis; white-space:nowrap;
+}
+.taskly-agency-client-copy small,.taskly-agency-simple-copy small {
+  overflow:hidden; color:var(--taskly-secondary); font-size:11px;
+  text-overflow:ellipsis; white-space:nowrap;
+}
+.taskly-agency-client-date { color:var(--taskly-secondary); font-size:11px; }
+.taskly-agency-mobile-clients { display:none; }
+.taskly-agency-activity { list-style:none; margin:0; padding:5px 17px 15px; }
+.taskly-agency-activity li {
+  display:grid; grid-template-columns:30px minmax(0,1fr); gap:9px;
+  padding:12px 0; border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-agency-activity li:last-child { border-bottom:0; }
+.taskly-agency-activity__icon,.taskly-agency-file-icon,.taskly-agency-invoice-icon {
+  display:flex; width:29px; height:29px; align-items:center; justify-content:center;
+  border:1px solid var(--taskly-rule); background:var(--taskly-paper); color:var(--taskly-secondary);
+}
+.taskly-agency-activity__copy { min-width:0; }
+.taskly-agency-activity__copy strong { display:block; color:var(--taskly-ink); font-size:12px; font-weight:600; }
+.taskly-agency-activity__copy p { margin:3px 0 4px; color:var(--taskly-secondary); font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+.taskly-agency-activity time { grid-column:2; color:var(--taskly-secondary); font-family:var(--font-plex),monospace; font-size:10px; }
+.taskly-agency-simple-list,.taskly-agency-invoice-list { list-style:none; margin:0; padding:4px 16px 12px; }
+.taskly-agency-simple-list li,.taskly-agency-invoice-list li {
+  display:flex; min-width:0; align-items:center; gap:9px;
+  padding:12px 0; border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-agency-simple-list li:last-child,.taskly-agency-invoice-list li:last-child { border-bottom:0; }
+.taskly-agency-simple-list time {
+  flex:none; color:var(--taskly-secondary); font-family:var(--font-plex),monospace; font-size:9px;
+}
+.taskly-agency-invoice-list li { display:grid; grid-template-columns:29px minmax(0,1fr) auto; }
+.taskly-agency-invoice-amount {
+  grid-column:2; color:var(--taskly-ink); font-size:12px;
+  font-weight:600; font-variant-numeric:tabular-nums;
+}
+.taskly-agency-invoice-state { grid-column:3; grid-row:1; color:var(--taskly-secondary); font-size:10px; }
+.taskly-agency-invoice-state.is-paid { color:var(--taskly-ink); }
+.taskly-agency-invoice-state.is-pending { color:var(--taskly-secondary); }
+.taskly-agency-invoice-state.is-failed { color:var(--taskly-alert); text-decoration:underline; text-underline-offset:3px; }
+.taskly-agency-empty {
+  display:grid; justify-items:center; gap:7px; padding:34px 20px;
+  color:var(--taskly-secondary); text-align:center;
+}
+.taskly-agency-empty > strong { color:var(--taskly-ink); font-size:12px; font-weight:600; }
+.taskly-agency-empty > p { max-width:28ch; margin:0; font-size:11px; line-height:1.5; }
+.taskly-agency-empty--compact { padding:22px 14px; }
+.taskly-agency-footnote {
+  display:flex; align-items:flex-start; gap:8px; color:var(--taskly-secondary);
+  font-size:11px; line-height:1.5;
+}
+.taskly-agency-footnote svg { flex:none; margin-top:1px; }
+.taskly-agency-skeleton {
+  position:relative; overflow:hidden;
+  background:color-mix(in srgb,var(--taskly-ink) 7%,var(--taskly-plate));
+}
+.taskly-agency-skeleton::after {
+  position:absolute; inset:0; content:""; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--taskly-ink) 5%,transparent),transparent);
+  animation:taskly-skeleton-shimmer 1.5s infinite;
+}
+.taskly-agency-skeleton--title { width:260px; height:38px; margin-bottom:12px; }
+.taskly-agency-skeleton--copy { width:min(420px,80%); height:14px; }
+.taskly-agency-skeleton--metric { height:112px; border:1px solid var(--taskly-rule); }
+.taskly-agency-skeleton--panel { height:320px; border:1px solid var(--taskly-rule); }
+.taskly-agency-dashboard .taskly-agency-client-status,.taskly-agency-client-table-wrap .taskly-agency-client-status {
+  border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
+  padding:4px 7px!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-secondary)!important; font-size:10px!important; font-weight:500!important;
+}
+.taskly-agency-dashboard .taskly-agency-client-status > span,.taskly-agency-client-table-wrap .taskly-agency-client-status > span {
+  width:5px!important; height:5px!important;
+}
+@media(max-width:1000px) {
+  .taskly-agency-grid--secondary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .taskly-agency-grid--secondary > :last-child { grid-column:1/-1; }
+  .taskly-agency-client-row { grid-template-columns:minmax(0,1.4fr) minmax(85px,.65fr) minmax(80px,.55fr); }
+}
+@media(max-width:760px) {
+  .taskly-agency-dashboard { gap:16px; padding-top:0; }
+  .taskly-agency-heading { align-items:flex-start; flex-direction:column; gap:12px; }
+  .taskly-agency-heading__context { max-width:100%; }
+  .taskly-agency-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .taskly-agency-metric { gap:8px; padding:13px; }
+  .taskly-agency-metric > strong { font-size:25px; }
+  .taskly-agency-grid--primary,.taskly-agency-grid--secondary { grid-template-columns:minmax(0,1fr); }
+  .taskly-agency-grid--secondary > :last-child { grid-column:auto; }
+  .taskly-agency-client-table { display:none; }
+  .taskly-agency-mobile-clients { display:grid; }
+  .taskly-agency-mobile-client {
+    display:flex; min-width:0; align-items:center; gap:10px;
+    padding:12px 14px; border-bottom:1px solid var(--taskly-rule);
+    color:var(--taskly-ink); text-decoration:none;
+  }
+  .taskly-agency-mobile-client:last-child { border-bottom:0; }
+  .taskly-agency-mobile-client .taskly-agency-client-copy { flex:1; }
+  .taskly-agency-mobile-client .taskly-agency-client-status { flex:none; }
+  .taskly-agency-mobile-client .taskly-agency-avatar { width:34px; height:34px; }
+}
+@media(max-width:420px) {
+  .taskly-agency-metrics { gap:8px; }
+  .taskly-agency-metric { padding:12px; }
+  .taskly-agency-heading h1 { font-size:30px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .taskly-agency-skeleton::after,.taskly-agency-list-loading span { animation:none!important; }
+}
+
+/* Keep a comfortable gutter around narrow client and project workspaces. */
+@media(max-width:767px) {
+  .taskly-agency-list-container { padding-inline:16px!important; }
+}

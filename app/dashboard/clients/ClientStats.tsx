@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Users, UserCheck, Clock, DollarSign } from "lucide-react";
 
 interface StatCardProps {
@@ -47,12 +47,14 @@ function StatCard({
   format = "number",
 }: StatCardProps) {
   const [visible, setVisible] = useState(false);
-  const count = useCountUp(value, 1000, visible);
+  const prefersReducedMotion = useReducedMotion();
+  const count = useCountUp(value, 1000, visible && !prefersReducedMotion);
+  const displayedCount = prefersReducedMotion ? value : count;
 
   const display =
     format === "currency"
-      ? `${prefix}${count >= 1000 ? `${(count / 1000).toFixed(count % 1000 === 0 ? 0 : 1)}k` : count}`
-      : `${prefix}${count}`;
+      ? `${prefix}${displayedCount >= 1000 ? `${(displayedCount / 1000).toFixed(displayedCount % 1000 === 0 ? 0 : 1)}k` : displayedCount}`
+      : `${prefix}${displayedCount}`;
 
   return (
     <motion.div
