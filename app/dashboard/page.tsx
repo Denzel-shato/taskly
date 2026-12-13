@@ -15,66 +15,17 @@
 // just shared. If the real prop name differs, this is the one line to
 // fix (`<CalendarCard events={...} />`).
 
-import {
-  Users,
-  FolderKanban,
-  Wallet,
-  Receipt,
-  MessageSquare,
-} from "lucide-react";
-import DashboardLayout from "./DashBoardLayout";
-import HeroSection, { type HeroQuickStat } from "./HeroSection";
-import StatsCard from "./StatsCard";
-import RecentClients from "./RecentClients";
-import ActivityTimeline from "./ActivityTimeLine";
-// import TaskCard from "./TaskCard";
-import CalendarCard from "./CalenderCard";
-import RevenueCard from "./RevenueCard";
-import ClientProjectsCard from "./ClientProjectsCard";
-import AgencyContactCard from "./AgencyContactCard";
-// import TeamCard from "./TeamCard";
-import DocumentsCard from "./DocumentsCard";
-import MessagesCard from "./MessagesCard";
-import PaymentsCard from "./PaymentsCard";
-// import { tasks, team } from "../lib/dashboard/mock-data";
-import { hasPermission } from "../lib/dashboard/rbac";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, User as firebaseUser } from "firebase/auth";
 import { auth, db } from "../lib/firebase/client";
 import { doc, getDoc } from "firebase/firestore";
 import { useAuthstore } from "../lib/store/authStore";
-import {
-  getDashboardOverview,
-  type DashboardOverview,
-} from "./lib/get-dashboard-overview";
+import { getDashboardOverview, type DashboardOverview } from "./lib/get-dashboard-overview";
 import { getClientDashboardOverview } from "./lib/get-client-dashboard-overview";
-import {
-  getCalendarEvents,
-  type CalendarEvent,
-} from "./calendar/lib/get-calendar-events";
+import { getCalendarEvents, type CalendarEvent } from "./calendar/lib/get-calendar-events";
 import { getMyClientRelationships } from "./clients/[clientsUid]/lib/get-my-client-relationship";
-import UpcomingDeadlinesCard from "./UpcomingDeadlinesCard";
 import AgencyDashboardView from "./AgencyDashboardView";
-
-const statIcons = [Users, FolderKanban, Wallet, Receipt];
-
-// Minimal "quick glance" row for the hero section — reuses numbers
-// already computed in getDashboardOverview() rather than recomputing
-// anything. Deliberately just 3 values, distinct from (not duplicating)
-// the full stat cards row below it.
-function buildHeroQuickStats(overview: DashboardOverview): HeroQuickStat[] {
-  const activeProjects =
-    overview.statCards.find((s) => s.id === "s2")?.value ?? "0";
-  const pendingInvoices =
-    overview.statCards.find((s) => s.id === "s4")?.value ?? "0";
-  const unreadMessages = overview.messages.filter((m) => m.unread).length;
-
-  return [
-    { icon: FolderKanban, label: "active projects", value: activeProjects },
-    { icon: Receipt, label: "pending invoices", value: pendingInvoices },
-    { icon: MessageSquare, label: "unread", value: String(unreadMessages) },
-  ];
-}
+import ClientDashboardView from "./ClientDashboardView";
 
 export type Profile = {
   uid: string;
@@ -200,79 +151,10 @@ export default function DashboardPage() {
   }
 
   return (
-    <DashboardLayout pageTitle="Dashboard" breadcrumb={["Home", "Dashboard"]}>
-      {profile && (
-        <HeroSection
-          profile={profile}
-          quickStats={overview ? buildHeroQuickStats(overview) : undefined}
-        />
-      )}
-
-      {/* KPI cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {!overviewLoading &&
-          overview?.statCards.map(
-            (stat, i) =>
-              profile &&
-              hasPermission(profile?.accountType, "view_projects_card") && (
-                <StatsCard
-                  key={stat.id}
-                  data={stat}
-                  icon={statIcons[i]}
-                  index={i}
-                />
-              )
-          )}
-      </div>
-
-      {/* Main grid */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left: larger column */}
-        <div className="space-y-6 lg:col-span-2">
-          {profile &&
-            hasPermission(profile?.accountType, "view_clients") &&
-            overview && <RecentClients clients={overview.recentClients} />}
-          {profile &&
-            hasPermission(profile?.accountType, "view_activity") &&
-            overview && <ActivityTimeline items={overview.activity} />}
-        </div>
-
-        {/* Right: smaller column */}
-        <div className="space-y-6">
-          {/* {profile && hasPermission(profile?.accountType, "view_tasks") && (
-            <TaskCard tasks={tasks} />
-          )} */}
-          {profile && hasPermission(profile?.accountType, "view_calendar") && (
-            <CalendarCard events={calendarEvents} />
-          )}
-          {profile &&
-            hasPermission(profile?.accountType, "view_revenue") &&
-            overview && <RevenueCard data={overview.revenueData} />}
-          {/* {profile && hasPermission(profile?.accountType, "view_team") && (
-            <TeamCard members={team} />
-          )} */}
-
-          {/* Client-only — agency dashboard never renders these three */}
-          {profile?.accountType === "client" && overview?.upcomingDeadlines && (
-            <UpcomingDeadlinesCard deadlines={overview.upcomingDeadlines} />
-          )}
-          {profile?.accountType === "client" && overview?.agencyContact && (
-            <AgencyContactCard agency={overview.agencyContact} />
-          )}
-          {profile?.accountType === "client" && overview?.myProjects && (
-            <ClientProjectsCard projects={overview.myProjects} />
-          )}
-        </div>
-      </div>
-
-      {/* Bottom section */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {overview && <DocumentsCard documents={overview.documents} />}
-        {overview && <MessagesCard messages={overview.messages} />}
-        {profile &&
-          hasPermission(profile?.accountType, "view_payments_card") &&
-          overview && <PaymentsCard payments={overview.payments} />}
-      </div>
-    </DashboardLayout>
+    <ClientDashboardView
+      profile={profile as Profile}
+      overview={overview}
+      loading={overviewLoading}
+    />
   );
 }
