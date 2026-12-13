@@ -3,7 +3,8 @@ name: invoice-tests
 on:
   pull_request:
   push:
-    branches: [fix/invoice-reliability]
+    branches:
+      - 'fix/**'
 
 jobs:
   unit:
