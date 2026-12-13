@@ -229,6 +229,26 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await expect(page.getByRole("link", { name: /Packaging refresh/ })).toHaveCount(0);
   });
 
+  test("client conversation keeps attachment selection and live send working", async ({ page }) => {
+    await signIn(page, client.email);
+    await page.goto("/dashboard/messages");
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles({
+      name: "review-notes.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\\n% Taskly emulator attachment test"),
+    });
+    const removeAttachment = page.getByRole("button", { name: "Remove review-notes.pdf", exact: true });
+    await expect(removeAttachment).toBeVisible();
+    await removeAttachment.click();
+    await expect(removeAttachment).toHaveCount(0);
+
+    const message = "I’ve reviewed the proofs and will send feedback shortly.";
+    await page.getByRole("textbox", { name: "Write a message" }).fill(message);
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText(message, { exact: true })).toBeVisible({ timeout: 20_000 });
+  });
+
   for (const [route, slug] of [
     ["/dashboard/projects", "projects"],
     ["/dashboard/projects/packaging", "project-detail"],
