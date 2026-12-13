@@ -2710,7 +2710,7 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
 .taskly-client-settings > div:last-child > div:first-child {
   padding:16px 18px!important; border-bottom:1px solid var(--taskly-rule);
 }
-.taskly-client-settings > div:last-child > div:first-child h3 {
+.taskly-client-settings > div:last-child > div:first-child h2 {
   color:var(--taskly-ink); font-size:13px; font-weight:600;
 }
 .taskly-client-settings > div:last-child > div:last-child { padding:18px!important; }
