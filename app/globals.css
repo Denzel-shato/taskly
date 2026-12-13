@@ -2660,6 +2660,7 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
 .taskly-chat-view__row { align-items:flex-end; gap:9px!important; }
 .taskly-chat-view__row > div { min-width:0; }
 .taskly-chat-view__row .rounded-full { border-radius:0!important; }
+.taskly-client-messages .taskly-chat-view__row .bg-gradient-to-br { border:1px solid var(--taskly-rule)!important; background:var(--taskly-paper)!important; color:var(--taskly-ink)!important; }
 .taskly-chat-view__bubble {
   max-width:min(100%,620px); border:1px solid var(--taskly-rule);
   border-radius:2px!important; line-height:1.55; overflow-wrap:anywhere;
