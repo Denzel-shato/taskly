@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   CalendarDays,
   CheckCircle2,
-  Clock3,
   FileText,
   FolderKanban,
   MessageSquare,
@@ -222,9 +221,9 @@ function LoadingDashboard() {
 }
 
 export default function ClientDashboardView({ profile, overview, loading }: {
-  profile: Profile; overview: DashboardOverview | null; loading: boolean;
+  profile: Profile | null; overview: DashboardOverview | null; loading: boolean;
 }) {
-  if (loading) return <LoadingDashboard />;
+  if (loading || !profile) return <LoadingDashboard />;
   if (!overview) {
     return (
       <div className="taskly-client-dashboard">
@@ -239,7 +238,6 @@ export default function ClientDashboardView({ profile, overview, loading }: {
 
   const projects = overview.myProjects ?? [];
   const activeCount = projects.filter(project => project.status === "upcoming" || project.status === "in_progress").length;
-  const inProgressCount = projects.filter(project => project.status === "in_progress").length;
   const completedCount = projects.filter(project => project.status === "completed").length;
   const firstName = profile.fullName.trim().split(/\s+/)[0] || "there";
   const agency = overview.agencyContact;
@@ -261,8 +259,8 @@ export default function ClientDashboardView({ profile, overview, loading }: {
 
       <section className="taskly-client-summary" aria-label="Your project summary">
         <article className="taskly-client-stat"><span>Projects</span><strong>{projects.length}</strong><small>Shared with you</small></article>
-        <article className="taskly-client-stat"><span>In progress</span><strong>{inProgressCount}</strong><small>Currently underway</small></article>
-        <article className="taskly-client-stat"><span>Completed</span><strong>{completedCount}</strong><small>{activeCount} upcoming or in progress</small></article>
+        <article className="taskly-client-stat"><span>Active projects</span><strong>{activeCount}</strong><small>Upcoming and in progress</small></article>
+        <article className="taskly-client-stat"><span>Completed</span><strong>{completedCount}</strong><small>Finished projects</small></article>
       </section>
 
       <div className="taskly-client-grid taskly-client-grid--primary">
