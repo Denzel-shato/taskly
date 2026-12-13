@@ -25,9 +25,9 @@ const client = {
 
 const relationshipId = "demo_relationship_01";
 
-let testEnvironment: Awaited<ReturnType<typeof initializeTestEnvironment>>;
+let testEnvironment;
 
-async function createVerifiedEmulatorUser(email: string): Promise<void> {
+async function createVerifiedEmulatorUser(email) {
   const signUpResponse = await fetch(
     `${AUTH_EMULATOR}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`,
     {
@@ -47,7 +47,7 @@ async function createVerifiedEmulatorUser(email: string): Promise<void> {
     );
   }
 
-  const account = (await signUpResponse.json()) as { idToken: string };
+  const account = await signUpResponse.json();
   const verifyResponse = await fetch(
     `${AUTH_EMULATOR}/identitytoolkit.googleapis.com/v1/accounts:update?key=${API_KEY}`,
     {
@@ -68,7 +68,7 @@ async function createVerifiedEmulatorUser(email: string): Promise<void> {
   }
 }
 
-async function seedFictionalWorkspace(): Promise<void> {
+async function seedFictionalWorkspace() {
   const rules = readFileSync("tests/rules/firestore.readme-copy.rules", "utf8");
   const emulatorRules = rules.replace(
     "a.url.matches('https://firebasestorage[.]googleapis[.]com/.*')",
@@ -200,17 +200,17 @@ async function signIn(page, email) {
 
 async function prepareCapture(
   page,
-  width: number,
-  height: number,
-  theme: "light" | "dark",
-): Promise<void> {
+  width,
+  height,
+  theme,
+) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme });
 }
 
 async function captureDashboard(
   page,
-  role: "agency" | "client",
+  role,
   width: number,
   height: number,
   theme: "light" | "dark",
