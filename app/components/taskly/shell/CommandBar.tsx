@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 
@@ -33,7 +34,6 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
         event.preventDefault();
         setOpen(true);
       }
-      if (event.key === "Escape") setOpen(false);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -50,83 +50,81 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
   }
 
   return (
-    <>
-      <button
-        type="button"
-        className="taskly-command-trigger"
-        onClick={() => setOpen(true)}
-        aria-label="Open Taskly search"
-      >
-        <Search size={16} aria-hidden="true" />
-        <span>Search Taskly</span>
-        <kbd>⌘ K</kbd>
-      </button>
+    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+      <DialogPrimitive.Trigger asChild>
+        <button
+          type="button"
+          className="taskly-command-trigger"
+          aria-label="Open Taskly search"
+        >
+          <Search size={16} aria-hidden="true" />
+          <span>Search Taskly</span>
+          <kbd>⌘ K</kbd>
+        </button>
+      </DialogPrimitive.Trigger>
 
-      {open && (
-        <div className="taskly-command-overlay" onMouseDown={() => setOpen(false)}>
-          <section
-            className="taskly-command-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="taskly-command-title"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <h2 id="taskly-command-title" className="taskly-sr-only">
-              Search Taskly
-            </h2>
-            <div className="taskly-command-input-row">
-              <Search size={18} aria-hidden="true" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && filtered[0]) {
-                    goTo(filtered[0].href);
-                  }
-                }}
-                placeholder="Search pages and workspaces…"
-                aria-label="Search pages and workspaces"
-              />
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="taskly-command-overlay" />
+        <DialogPrimitive.Content className="taskly-command-dialog">
+          <DialogPrimitive.Title className="taskly-sr-only">
+            Search Taskly
+          </DialogPrimitive.Title>
+          <DialogPrimitive.Description className="taskly-sr-only">
+            Search and navigate to a workspace section.
+          </DialogPrimitive.Description>
+          <div className="taskly-command-input-row">
+            <Search size={18} aria-hidden="true" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && filtered[0]) {
+                  goTo(filtered[0].href);
+                }
+              }}
+              placeholder="Search pages and workspaces…"
+              aria-label="Search pages and workspaces"
+            />
+            <DialogPrimitive.Close asChild>
               <button
                 type="button"
                 className="taskly-icon-button"
-                onClick={() => setOpen(false)}
                 aria-label="Close search"
               >
                 <X size={17} aria-hidden="true" />
               </button>
-            </div>
-            <div className="taskly-command-results">
-              <p className="taskly-command-caption">
-                {query.trim() ? "Results" : "Quick navigation"}
-              </p>
-              {filtered.length ? (
-                <ul>
-                  {filtered.map((item) => (
-                    <li key={item.href}>
-                      <button type="button" onClick={() => goTo(item.href)}>
-                        <span>
-                          <strong>{item.label}</strong>
-                          {item.group && <small>{item.group}</small>}
-                        </span>
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="taskly-command-empty">No matching pages.</p>
-              )}
-            </div>
-            <div className="taskly-command-footer">
-              <span>Navigate</span>
-              <span><kbd>↵</kbd> open</span>
-              <span><kbd>esc</kbd> close</span>
-            </div>
-          </section>
-        </div>
-      )}
-    </>
+            </DialogPrimitive.Close>
+          </div>
+          <div className="taskly-command-results">
+            <p className="taskly-command-caption">
+              {query.trim() ? "Results" : "Quick navigation"}
+            </p>
+            {filtered.length ? (
+              <ul>
+                {filtered.map((item) => (
+                  <li key={item.href}>
+                    <button type="button" onClick={() => goTo(item.href)}>
+                      <span>
+                        <strong>{item.label}</strong>
+                        {item.group && <small>{item.group}</small>}
+                      </span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="taskly-command-empty">No matching pages.</p>
+            )}
+          </div>
+          <div className="taskly-command-footer">
+            <span>Navigate</span>
+            <span><kbd>↵</kbd> open</span>
+            <span><kbd>esc</kbd> close</span>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
