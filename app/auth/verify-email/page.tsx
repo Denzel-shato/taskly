@@ -43,7 +43,43 @@ export default function VerifyEmailPage() {
     checkVerified();
     const interval = setInterval(checkVerified, 3000);
 
-    return (
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [router]);
+
+  const resendEmail = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    setSending(true);
+    setResendError("");
+    setResendSuccess(false);
+
+    try {
+      await sendEmailVerification(user);
+      setResendSuccess(true);
+    } catch (err: any) {
+      if (err.code === "auth/too-many-requests") {
+        setResendError(
+          "Too many attempts — please wait a bit before trying again."
+        );
+      } else {
+        setResendError("Couldn't resend the email. Please try again.");
+      }
+      console.error(err);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push("/auth/login");
+  };
+
+  return (
     <section className="taskly-entry-panel" aria-labelledby="verify-title">
       <p className="taskly-eyebrow">Step 3 of 3 · Email verification</p>
       <h1 id="verify-title">Verify your email</h1>

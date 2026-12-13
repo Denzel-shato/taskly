@@ -51,7 +51,12 @@ export default function CompleteOnboardingPage() {
 
     finish();
 
-    return (
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  return (
     <section className="taskly-entry-panel" aria-labelledby="setup-title">
       <p className="taskly-eyebrow">Account setup</p>
       <h1 id="setup-title">{error ? "Setup interrupted" : "Setting up your workspace"}</h1>

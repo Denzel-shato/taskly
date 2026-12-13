@@ -1726,3 +1726,71 @@ body {
   .taskly-entry-main,.taskly-entry-standalone { padding:32px 20px; align-items:start; }
   .taskly-entry-panel h1 { font-size:28px; }
 }
+
+
+/* Phase 4 — public editorial layout, sharing the actual design-system specimens. */
+.taskly-public { color:var(--taskly-ink); }
+.taskly-public-header,.taskly-public-footer {
+  display:flex; justify-content:space-between; align-items:center; gap:24px;
+  width:min(calc(100% - 64px),1120px); margin-inline:auto; min-height:72px;
+  border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-public-header nav,.taskly-public-header-actions { display:flex; align-items:center; gap:24px; }
+.taskly-public-header nav a,.taskly-public-link { display:inline-flex; align-items:center; min-height:44px; color:var(--taskly-ink); text-decoration:underline; text-underline-offset:4px; font-size:13px; }
+.taskly-public-header-actions .taskly-icon-button { border:1px solid var(--taskly-secondary); }
+.taskly-public-content { width:min(calc(100% - 64px),1120px); margin-inline:auto; }
+.taskly-public-hero { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); gap:48px; align-items:end; padding:64px 0 40px; }
+.taskly-public-hero h1 { font:500 clamp(54px,6vw,85px)/1.06 var(--font-schibsted),sans-serif; letter-spacing:-.055em; margin:12px 0 0; }
+.taskly-public-hero h1 em { font-family:var(--font-newsreader),Georgia,serif; font-weight:400; letter-spacing:-.035em; }
+.taskly-public-hero-copy p { font:400 21px/1.5 var(--font-newsreader),Georgia,serif; max-width:35ch; margin:0 0 24px; }
+.taskly-public-hero-copy .taskly-button,.taskly-public-closing .taskly-button { min-height:48px; gap:24px; padding-inline:16px; }
+.taskly-public-product { border-top:1px solid var(--taskly-ink); padding-top:12px; }
+.taskly-public-section-label { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.taskly-public-section-label h2 { font-size:13px; font-weight:600; }
+.taskly-public-section-label span,.taskly-public-caption { color:var(--taskly-secondary); font-size:12px; }
+.taskly-public-plates { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:16px; }
+.taskly-public-plates > * { min-width:0; }
+.taskly-public-plates .taskly-ledger { padding:20px; }
+.taskly-public-plates .taskly-ledger__figures { grid-template-columns:1fr; gap:0; }
+.taskly-public-plates .taskly-ledger__figures div { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:10px 0; border-bottom:1px solid var(--taskly-rule); }
+.taskly-public-plates .taskly-invoice-preview { padding:20px; }
+.taskly-public-caption { margin:12px 0 0; line-height:1.6; }
+.taskly-public-section { margin-top:72px; padding:24px 0 0; border-top:1px solid var(--taskly-ink); }
+.taskly-public-display { font:400 clamp(32px,4vw,52px)/1.08 var(--font-newsreader),Georgia,serif; letter-spacing:-.025em; margin:0 0 20px; }
+.taskly-public-features { display:grid; }
+.taskly-public-feature { display:grid; grid-template-columns:48px minmax(0,.9fr) minmax(0,1fr); gap:20px; align-items:baseline; padding:22px 0; border-top:1px solid var(--taskly-rule); }
+.taskly-public-feature h3,.taskly-public-perspectives h3 { font-size:17px; font-weight:600; }
+.taskly-public-feature p,.taskly-public-perspectives p,.taskly-public-pricing p,.taskly-public-closing p { color:var(--taskly-secondary); font-size:15px; line-height:1.65; max-width:60ch; }
+.taskly-public-perspectives { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+.taskly-public-perspectives article { padding:20px 0; border-top:1px solid var(--taskly-rule); }
+.taskly-public-perspectives h3 { margin-bottom:12px; }
+.taskly-public-pricing,.taskly-public-closing { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:48px; align-items:start; }
+.taskly-beta-invoice { padding:24px; background:var(--taskly-plate); border:1px solid var(--taskly-rule); }
+.taskly-beta-invoice h3 { font-size:36px; margin-bottom:24px; }
+.taskly-beta-invoice dl div,.taskly-beta-total { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:12px 0; border-top:1px solid var(--taskly-rule); }
+.taskly-beta-total { border-bottom:3px double var(--taskly-ink); }
+.taskly-beta-total strong { font-size:26px; font-weight:500; }
+.taskly-public-closing { align-items:end; padding-bottom:64px; }
+.taskly-public-closing .taskly-button { justify-self:end; }
+.taskly-public-footer { border-top:1px solid var(--taskly-rule); border-bottom:0; color:var(--taskly-secondary); font-size:12px; }
+@media(max-width:900px) {
+  .taskly-public-content,.taskly-public-header,.taskly-public-footer { width:calc(100% - 40px); }
+  .taskly-public-hero { grid-template-columns:1fr; gap:20px; padding-top:40px; }
+  .taskly-public-hero-copy p { max-width:60ch; }
+  .taskly-public-plates { grid-template-columns:1fr; }
+  .taskly-public-pricing,.taskly-public-closing { grid-template-columns:1fr; gap:24px; }
+  .taskly-public-closing .taskly-button { justify-self:start; }
+}
+@media(max-width:600px) {
+  .taskly-public-header { gap:12px; min-height:64px; }
+  .taskly-public-header nav { display:none; }
+  .taskly-public-header-actions { gap:12px; }
+  .taskly-public-hero { padding:36px 0 24px; }
+  .taskly-public-hero h1 { font-size:clamp(48px,12vw,64px); }
+  .taskly-public-hero-copy p { font-size:19px; margin-bottom:18px; }
+  .taskly-public-feature { grid-template-columns:32px minmax(0,1fr); gap:8px 12px; }
+  .taskly-public-feature p { grid-column:2; }
+  .taskly-public-perspectives { grid-template-columns:1fr; gap:8px; }
+  .taskly-public-section { margin-top:48px; }
+  .taskly-public-footer > span { display:none; }
+}
