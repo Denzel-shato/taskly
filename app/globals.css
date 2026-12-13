@@ -2549,3 +2549,75 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-client-project-row__due { grid-area:due; }
   .taskly-client-project-row__arrow { grid-area:arrow; justify-self:end; }
 }
+
+
+/* Client project detail. */
+.taskly-client-project-detail {
+  display:grid; width:min(100%,1120px); gap:18px; margin-inline:auto;
+  padding:4px 0 32px; color:var(--taskly-ink);
+}
+.taskly-client-project-detail__heading { display:grid; gap:14px; padding:2px 0 8px; }
+.taskly-client-back {
+  display:inline-flex; width:max-content; min-height:36px; align-items:center; gap:6px;
+  color:var(--taskly-secondary); font-size:12px; text-decoration:none;
+}
+.taskly-client-back:hover { color:var(--taskly-ink); text-decoration:underline; text-underline-offset:3px; }
+.taskly-client-project-detail__title-row { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; }
+.taskly-client-project-detail__title-row h1 {
+  margin:0; color:var(--taskly-ink);
+  font:400 clamp(30px,3.2vw,40px)/1.12 var(--font-newsreader),Georgia,serif;
+  letter-spacing:-.035em;
+}
+.taskly-client-message-action {
+  display:inline-flex; min-height:40px; flex:none; align-items:center; justify-content:center; gap:7px;
+  padding:0 12px; border:1px solid var(--taskly-ink); color:var(--taskly-ink);
+  font-size:11px; text-decoration:none;
+}
+.taskly-client-message-action:hover { background:var(--taskly-ink); color:var(--taskly-paper); }
+.taskly-client-project-detail__description { max-width:72ch; margin:0; color:var(--taskly-secondary); font-size:13px; line-height:1.6; }
+.taskly-client-project-detail__meta { display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--taskly-secondary); font-family:var(--font-plex),monospace; font-size:10px; }
+.taskly-client-project-detail__meta span { display:inline-flex; align-items:center; gap:6px; }
+.taskly-client-project-progress-panel { border:1px solid var(--taskly-rule); background:var(--taskly-plate); }
+.taskly-client-project-progress-panel .taskly-client-panel__header { min-height:64px; align-items:center; }
+.taskly-client-project-progress-panel .taskly-client-panel__header > strong { color:var(--taskly-ink); font-family:var(--font-plex),monospace; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
+.taskly-client-project-progress-panel__body { display:grid; gap:8px; padding:16px 17px 17px; }
+.taskly-client-project-progress-panel__track { display:block; height:5px; overflow:hidden; background:var(--taskly-rule); }
+.taskly-client-project-progress-panel__track > span { display:block; height:100%; background:var(--taskly-ink); }
+.taskly-client-project-progress-panel__labels { display:flex; justify-content:space-between; gap:10px; color:var(--taskly-secondary); font-size:10px; }
+.taskly-client-project-detail__grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); align-items:start; gap:14px; }
+.taskly-client-team-list { display:grid; list-style:none; margin:0; padding:5px 16px 12px; }
+.taskly-client-team-list li { display:flex; min-width:0; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--taskly-rule); }
+.taskly-client-team-list li:last-child { border-bottom:0; }
+.taskly-client-team-list strong { overflow:hidden; color:var(--taskly-ink); font-size:12px; font-weight:600; text-overflow:ellipsis; }
+.taskly-client-financial-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:16px; border-bottom:1px solid var(--taskly-rule); }
+.taskly-client-financial-summary > div { display:grid; min-width:0; gap:5px; }
+.taskly-client-financial-summary span { color:var(--taskly-secondary); font-size:10px; }
+.taskly-client-financial-summary strong { overflow-wrap:anywhere; color:var(--taskly-ink); font-size:15px; font-weight:500; font-variant-numeric:tabular-nums; }
+.taskly-client-invoice-list { display:grid; list-style:none; margin:0; padding:4px 16px 10px; }
+.taskly-client-invoice-list li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--taskly-rule); }
+.taskly-client-invoice-list li:last-child { border-bottom:0; }
+.taskly-client-invoice-list__identity { display:flex; min-width:0; align-items:center; gap:7px; color:var(--taskly-secondary); }
+.taskly-client-invoice-list__identity strong { overflow:hidden; color:var(--taskly-ink); font-size:11px; font-weight:600; text-overflow:ellipsis; }
+.taskly-client-invoice-list__amount { color:var(--taskly-ink); font-family:var(--font-plex),monospace; font-size:10px; white-space:nowrap; }
+.taskly-client-invoice-list__status { color:var(--taskly-secondary); font-size:10px; text-transform:capitalize; }
+.taskly-client-invoice-list__status.is-overdue { color:var(--taskly-alert); }
+.taskly-client-financial-empty { margin:0; padding:15px 16px 18px; color:var(--taskly-secondary); font-size:11px; }
+.taskly-client-project-notes { display:grid; list-style:none; margin:0; padding:4px 17px 12px; }
+.taskly-client-project-notes li { padding:13px 0; border-bottom:1px solid var(--taskly-rule); }
+.taskly-client-project-notes li:last-child { border-bottom:0; }
+.taskly-client-project-notes li > div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.taskly-client-project-notes strong { color:var(--taskly-ink); font-size:12px; font-weight:600; }
+.taskly-client-project-notes time { color:var(--taskly-secondary); font-family:var(--font-plex),monospace; font-size:10px; }
+.taskly-client-project-notes p { margin:6px 0 0; color:var(--taskly-secondary); font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+  .taskly-client-project-detail { gap:14px; padding-top:0; }
+  .taskly-client-project-detail__title-row { align-items:flex-start; flex-direction:column; }
+  .taskly-client-project-detail__title-row h1 { font-size:32px; }
+  .taskly-client-detail__meta { gap:8px 12px; }
+  .taskly-client-project-detail__grid { grid-template-columns:minmax(0,1fr); }
+  .taskly-client-financial-summary { gap:12px; padding:14px; }
+  .taskly-client-invoice-list { padding-inline:13px; }
+  .taskly-client-invoice-list li { grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; }
+  .taskly-client-invoice-list__status { grid-column:1; }
+  .taskly-client-invoice-list__amount { grid-column:2; grid-row:1/3; }
+}
