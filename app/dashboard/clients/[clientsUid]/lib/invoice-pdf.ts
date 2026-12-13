@@ -12,6 +12,7 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { formatCurrency, formatDate } from "./format";
+import { lineTotal, total as invoiceTotal } from "./money";
 import type { Invoice } from "../types/client";
 import type { AgencyBranding } from "../types/agency";
 
@@ -159,7 +160,10 @@ export async function generateInvoicePdf(
       item.description,
       String(item.quantity),
       formatCurrency(item.unitPrice, invoice.currency),
-      formatCurrency(item.quantity * item.unitPrice, invoice.currency),
+      formatCurrency(
+        lineTotal(item.quantity, item.unitPrice, invoice.currency),
+        invoice.currency
+      ),
     ]),
     styles: { font: "helvetica", fontSize: 10, textColor: INK, cellPadding: 8 },
     headStyles: {
@@ -191,7 +195,11 @@ export async function generateInvoicePdf(
   doc.setTextColor(INK);
   doc.text("Total", pageWidth - marginX - 200, cursorY);
   doc.text(
-    formatCurrency(invoice.amount, invoice.currency),
+    // Recomputed from the printed lines so the document always adds up.
+    formatCurrency(
+      invoiceTotal(invoice.lineItems, invoice.currency),
+      invoice.currency
+    ),
     pageWidth - marginX,
     cursorY,
     { align: "right" }

@@ -1,5 +1,10 @@
+import { formatMoney } from "./money";
+
+// Shows the currency's full minor unit ($2,430.50). This used to pass
+// maximumFractionDigits: 0, which printed $2,431 on invoices and let a
+// 4 x $98.50 line read as 4 x $99 = $394.
 export function formatCurrency(amount: number, currency = "USD"): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  return formatMoney(amount, currency);
 }
 
 export function formatDate(date?: Date): string {

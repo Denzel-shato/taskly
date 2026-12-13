@@ -29,6 +29,7 @@ import {
 } from "./ui/Table";
 import { EmptyState } from "./EmptyState";
 import { formatCurrency, formatDate } from "../lib/format";
+import { describeSendError } from "../lib/invoice-delivery";
 import {
   getInvoiceDisplayStatus,
   type InvoiceDisplayStatus,
@@ -76,6 +77,7 @@ export function ClientInvoicesTable({
     InvoiceDisplayStatus | "all"
   >("all");
   const [pendingActionUid, setPendingActionUid] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const visibleInvoices = useMemo(() => {
     return invoices
@@ -89,8 +91,12 @@ export function ClientInvoicesTable({
 
   async function handleSend(invoice: Invoice) {
     setPendingActionUid(invoice.uid);
+    setActionError(null);
     try {
       await onSendInvoice?.(invoice);
+    } catch (err) {
+      console.error("[ClientInvoicesTable] onSendInvoice failed:", err);
+      setActionError(describeSendError(err));
     } finally {
       setPendingActionUid(null);
     }
@@ -107,6 +113,11 @@ export function ClientInvoicesTable({
 
   return (
     <div className="space-y-4 pt-4">
+      {actionError ? (
+        <p role="alert" className="text-sm text-danger">
+          {actionError}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <Search

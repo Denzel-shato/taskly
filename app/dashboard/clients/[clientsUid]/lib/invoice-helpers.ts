@@ -5,6 +5,7 @@
 // scheduled job flipping statuses at midnight.
 
 import type { Invoice, InvoiceStatus } from "../types/client";
+import { total as moneyTotal } from "./money";
 
 export type InvoiceDisplayStatus = InvoiceStatus | "overdue";
 
@@ -19,11 +20,11 @@ export function getInvoiceDisplayStatus(
   return isInvoiceOverdue(invoice) ? "overdue" : invoice.status;
 }
 
+/** Exact total: each line is rounded to the currency's minor unit, then
+ *  summed in integer minor units (see lib/money.ts). */
 export function calculateInvoiceTotal(
-  lineItems: Array<{ quantity: number; unitPrice: number }>
+  lineItems: Array<{ quantity: number; unitPrice: number }>,
+  currency = "USD"
 ): number {
-  return lineItems.reduce(
-    (sum, item) => sum + item.quantity * item.unitPrice,
-    0
-  );
+  return moneyTotal(lineItems, currency);
 }

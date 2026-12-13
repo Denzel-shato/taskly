@@ -28,8 +28,13 @@ import {
   addDoc,
   updateDoc,
   doc,
+  getDocs,
+  limit,
+  query,
   serverTimestamp,
   setDoc,
+  where,
+  type Timestamp,
 } from "firebase/firestore";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { db, storage } from "../../../../lib/firebase/client";
@@ -93,13 +98,22 @@ async function uploadMessageAttachments(
   return attachments;
 }
 
+export interface SendMessageOptions {
+  /** Fixes the message document id. Messages are create-only, so a second
+   *  create with the same id is refused by the database. */
+  messageId?: string;
+  /** Extra top-level fields stored on the message (e.g. invoice linkage). */
+  extraFields?: Record<string, unknown>;
+}
+
 export async function sendMessage(
   input: CreateMessageInput,
   agencyId: string,
   sender: MessageSender,
   files: File[] = [],
   onUploadProgress?: (percent: number) => void,
-  senderType: MessageSenderType = "agency"
+  senderType: MessageSenderType = "agency",
+  options: SendMessageOptions = {}
 ): Promise<ClientMessage> {
   // Generate the doc ID up front so uploadMessageAttachments can key the
   // storage path off it, and the message can be created ONCE with its real
@@ -108,7 +122,9 @@ export async function sendMessage(
   // flow was guaranteed to fail on every attachment: the update step had
   // no rule path at all, not a permissions gap to patch, a boundary that
   // was working exactly as intended.
-  const messageRef = doc(collection(db, "messages"));
+  const messageRef = options.messageId
+    ? doc(db, "messages", options.messageId)
+    : doc(collection(db, "messages"));
 
   let attachments: MessageAttachment[] = [];
   if (files.length > 0) {
@@ -131,6 +147,7 @@ export async function sendMessage(
     content: input.content,
     attachments,
     createdAt: serverTimestamp(),
+    ...(options.extraFields ?? {}),
   });
 
   return {
@@ -146,4 +163,37 @@ export async function sendMessage(
     attachments,
     createdAt: new Date(),
   };
+}
+
+/** Deterministic message id for an invoice's delivery message. */
+export function invoiceMessageId(invoiceUid: string): string {
+  return `invoice_${invoiceUid}`;
+}
+
+/**
+ * Looks for the message that already delivered this invoice. Used to make
+ * "send" safe to retry: if the PDF was delivered but the status update
+ * failed, the retry finds this message and only finishes the status change.
+ * Queried by field (not getDoc by id) because the security rules evaluate
+ * resource.data, which does not exist for a missing document.
+ */
+export async function findInvoiceDeliveryMessage(
+  agencyId: string,
+  clientId: string,
+  invoiceUid: string
+): Promise<{ messageId: string; issuedDate: Date } | null> {
+  const snap = await getDocs(
+    query(
+      collection(db, "messages"),
+      where("agencyId", "==", agencyId),
+      where("clientId", "==", clientId),
+      where("invoiceUid", "==", invoiceUid),
+      limit(1)
+    )
+  );
+  if (snap.empty) return null;
+  const hit = snap.docs[0];
+  const issued = hit.get("invoiceIssuedAt") as Timestamp | undefined;
+  if (!issued) return null;
+  return { messageId: hit.id, issuedDate: issued.toDate() };
 }

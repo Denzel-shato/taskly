@@ -16,6 +16,7 @@ import {
 import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
 import { markInvoiceAsPaid } from "../../../clients/[clientsUid]/lib/invoice-mutations";
 import { sendInvoiceViaChat } from "../lib/send-invoice-via-chat";
+import { describeSendError } from "../../../clients/[clientsUid]/lib/invoice-delivery";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
 import type { InvoiceClientRef } from "../../../clients/[clientsUid]/types/invoice";
 
@@ -49,7 +50,7 @@ export function InvoiceActionsCard({
       onUpdated(updated);
     } catch (err) {
       console.error("[InvoiceActionsCard] sendInvoiceViaChat failed:", err);
-      setError("Couldn't send this invoice. Please try again.");
+      setError(describeSendError(err));
     } finally {
       setPending(false);
     }

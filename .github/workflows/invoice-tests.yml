@@ -1,0 +1,34 @@
+name: invoice-tests
+
+on:
+  pull_request:
+  push:
+    branches: [fix/invoice-reliability]
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run samples:pdf
+      - uses: actions/upload-artifact@v4
+        with: { name: invoice-pdf-samples, path: docs/engineering/evidence/pdf/after }
+
+  rules:
+    # Firebase Emulator Suite only: fictional data under the demo-taskly project
+    # id, no credentials, no connection to taskly0 or any hosted project.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npx --yes firebase-tools@latest --version
+      - run: npx --yes firebase-tools@latest emulators:exec --config tests/rules/firebase.test.json --only firestore --project demo-taskly "npx vitest run --config vitest.rules.config.ts"

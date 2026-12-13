@@ -78,17 +78,31 @@ export async function createInvoice(
   };
 }
 
-export async function sendInvoice(invoice: Invoice): Promise<Invoice> {
+/**
+ * Commits the draft -> sent transition. `issuedDate` is passed in (rather
+ * than stamped with serverTimestamp) so the date stored on the invoice is
+ * exactly the date printed on the PDF that was delivered. The Firestore
+ * rule for this branch only allows draft -> sent with
+ * status/issuedDate/updatedAt changing, so a second call on an already-sent
+ * invoice is rejected by the database as well as by the delivery guard.
+ *
+ * Do not call this directly from UI code: use deliverInvoice()
+ * (lib/invoice-delivery.ts), which delivers first and commits second.
+ */
+export async function sendInvoice(
+  invoice: Invoice,
+  issuedDate: Date = new Date()
+): Promise<Invoice> {
   await updateDoc(doc(db, "invoices", invoice.uid), {
     status: "sent",
-    issuedDate: serverTimestamp(),
+    issuedDate: Timestamp.fromDate(issuedDate),
     updatedAt: serverTimestamp(),
   });
 
   return {
     ...invoice,
     status: "sent",
-    issuedDate: new Date(),
+    issuedDate,
   };
 }
 
