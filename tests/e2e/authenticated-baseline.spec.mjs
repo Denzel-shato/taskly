@@ -249,7 +249,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     const message = "I’ve reviewed the proofs and will send feedback shortly.";
     await page.getByRole("textbox", { name: "Write a message" }).fill(message);
     await page.getByRole("button", { name: "Send message" }).click();
-    const sentBubble = page.locator(".taskly-chat-view__bubble.is-client").filter({ hasText: message });
+    const sentBubble = page.locator(".taskly-chat-view__bubble.is-own").filter({ hasText: message });
     await expect(sentBubble).toBeVisible({ timeout: 20_000 });
     const sentRow = page.locator(".taskly-chat-view__row").filter({ has: sentBubble });
     await expect(sentRow).toHaveClass(/flex-row-reverse/);
