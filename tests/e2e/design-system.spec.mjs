@@ -12,7 +12,7 @@ const viewports = [
 test.describe("Taskly Phase 3 design-system gallery", () => {
   for (const viewport of viewports) {
     for (const theme of themes) {
-      test(\`\${viewport.name} / \${theme} / responsive visual and accessibility check\`, async ({
+      test(`${viewport.name} / ${theme} / responsive visual and accessibility check`, async ({
         page,
       }) => {
         await page.setViewportSize({
@@ -62,7 +62,7 @@ test.describe("Taskly Phase 3 design-system gallery", () => {
         await page.screenshot({
           path: join(
             "artifacts/visual-baselines/design-system",
-            \`\${viewport.name}-\${viewport.width}x\${viewport.height}-\${theme}.png\`,
+            `${viewport.name}-${viewport.width}x${viewport.height}-${theme}.png`,
           ),
           fullPage: true,
           animations: "disabled",

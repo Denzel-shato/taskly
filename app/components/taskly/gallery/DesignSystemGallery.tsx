@@ -52,8 +52,8 @@ interface InvoiceRow {
 
 const invoiceRows: InvoiceRow[] = [
   { id: "inv-1004", invoice: "INV-1004", issued: "25 Nov 2026", amount: 2430.5, status: "overdue" },
-  { id: "inv-1008", invoice: "INV-1008", issued: "13 Dec 2026", amount: 1800, status: "sent" },
-  { id: "inv-1009", invoice: "INV-1009", issued: "13 Dec 2026", amount: 950, status: "paid" },
+  { id: "inv-1005", invoice: "INV-1005", issued: "7 Dec 2026", amount: 1800, status: "sent" },
+  { id: "inv-1002", invoice: "INV-1002", issued: "22 Oct 2026", amount: 3200, status: "paid" },
 ];
 
 export function DesignSystemGallery() {
@@ -67,13 +67,13 @@ export function DesignSystemGallery() {
       navGroups={navGroups}
       mobileItems={mobileItems}
       sectionTabs={[
-        { label: "Overview", href: "#overview" },
-        { label: "Invoices", href: "#invoice-heading", count: 3 },
-        { label: "Projects", href: "#ledger-heading" },
-        { label: "Files", href: "#type-heading", count: 4 },
+        { label: "Controls", href: "#primitives-heading" },
+        { label: "Account", href: "#overview" },
+        { label: "Invoice", href: "#invoice-heading" },
+        { label: "Tables", href: "#table-heading", count: 3 },
       ]}
       activeSectionHref="#overview"
-      user={{ name: "Tariro Moyo", email: "tariro@northstar.example", initials: "TM" }}
+      user={{ name: "Tariro Moyo", email: "accounts@fieldmargin.example", initials: "TM" }}
       actions={
         <Link className="taskly-button taskly-button--primary taskly-button--compact" href="/dashboard/clients">
           View clients
@@ -151,7 +151,7 @@ export function DesignSystemGallery() {
             <div className="taskly-ledger__header">
               <div>
                 <p className="taskly-eyebrow">Account ledger</p>
-                <h3>Harbourline Goods</h3>
+                <h3>Harbourline Foods</h3>
               </div>
               <StatusTag status="active" />
             </div>
@@ -200,7 +200,7 @@ export function DesignSystemGallery() {
           <div className="taskly-invoice-preview">
             <div className="taskly-invoice-preview__top">
               <div>
-                <p className="taskly-eyebrow">Northstar Studio</p>
+                <p className="taskly-eyebrow">Field & Margin Studio</p>
                 <h3 className="taskly-display">Invoice</h3>
               </div>
               <div className="taskly-invoice-preview__number">
@@ -209,13 +209,21 @@ export function DesignSystemGallery() {
               </div>
             </div>
             <div className="taskly-invoice-preview__meta">
-              <div><span>Bill to</span><strong>Harbourline Goods</strong></div>
+              <div><span>Bill to</span><strong>Harbourline Foods</strong></div>
               <div><span>Issued</span><strong>25 Nov 2026</strong></div>
               <div><span>Due</span><strong>9 Dec 2026</strong></div>
             </div>
             <div className="taskly-invoice-preview__line">
-              <span>Website design and implementation</span>
-              <span>1 × <MoneyValue amount={2430.5} /></span>
+              <span>Packaging design, second round</span>
+              <span>1 × <MoneyValue amount={1600} /></span>
+            </div>
+            <div className="taskly-invoice-preview__line">
+              <span>Printed proofs</span>
+              <span>3 × <MoneyValue amount={145.5} /></span>
+            </div>
+            <div className="taskly-invoice-preview__line">
+              <span>Art direction, per hour</span>
+              <span>4 × <MoneyValue amount={98.5} /></span>
             </div>
             <div className="taskly-invoice-preview__total">
               <span>Total due, USD</span>

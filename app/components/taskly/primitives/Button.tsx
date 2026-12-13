@@ -18,7 +18,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={\`taskly-button taskly-button--\${variant} taskly-button--\${size} \${className}\`.trim()}
+      className={`taskly-button taskly-button--${variant} taskly-button--${size} ${className}`.trim()}
       {...props}
     />
   );

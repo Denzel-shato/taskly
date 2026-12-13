@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
@@ -16,13 +16,12 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return items;
     return items.filter((item) =>
-      \`\${item.label} \${item.group ?? ""} \${item.description ?? ""}\`
+      `${item.label} ${item.group ?? ""} ${item.description ?? ""}`
         .toLowerCase()
         .includes(term),
     );
@@ -39,18 +38,18 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-    else setQuery("");
-  }, [open]);
+  function changeOpen(next: boolean) {
+    setOpen(next);
+    if (!next) setQuery("");
+  }
 
   function goTo(href: string) {
-    setOpen(false);
+    changeOpen(false);
     router.push(href);
   }
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={open} onOpenChange={changeOpen}>
       <DialogPrimitive.Trigger asChild>
         <button
           type="button"
@@ -75,7 +74,6 @@ export function CommandBar({ items }: { items: CommandBarItem[] }) {
           <div className="taskly-command-input-row">
             <Search size={18} aria-hidden="true" />
             <input
-              ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {

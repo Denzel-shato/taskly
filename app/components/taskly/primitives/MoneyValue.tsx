@@ -19,7 +19,7 @@ export function MoneyValue({
   }).formatToParts(amount);
 
   return (
-    <span className={\`taskly-money \${className}\`.trim()}>
+    <span className={`taskly-money ${className}`.trim()}>
       {parts.map((part, index) =>
         part.type === "integer" || part.type === "fraction" ? (
           <span className="taskly-tabular-digits" key={index}>

@@ -30,7 +30,7 @@ export interface AppShellProps {
 }
 
 function isActive(href: string, activeHref: string) {
-  return activeHref === href || activeHref.startsWith(\`\${href}/\`);
+  return activeHref === href || (href !== "/dashboard" && activeHref.startsWith(`${href}/`));
 }
 
 function Brand() {
@@ -76,7 +76,7 @@ export function AppShell({
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className={\`taskly-nav-link \${isActive(item.href, activeHref) ? "is-active" : ""}\`}
+                        className={`taskly-nav-link ${isActive(item.href, activeHref) ? "is-active" : ""}`}
                         aria-current={isActive(item.href, activeHref) ? "page" : undefined}
                       >
                         <span className="taskly-nav-link__icon" aria-hidden="true">{item.icon}</span>
@@ -90,7 +90,7 @@ export function AppShell({
           </nav>
           <div className="taskly-sidebar-user">
             <span className="taskly-avatar" aria-hidden="true">
-              {user.initials ?? user.name.split(/\\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
+              {user.initials ?? user.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
             </span>
             <span className="taskly-sidebar-user__copy">
               <strong>{user.name}</strong>
@@ -131,7 +131,7 @@ export function AppShell({
               <Link
                 href={item.href}
                 key={item.href}
-                className={\`taskly-mobile-nav__item \${isActive(item.href, activeHref) ? "is-active" : ""}\`}
+                className={`taskly-mobile-nav__item ${isActive(item.href, activeHref) ? "is-active" : ""}`}
                 aria-current={isActive(item.href, activeHref) ? "page" : undefined}
               >
                 <span aria-hidden="true">{item.icon}</span>

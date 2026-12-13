@@ -29,7 +29,7 @@ export function StatusTag({
   label?: string;
 }) {
   return (
-    <span className={\`taskly-status-tag taskly-status-tag--\${status}\`}>
+    <span className={`taskly-status-tag taskly-status-tag--${status}`}>
       <span className="taskly-status-tag__marker" aria-hidden="true" />
       {label ?? labels[status]}
     </span>

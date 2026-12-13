@@ -17,7 +17,7 @@ export function TextField({
 }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
-  const messageId = \`\${inputId}-message\`;
+  const messageId = `${inputId}-message`;
   const describedBy = [ariaDescribedBy, hint || error ? messageId : undefined]
     .filter(Boolean)
     .join(" ") || undefined;
@@ -28,11 +28,11 @@ export function TextField({
         {label}
       </label>
       <input
+        {...inputProps}
         id={inputId}
-        className={\`taskly-field__input \${error ? "taskly-field__input--error" : ""} \${className}\`.trim()}
+        className={`taskly-field__input ${error ? "taskly-field__input--error" : ""} ${className}`.trim()}
         aria-invalid={error ? true : inputProps["aria-invalid"]}
         aria-describedby={describedBy}
-        {...inputProps}
       />
       {(hint || error) && (
         <p
