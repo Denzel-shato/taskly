@@ -101,35 +101,63 @@ if (
   );
 }
 
-function emulatorHost(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) {
+function emulatorHost(name: string, value: string | undefined): string {
+  const host = value?.trim();
+  if (!host) {
     throw new Error(`Missing emulator host environment variable: ${name}`);
   }
-  return value;
+  return host;
 }
 
-function emulatorPort(name: string, fallback: number): number {
-  const value = Number(process.env[name] ?? fallback);
-  if (!Number.isInteger(value) || value < 1 || value > 65535) {
+function emulatorPort(
+  name: string,
+  value: string | undefined,
+  fallback: number,
+): number {
+  const port = Number(value ?? fallback);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`Invalid emulator port in ${name}`);
   }
-  return value;
+  return port;
 }
 
+// Use direct NEXT_PUBLIC_* references here. Next.js statically replaces
+// direct property access in the browser bundle; dynamic process.env[name]
+// lookups are not inlined and would be undefined at runtime.
 const emulatorEndpoints = useFirebaseEmulators
   ? {
       auth: {
-        host: emulatorHost("NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST"),
-        port: emulatorPort("NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT", 9099),
+        host: emulatorHost(
+          "NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST",
+          process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST,
+        ),
+        port: emulatorPort(
+          "NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT",
+          process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT,
+          9099,
+        ),
       },
       firestore: {
-        host: emulatorHost("NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_HOST"),
-        port: emulatorPort("NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT", 8080),
+        host: emulatorHost(
+          "NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_HOST",
+          process.env.NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_HOST,
+        ),
+        port: emulatorPort(
+          "NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT",
+          process.env.NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT,
+          8080,
+        ),
       },
       storage: {
-        host: emulatorHost("NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_HOST"),
-        port: emulatorPort("NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_PORT", 9199),
+        host: emulatorHost(
+          "NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_HOST",
+          process.env.NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_HOST,
+        ),
+        port: emulatorPort(
+          "NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_PORT",
+          process.env.NEXT_PUBLIC_FIREBASE_STORAGE_EMULATOR_PORT,
+          9199,
+        ),
       },
     }
   : null;
