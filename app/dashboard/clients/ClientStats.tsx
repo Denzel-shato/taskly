@@ -60,10 +60,10 @@ function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
       onAnimationComplete={() => setVisible(true)}
-      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm shadow-black/5 backdrop-blur-xl"
+      className="taskly-agency-client-stat rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm shadow-black/5 backdrop-blur-xl"
     >
       <div className="flex items-start justify-between">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--muted)]">
+        <div className="taskly-agency-client-stat__icon flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--muted)]">
           <Icon className="h-[17px] w-[17px] text-[var(--muted-foreground)]" />
         </div>
         <span
@@ -77,10 +77,10 @@ function StatCard({
         </span>
       </div>
 
-      <p className="mt-4 text-[26px] font-semibold tracking-tight text-[var(--foreground)]">
+      <p className="taskly-agency-client-stat__value mt-4 text-[26px] font-semibold tracking-tight text-[var(--foreground)]">
         {display}
       </p>
-      <p className="mt-0.5 text-[12.5px] text-[var(--muted-foreground)]">{label}</p>
+      <p className="taskly-agency-client-stat__label mt-0.5 text-[12.5px] text-[var(--muted-foreground)]">{label}</p>
     </motion.div>
   );
 }
@@ -155,7 +155,7 @@ export default function ClientStats({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <div className="taskly-agency-client-stats grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       {stats.map((s) => (
         <StatCard key={s.label} {...s} />
       ))}

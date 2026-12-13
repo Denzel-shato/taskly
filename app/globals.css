@@ -1794,3 +1794,20 @@ body {
   .taskly-public-section { margin-top:48px; }
   .taskly-public-footer > span { display:none; }
 }
+
+.taskly-agency-project-cards { display:grid; gap:10px; }
+.taskly-agency-project-card {
+  display:grid; gap:14px; padding:15px; border:1px solid var(--taskly-rule);
+  background:var(--taskly-plate); color:var(--taskly-ink); text-decoration:none;
+}
+.taskly-agency-project-card:focus-visible { outline:2px solid var(--taskly-focus-ring); outline-offset:3px; }
+.taskly-agency-project-card__heading { display:flex; justify-content:space-between; gap:12px; }
+.taskly-agency-project-card__heading > div { display:grid; min-width:0; gap:4px; }
+.taskly-agency-project-card__heading strong { font-size:14px; font-weight:600; }
+.taskly-agency-project-card__heading span { color:var(--taskly-secondary); font-size:11px; }
+.taskly-agency-project-card__arrow { color:var(--taskly-secondary); }
+.taskly-agency-project-card__tags { display:flex; flex-wrap:wrap; gap:6px; }
+.taskly-agency-project-card__progress { display:flex; align-items:center; gap:10px; }
+.taskly-agency-project-card__progress > div:first-child { display:flex; justify-content:space-between; gap:8px; min-width:90px; color:var(--taskly-secondary); font-size:10px; }
+.taskly-agency-project-card__progress > div:first-child strong { color:var(--taskly-ink); font-variant-numeric:tabular-nums; }
+.taskly-agency-project-card__due { color:var(--taskly-secondary); font-family:var(--font-plex),monospace; font-size:10px; }

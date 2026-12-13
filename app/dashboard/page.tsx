@@ -54,6 +54,7 @@ import {
 } from "./calendar/lib/get-calendar-events";
 import { getMyClientRelationships } from "./clients/[clientsUid]/lib/get-my-client-relationship";
 import UpcomingDeadlinesCard from "./UpcomingDeadlinesCard";
+import AgencyDashboardView from "./AgencyDashboardView";
 
 const statIcons = [Users, FolderKanban, Wallet, Receipt];
 
@@ -187,6 +188,16 @@ export default function DashboardPage() {
       cancelled = true;
     };
   }, [profile?.uid, profile?.accountType]);
+
+  if (profile?.accountType === "agency") {
+    return (
+      <AgencyDashboardView
+        profile={profile}
+        overview={overview}
+        loading={overviewLoading}
+      />
+    );
+  }
 
   return (
     <DashboardLayout pageTitle="Dashboard" breadcrumb={["Home", "Dashboard"]}>

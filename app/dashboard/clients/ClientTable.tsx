@@ -106,11 +106,11 @@ export default function ClientTable({ clients }: ClientTableProps) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] backdrop-blur-xl"
+      className="taskly-agency-client-table-wrap overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] backdrop-blur-xl"
     >
       {/* Desktop table */}
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full">
+      <div className="taskly-agency-client-table-scroll hidden overflow-x-auto md:block">
+        <table className="taskly-agency-client-table w-full">
           <thead>
             <tr className="border-b border-[var(--border)] text-left text-[11.5px] uppercase tracking-wide text-[var(--muted-foreground)]">
               <th className="px-5 py-3.5 font-medium">Client</th>
@@ -197,7 +197,7 @@ export default function ClientTable({ clients }: ClientTableProps) {
       </div>
 
       {/* Mobile cards */}
-      <div className="divide-y divide-[var(--border)] md:hidden">
+      <div className="taskly-agency-mobile-client-list divide-y divide-[var(--border)] md:hidden">
         {clients.map((client, i) => (
           <motion.div
             key={client.id}

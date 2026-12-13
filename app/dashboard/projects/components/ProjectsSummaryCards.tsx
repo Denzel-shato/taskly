@@ -16,7 +16,7 @@ interface KpiCardProps {
 
 function KpiCard({ icon: Icon, label, value }: KpiCardProps) {
   return (
-    <Card>
+    <Card className="taskly-agency-project-stat">
       <CardContent className="flex items-start justify-between gap-3 p-4">
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">{label}</p>
@@ -52,7 +52,7 @@ export function ProjectsSummaryCards({ projects }: ProjectsSummaryCardsProps) {
   const overdue = projects.filter(isOverdue).length;
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="taskly-agency-project-stats grid grid-cols-2 gap-4 sm:grid-cols-4">
       <KpiCard
         icon={FolderKanban}
         label="Total Projects"

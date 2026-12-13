@@ -69,7 +69,7 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          className="taskly-agency-modal-overlay fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={onClose}
         >
           <motion.div
@@ -78,18 +78,22 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-2xl shadow-black/20 backdrop-blur-xl dark:shadow-black/40"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-client-title"
+            className="taskly-agency-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-2xl shadow-black/20 backdrop-blur-xl dark:shadow-black/40"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-             <TasklyLogo/>
+             <div><TasklyLogo/><h2 id="add-client-title" className="mt-3 text-lg font-semibold">Add a client</h2></div>
                 <p className="mt-2 text-[12.5px] text-[var(--muted-foreground)]">
                   Add a new client to your workspace.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={onClose}
+                aria-label="Close add client dialog"
+                onClick={onClose>
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
               >
                 <X className="h-4 w-4" />
@@ -98,10 +102,11 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
 
             <form onSubmit={submit} className="mt-5 space-y-4">
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
+                <label htmlFor="client-name" className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
                   Client Name <span className="text-rose-500">*</span>
                 </label>
                 <input
+                  id="client-name"
                   {...register("name")}
                   type="text"
                   autoFocus
@@ -116,10 +121,11 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
+                <label htmlFor="client-company" className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
                   Company Name
                 </label>
                 <input
+                  id="client-company"
                   {...register("company")}
                   type="text"
                   placeholder="e.g. Meridian Studio"
@@ -134,10 +140,11 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
+                  <label htmlFor="client-email" className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
                     Email
                   </label>
                   <input
+                    id="client-email"
                     {...register("email")}
                     type="email"
                     placeholder="client@company.com"
@@ -151,10 +158,11 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
+                  <label htmlFor="client-phone" className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
                     Phone Number
                   </label>
                   <input
+                    id="client-phone"
                     {...register("phone")}
                     type="tel"
                     placeholder="+1 (415) 820-3341"
@@ -169,10 +177,11 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
+                <label htmlFor="client-address" className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
                   Address
                 </label>
                 <input
+                  id="client-address"
                   {...register("address")}
                   type="text"
                   placeholder="123 Market St, San Francisco, CA"
@@ -186,10 +195,11 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
+                <label htmlFor="client-notes" className="mb-1.5 block text-[12.5px] font-medium text-[var(--foreground)]">
                   Notes
                 </label>
                 <textarea
+                  id="client-notes"
                   {...register("notes")}
                   rows={3}
                   placeholder="Any additional context about this client..."

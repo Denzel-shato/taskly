@@ -36,29 +36,31 @@ export default function ClientSearch({
   onSort,
 }: ClientSearchProps) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="taskly-agency-client-search flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       {/* Search */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-[var(--muted-foreground)] transition-colors focus-within:border-blue-500/40 focus-within:bg-[var(--muted)] sm:max-w-xs">
+      <div className="taskly-agency-search-field flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-[var(--muted-foreground)] transition-colors sm:max-w-xs">
         <Search className="h-[15px] w-[15px] shrink-0" />
         <input
           type="text"
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder="Search clients..."
-          className="w-full bg-transparent text-[13px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none"
+          aria-label="Search clients"
+          className="taskly-agency-search-input w-full bg-transparent text-[13px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none"
         />
       </div>
 
       <div className="flex items-center gap-2.5">
         {/* Status filter pills */}
-        <div className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1">
+        <div className="taskly-agency-filter-group flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1">
           {statuses.map((s) => (
             <button
               key={s.value}
               onClick={() => onStatusFilter(s.value)}
-              className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              aria-pressed={statusFilter === s.value}
+              className={`taskly-agency-filter-pill rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
                 statusFilter === s.value
-                  ? "bg-[var(--muted)] text-[var(--foreground)]"
+                  ? "is-active bg-[var(--muted)] text-[var(--foreground)]"
                   : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               }`}
             >
@@ -68,9 +70,10 @@ export default function ClientSearch({
         </div>
 
         {/* Sort */}
-        <div className="relative flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5">
+        <div className="taskly-agency-sort relative flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5">
           <ArrowUpDown className="h-[13px] w-[13px] shrink-0 text-[var(--muted-foreground)]" />
           <select
+            aria-label="Sort clients"
             value={sort}
             onChange={(e) => onSort(e.target.value)}
             className="appearance-none bg-transparent text-[12.5px] text-[var(--foreground)] focus:outline-none"
