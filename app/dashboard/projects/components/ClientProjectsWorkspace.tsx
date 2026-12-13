@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, FolderKanban, Search } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CheckCircle2, FolderKanban, Search } from "lucide-react";
 import type { ProjectListItem, ProjectStatus } from "../../clients/[clientsUid]/types/project";
 
 type StatusFilter = ProjectStatus | "all";
@@ -123,7 +123,7 @@ export function ClientProjectsWorkspace({ projects }: { projects: ProjectListIte
             </div>
             {visible.map(project => (
               <Link href={"/dashboard/projects/" + project.uid} className="taskly-client-project-row" key={project.uid}>
-                <span className="taskly-client-project-row__name"><strong>{project.name}</strong><small>{project.description || "Project workspace"}</small></span>
+                <span className="taskly-client-project-row__name"><strong>{project.name}</strong></span>
                 <span className={"taskly-client-project-row__status is-" + project.status}>{statusLabel(project.status)}</span>
                 <ProjectProgress project={project} />
                 <span className={"taskly-client-project-row__due" + (isOverdue(project) ? " is-overdue" : "")}>
