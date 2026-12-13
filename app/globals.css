@@ -2613,7 +2613,7 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-client-project-detail { gap:14px; padding-top:0; }
   .taskly-client-project-detail__title-row { align-items:flex-start; flex-direction:column; }
   .taskly-client-project-detail__title-row h1 { font-size:32px; }
-  .taskly-client-detail__meta { gap:8px 12px; }
+  .taskly-client-project-detail__meta { gap:8px 12px; }
   .taskly-client-project-detail__grid { grid-template-columns:minmax(0,1fr); }
   .taskly-client-financial-summary { gap:12px; padding:14px; }
   .taskly-client-invoice-list { padding-inline:13px; }
