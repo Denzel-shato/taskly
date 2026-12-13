@@ -1835,3 +1835,255 @@ body {
   .taskly-agency-filter-group { flex:1 1 auto; flex-wrap:wrap; }
   .taskly-agency-sort { flex:0 1 auto; }
 }
+
+
+/* Phase 5 agency list surfaces — shared by clients and projects. */
+.taskly-agency-list-page {
+  width:min(100%,1120px); margin-inline:auto; padding:8px 0 32px;
+  color:var(--taskly-ink);
+}
+.taskly-agency-list-container { width:min(100%,1120px); margin-inline:auto; }
+.taskly-agency-list-header {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:20px;
+  margin-bottom:25px;
+}
+.taskly-agency-list-header h1 {
+  margin:0; color:var(--taskly-ink);
+  font:400 clamp(30px,3.2vw,36px)/1.12 var(--font-newsreader),Georgia,serif;
+  letter-spacing:-.035em;
+}
+.taskly-agency-list-header > div > p:last-child {
+  margin:9px 0 0; max-width:58ch; color:var(--taskly-secondary);
+  font-size:14px; line-height:1.6;
+}
+.taskly-agency-list-header .taskly-eyebrow { margin-bottom:8px; }
+.taskly-agency-primary-action {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; padding:0 15px; border:1px solid var(--taskly-ink)!important;
+  border-radius:2px!important; background:var(--taskly-ink)!important;
+  color:var(--taskly-paper)!important; box-shadow:none!important;
+  font-size:12px; font-weight:600; cursor:pointer;
+}
+.taskly-agency-primary-action:hover { opacity:.88; }
+.taskly-agency-client-stats,.taskly-agency-project-stats {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
+}
+.taskly-agency-client-stat,.taskly-agency-project-stat {
+  min-width:0; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important;
+  box-shadow:none!important; backdrop-filter:none!important;
+}
+.taskly-agency-client-stat { padding:15px 16px!important; }
+.taskly-agency-client-stat__icon,.taskly-agency-project-stat > div > div:last-child {
+  display:flex; width:30px!important; height:30px!important; align-items:center;
+  justify-content:center; border:1px solid var(--taskly-rule);
+  border-radius:2px!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-secondary)!important;
+}
+.taskly-agency-client-stat__icon svg,.taskly-agency-project-stat svg { color:var(--taskly-secondary)!important; }
+.taskly-agency-client-stat__value,.taskly-agency-project-stat p.text-2xl {
+  margin-top:12px!important; color:var(--taskly-ink)!important;
+  font-size:26px!important; font-weight:500!important; letter-spacing:-.035em!important;
+  font-variant-numeric:tabular-nums;
+}
+.taskly-agency-client-stat__label,.taskly-agency-project-stat p.text-sm {
+  margin-top:2px!important; color:var(--taskly-secondary)!important; font-size:11px!important;
+}
+.taskly-agency-client-stat > div:first-child > span:last-child {
+  border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
+  background:var(--taskly-paper)!important; padding:4px 6px!important;
+  color:var(--taskly-secondary)!important; font-size:9px!important; font-weight:500!important;
+}
+.taskly-agency-client-search,.taskly-agency-project-controls {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 0; border-top:1px solid var(--taskly-rule);
+}
+.taskly-agency-search-field,.taskly-agency-sort {
+  min-height:42px; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important;
+}
+.taskly-agency-search-field { padding-inline:12px!important; }
+.taskly-agency-search-field:focus-within { outline:2px solid var(--taskly-focus-ring); outline-offset:2px; }
+.taskly-agency-search-input { color:var(--taskly-ink)!important; font-size:13px!important; }
+.taskly-agency-filter-row { min-width:0; flex-wrap:wrap; }
+.taskly-agency-filter-group {
+  display:flex; flex-wrap:wrap; align-items:center; gap:2px;
+  min-width:0; max-width:100%; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important; padding:3px!important;
+}
+.taskly-agency-filter-pill {
+  min-height:34px; padding:0 10px!important; border:1px solid transparent;
+  border-radius:2px!important; color:var(--taskly-secondary)!important;
+  font-size:11px!important; white-space:nowrap;
+}
+.taskly-agency-filter-pill.is-active {
+  border-color:var(--taskly-rule)!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important;
+}
+.taskly-agency-sort { display:flex; align-items:center; gap:8px; padding:0 10px!important; }
+.taskly-agency-sort select {
+  min-height:40px; max-width:100%; background:transparent; color:var(--taskly-ink);
+  font-size:11px; outline:none;
+}
+.taskly-agency-client-results > div:first-child {
+  margin:2px 0 12px; color:var(--taskly-secondary);
+  font-family:var(--font-plex),monospace; font-size:10px;
+}
+.taskly-agency-client-table-wrap,.taskly-agency-mobile-client-list {
+  overflow:hidden; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important;
+}
+.taskly-agency-client-table { width:100%; border-collapse:collapse; }
+.taskly-agency-client-table thead tr {
+  height:44px; border-bottom:1px solid var(--taskly-ink)!important;
+  color:var(--taskly-secondary)!important; font-family:var(--font-plex),monospace;
+  font-size:10px!important; letter-spacing:.055em;
+}
+.taskly-agency-client-table th { padding:0 18px!important; font-weight:400!important; }
+.taskly-agency-client-table tbody tr { border-bottom:1px solid var(--taskly-rule)!important; }
+.taskly-agency-client-table tbody tr:last-child { border-bottom:0!important; }
+.taskly-agency-client-table td { padding:13px 18px!important; color:var(--taskly-ink); font-size:12px!important; }
+.taskly-agency-client-table td:first-child a { text-decoration:none; }
+.taskly-agency-client-table td:first-child a > div:first-child {
+  width:34px!important; height:34px!important; border:1px solid var(--taskly-rule);
+  border-radius:2px!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important; box-shadow:none!important;
+}
+.taskly-agency-client-table tbody tr:hover { background:color-mix(in srgb,var(--taskly-ink) 3%,var(--taskly-plate)); }
+.taskly-agency-mobile-client-list { display:none; }
+.taskly-agency-mobile-client-list > div { padding:13px!important; border-bottom:1px solid var(--taskly-rule); }
+.taskly-agency-mobile-client-list > div:last-child { border-bottom:0; }
+.taskly-agency-mobile-client-list a { text-decoration:none; }
+.taskly-agency-mobile-client-list a > div:first-child {
+  width:36px!important; height:36px!important; border:1px solid var(--taskly-rule);
+  border-radius:2px!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important; box-shadow:none!important;
+}
+.taskly-agency-empty-clients,.taskly-agency-empty {
+  border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
+  background:var(--taskly-plate)!important;
+}
+.taskly-agency-empty-clients > div { border-radius:2px!important; background:var(--taskly-paper)!important; }
+.taskly-agency-list-loading { display:grid; border:1px solid var(--taskly-rule); background:var(--taskly-plate); }
+.taskly-agency-list-loading span {
+  height:62px; border-bottom:1px solid var(--taskly-rule);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--taskly-ink) 5%,transparent),transparent);
+  background-size:200% 100%; animation:taskly-skeleton-shimmer 1.5s infinite;
+}
+.taskly-agency-list-loading span:last-child { border-bottom:0; }
+.taskly-agency-modal-overlay { background:color-mix(in srgb,var(--taskly-ink) 48%,transparent)!important; backdrop-filter:blur(3px); }
+.taskly-agency-modal {
+  border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
+  background:var(--taskly-paper)!important; color:var(--taskly-ink);
+  box-shadow:0 24px 70px #0003!important;
+}
+.taskly-agency-modal input,.taskly-agency-modal textarea {
+  min-height:44px; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important;
+  color:var(--taskly-ink)!important; font:inherit; font-size:14px!important;
+}
+.taskly-agency-modal label { color:var(--taskly-ink)!important; font-size:12px!important; font-weight:600!important; }
+.taskly-agency-modal button[type="submit"] {
+  min-height:44px; border:1px solid var(--taskly-ink); border-radius:2px;
+  background:var(--taskly-ink)!important; box-shadow:none!important; color:var(--taskly-paper)!important;
+}
+.taskly-agency-projects { padding:8px 0 32px!important; }
+.taskly-agency-projects .taskly-agency-list-header { margin-bottom:25px; }
+.taskly-agency-projects .taskly-agency-list-header h1 {
+  font:400 clamp(30px,3.2vw,36px)/1.12 var(--font-newsreader),Georgia,serif;
+  letter-spacing:-.035em;
+}
+.taskly-agency-project-stat { padding:0!important; }
+.taskly-agency-project-stat > div { padding:15px!important; }
+.taskly-agency-project-table { padding-top:4px; }
+.taskly-agency-project-controls { border-bottom:1px solid var(--taskly-rule); }
+.taskly-agency-project-search input {
+  min-height:42px; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important;
+  color:var(--taskly-ink)!important; font-size:13px!important;
+}
+.taskly-agency-project-controls button,.taskly-agency-project-controls [role="combobox"] {
+  min-height:40px; border-color:var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important; color:var(--taskly-ink)!important;
+}
+.taskly-agency-project-table-wrap {
+  overflow-x:auto; border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important; background:var(--taskly-plate)!important;
+}
+.taskly-agency-project-table-grid { min-width:760px; }
+.taskly-agency-project-table-grid thead tr { border-bottom:1px solid var(--taskly-ink)!important; }
+.taskly-agency-project-table-grid th {
+  height:42px; color:var(--taskly-secondary)!important; font-family:var(--font-plex),monospace;
+  font-size:10px!important; font-weight:400!important; text-transform:uppercase; letter-spacing:.05em;
+}
+.taskly-agency-project-table-grid td {
+  height:58px; border-bottom:1px solid var(--taskly-rule)!important; font-size:12px!important;
+}
+.taskly-agency-project-table-grid tbody tr:hover { background:color-mix(in srgb,var(--taskly-ink) 3%,var(--taskly-plate)); }
+.taskly-agency-project-table-grid td:first-child { font-weight:600; }
+.taskly-agency-project-table-grid [role="progressbar"] { border-radius:0!important; background:var(--taskly-rule)!important; }
+.taskly-agency-project-table-grid [role="progressbar"] > div { background:var(--taskly-ink)!important; }
+.taskly-agency-project-cards { display:none; gap:10px; }
+.taskly-agency-project-card {
+  display:grid; gap:14px; padding:15px; border:1px solid var(--taskly-rule);
+  background:var(--taskly-plate); color:var(--taskly-ink); text-decoration:none;
+}
+.taskly-agency-project-card:focus-visible { outline:2px solid var(--taskly-focus-ring); outline-offset:3px; }
+.taskly-agency-project-card__heading { display:flex; justify-content:space-between; gap:12px; }
+.taskly-agency-project-card__heading > div { display:grid; min-width:0; gap:4px; }
+.taskly-agency-project-card__heading strong { font-size:14px; font-weight:600; }
+.taskly-agency-project-card__heading span { color:var(--taskly-secondary); font-size:11px; }
+.taskly-agency-project-card__arrow { color:var(--taskly-secondary); }
+.taskly-agency-project-card__tags { display:flex; flex-wrap:wrap; gap:6px; }
+.taskly-agency-project-card__progress { display:flex; align-items:center; gap:10px; }
+.taskly-agency-project-card__progress > div:first-child {
+  display:flex; justify-content:space-between; gap:8px; min-width:90px;
+  color:var(--taskly-secondary); font-size:10px;
+}
+.taskly-agency-project-card__progress > div:first-child strong { color:var(--taskly-ink); font-variant-numeric:tabular-nums; }
+.taskly-agency-project-card__due { color:var(--taskly-secondary); font-family:var(--font-plex),monospace; font-size:10px; }
+.taskly-agency-dashboard .taskly-agency-client-status {
+  border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
+  padding:4px 7px!important; background:var(--taskly-paper)!important;
+  color:var(--taskly-secondary)!important; font-size:10px!important; font-weight:500!important;
+}
+.taskly-agency-dashboard .taskly-agency-client-status > span {
+  width:5px!important; height:5px!important; background:var(--taskly-secondary)!important;
+}
+.taskly-agency-mobile-client .taskly-agency-client-status { flex:none; }
+.taskly-agency-invoice-state.is-pending { color:var(--taskly-secondary); }
+.taskly-agency-invoice-state.is-failed { color:#a33; text-decoration:underline; text-underline-offset:3px; }
+
+@media(max-width:1000px) {
+  .taskly-agency-client-stats,.taskly-agency-project-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}
+@media(max-width:767px) {
+  .taskly-agency-list-page { padding:0 0 28px!important; }
+  .taskly-agency-list-container { padding-inline:0!important; }
+  .taskly-agency-list-header { align-items:flex-start; }
+  .taskly-agency-list-header h1,.taskly-agency-projects .taskly-agency-list-header h1 { font-size:30px; }
+  .taskly-agency-client-search,.taskly-agency-project-controls { align-items:stretch; flex-direction:column; }
+  .taskly-agency-filter-row { width:100%; justify-content:space-between; gap:8px; }
+  .taskly-agency-filter-group { flex:1 1 auto; flex-wrap:wrap; }
+  .taskly-agency-sort { flex:0 1 auto; }
+  .taskly-agency-client-table-scroll { display:none!important; }
+  .taskly-agency-mobile-client-list { display:block!important; }
+  .taskly-agency-client-stats,.taskly-agency-project-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .taskly-agency-client-stat { padding:12px!important; }
+  .taskly-agency-client-stat__value,.taskly-agency-project-stat p.text-2xl { font-size:23px!important; }
+  .taskly-agency-project-controls > div:last-child { display:flex; width:100%; }
+  .taskly-agency-project-controls [role="combobox"] { flex:1; }
+  .taskly-agency-project-table-wrap { display:none!important; }
+  .taskly-agency-project-cards { display:grid; }
+}
+@media(max-width:420px) {
+  .taskly-agency-list-header { flex-wrap:wrap; }
+  .taskly-agency-list-header > button { width:100%; justify-content:center; }
+  .taskly-agency-filter-row { width:100%; justify-content:space-between; }
+  .taskly-agency-filter-group { flex:1 1 auto; }
+  .taskly-agency-sort { flex:0 1 auto; }
+  .taskly-agency-client-stats,.taskly-agency-project-stats { gap:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .taskly-agency-list-loading span::after { animation:none!important; }
+}
