@@ -55,7 +55,7 @@ function ActivityPanel({ items }: { items: ActivityItem[] }) {
       <div className="taskly-client-panel__header">
         <div><p className="taskly-eyebrow">The latest</p><h2 id="client-activity-title">Recent activity</h2></div>
       </div>
-      {items.length ? (
+      {visibleItems.length ? (
         <ol className="taskly-client-activity">
           {items.slice(0, 6).map(item => {
             const Icon = activityIcons[item.type];
@@ -113,7 +113,9 @@ function ProjectsPanel({ projects }: { projects: ProjectListItemForCard[] }) {
   );
 }
 
-function DeadlinesPanel({ items }: { items: NonNullable<DashboardOverview["upcomingDeadlines"]> }) {
+function DeadlinesPanel({ items, projects }: { items: NonNullable<DashboardOverview["upcomingDeadlines"]>; projects: ProjectListItemForCard[] }) {
+  const resolvedProjectIds = new Set(projects.filter(project => project.status === "completed" || project.status === "cancelled" || project.status === "archived").map(project => project.uid));
+  const visibleItems = items.filter(item => !resolvedProjectIds.has(item.id));
   return (
     <section className="taskly-client-panel" aria-labelledby="client-deadlines-title">
       <div className="taskly-client-panel__header">
@@ -121,7 +123,7 @@ function DeadlinesPanel({ items }: { items: NonNullable<DashboardOverview["upcom
       </div>
       {items.length ? (
         <ul className="taskly-client-simple-list">
-          {items.slice(0, 4).map(item => (
+          {visibleItems.slice(0, 4).map(item => (
             <li key={item.id}>
               <span className={"taskly-client-date-mark" + (item.isOverdue ? " is-overdue" : "")}><CalendarDays size={16} aria-hidden="true" /></span>
               <Link href={item.href} className="taskly-client-simple-copy"><strong>{item.title}</strong><small>{item.isOverdue ? "Past due" : "Due " + formatDate(item.date)}</small></Link>
@@ -269,7 +271,7 @@ export default function ClientDashboardView({ profile, overview, loading }: {
       </div>
 
       <div className="taskly-client-grid taskly-client-grid--secondary">
-        <DeadlinesPanel items={overview.upcomingDeadlines ?? []} />
+        <DeadlinesPanel items={overview.upcomingDeadlines ?? []} projects={projects} />
         <MessagePanel items={overview.messages} />
         <FilesPanel items={overview.documents} />
         {agency ? <AgencyPanel agency={agency} /> : null}
