@@ -97,7 +97,6 @@ export function AppShell({
         <div className="taskly-shell-main">
           <div className="taskly-mobile-topbar">
             <Brand />
-            <ThemeToggle />
           </div>
 
           <header className="taskly-topbar">
