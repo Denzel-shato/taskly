@@ -1684,8 +1684,8 @@ body {
   .taskly-topbar { min-height: 52px; padding-inline: 12px; }
   .taskly-topbar__actions { gap: 4px; }
   .taskly-breadcrumb { display: none; }
-  .taskly-account-trigger, .taskly-quick-trigger { width: 44px; min-width: 44px; padding: 0; }
-  .taskly-account-name, .taskly-quick-trigger span { display: none; }
+  .taskly-account-trigger { width: 44px; min-width: 44px; padding: 0; }
+  .taskly-account-name { display: none; }
   .taskly-mobile-nav__item { position: relative; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
   .taskly-mobile-nav__item.is-active { color: var(--taskly-ink); }
   .taskly-mobile-nav__item.is-active::before { content: ""; position: absolute; top: 0; left: 8px; right: 8px; height: 2px; background: var(--taskly-ink); }
@@ -2363,22 +2363,6 @@ body {
   background-size:200% 100%; animation:taskly-skeleton-shimmer 1.5s infinite;
 }
 .taskly-agency-list-loading span:last-child { border-bottom:0; }
-.taskly-agency-modal-overlay { background:color-mix(in srgb,var(--taskly-ink) 48%,transparent)!important; backdrop-filter:blur(3px); }
-.taskly-agency-modal {
-  border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
-  background:var(--taskly-paper)!important; color:var(--taskly-ink);
-  box-shadow:0 24px 70px #0003!important;
-}
-.taskly-agency-modal input,.taskly-agency-modal textarea {
-  min-height:44px; border:1px solid var(--taskly-rule)!important;
-  border-radius:2px!important; background:var(--taskly-plate)!important;
-  color:var(--taskly-ink)!important; font:inherit; font-size:14px!important;
-}
-.taskly-agency-modal label { color:var(--taskly-ink)!important; font-size:12px!important; font-weight:600!important; }
-.taskly-agency-modal button[type="submit"] {
-  min-height:44px; border:1px solid var(--taskly-ink); border-radius:2px;
-  background:var(--taskly-ink)!important; box-shadow:none!important; color:var(--taskly-paper)!important;
-}
 .taskly-agency-projects { padding:8px 0 32px!important; }
 .taskly-agency-projects .taskly-agency-list-header { margin-bottom:25px; }
 .taskly-agency-projects .taskly-agency-list-header h1 {
