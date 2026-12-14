@@ -255,7 +255,7 @@ async function captureAgencyClientFile(page, width, height, theme) {
   await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
   await expect(page.getByText("$10,180.50", { exact: true })).toBeVisible();
   await expect(page.getByText("$5,950.00", { exact: true })).toBeVisible();
-  await expect(page.getByText("$4,230.50", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("$4,230.50", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "INV-1004", exact: true })).toBeVisible();
   await expect(page.getByText(/Overdue by \d+ days?/)).toBeVisible();
   const noteText = "The revised dielines are with the printer. Physical proofs are expected before the next review.";
@@ -314,7 +314,7 @@ async function captureAgencyProjectDetail(page, width, height, theme) {
   await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeVisible();
   await expect(page.getByText("$10,180.50", { exact: true })).toBeVisible();
   await expect(page.getByText("$5,950.00", { exact: true })).toBeVisible();
-  await expect(page.getByText("$4,230.50", { exact: true })).toBeVisible();
+  await expect(page.getByText("$4,230.50", { exact: true })).toHaveCount(2);
   await expect(page.getByRole("list", { name: "Project team members" }).getByText("Tariro Moyo", { exact: true })).toBeVisible();
   await expect(page.getByRole("list", { name: "Project notes" }).getByText("The revised dielines are with the printer. Physical proofs are expected before the next review.", { exact: true })).toBeVisible();
 
