@@ -25,7 +25,7 @@ export function ProjectCommentsCard({ projectUid, clientUid, notes, onNoteAdded,
   const [content, setContent] = useState("");
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canPost = profile?.uid && profile.accountType === "agency";
+  const canPost = profile?.accountType === "agency";
   const cardClass = [styles.card, className].filter(Boolean).join(" ");
 
   async function handlePost() {

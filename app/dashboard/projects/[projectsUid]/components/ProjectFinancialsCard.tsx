@@ -34,7 +34,7 @@ export function ProjectFinancialsCard({ clientUid, projectUid, financials, invoi
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sendingUid, setSendingUid] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
-  const canEdit = profile?.uid && profile.accountType === "agency";
+  const canEdit = profile?.accountType === "agency";
   const cardClass = [styles.card, className].filter(Boolean).join(" ");
 
   async function handleSend(invoice: Invoice) {
@@ -85,7 +85,7 @@ export function ProjectFinancialsCard({ clientUid, projectUid, financials, invoi
           </ul>
         )}
       </CardContent>
-      {canEdit ? (
+      {canEdit && profile?.uid ? (
         <CreateInvoiceDialog
           clientId={clientUid}
           agencyId={profile.uid}
