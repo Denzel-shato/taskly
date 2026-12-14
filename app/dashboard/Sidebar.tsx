@@ -15,7 +15,6 @@ import {
   CreditCard,
   Settings,
   LogOut,
-  Layers,
   X,
   LucideIcon,
 } from "lucide-react";

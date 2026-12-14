@@ -11,8 +11,7 @@
 // has been cleaned up separately — the dashboard preview itself is
 // untouched.
 
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import {
   LayoutDashboard,
   Users,
@@ -27,7 +26,6 @@ import {
   Plus,
   ChevronRight,
   ChevronLeft,
-  TrendingUp,
   ArrowUpRight,
   LogOut,
 } from "lucide-react";
@@ -647,7 +645,7 @@ function DashboardUI() {
                   <div className="aspect-square" />
                   <div className="aspect-square" />
 
-                  {calendarDays.map(({ day, current, hasEvent, isToday }) => (
+                  {calendarDays.map(({ day, hasEvent, isToday }) => (
                     <div
                       key={day}
                       className={`relative aspect-square flex items-center justify-center rounded-lg text-[13px] font-medium cursor-default transition-colors ${
@@ -677,17 +675,9 @@ function DashboardUI() {
 /* ─── Main export ─── */
 
 export default function DashboardShowcase() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [40, -40]);
-
   return (
     <section
       id="dashboard"
-      ref={ref}
       className="relative py-28 px-5 overflow-hidden"
       aria-label="Dashboard showcase"
     >
@@ -708,7 +698,7 @@ export default function DashboardShowcase() {
           <p className="text-base text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed font-body">
             Track client status, project progress, and invoices in one place —
             with messaging and file sharing built in, so conversations stay
-            attached to the work they're about.
+            attached to the work they&apos;re about.
           </p>
         </motion.div>
 

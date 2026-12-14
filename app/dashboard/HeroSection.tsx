@@ -20,12 +20,11 @@
 //   label/value) rather than hardcoding business fields here — the
 //   caller decides what's relevant.
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { Profile } from "./page";
 import { getAgencyBranding } from "./clients/[clientsUid]/lib/get-agency-branding";
-import { useAuthstore } from "../lib/store/authStore";
 
 
 function getGreeting() {
