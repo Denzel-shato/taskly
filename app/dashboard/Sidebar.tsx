@@ -22,7 +22,7 @@ import { currentUser } from "../lib/dashboard/mock-data";
 import { cn } from "../lib/dashboard/utils";
 import { hasPermission, Permission } from "../lib/dashboard/rbac";
 import { useAuthstore } from "../lib/store/authStore";
-import { TasklyLogo } from "../Langing Page Folder/Navbar";
+import { TasklyLogo } from "../components/taskly/brand/TasklyLogo";
 
 export const navItems: {
   label: string;
