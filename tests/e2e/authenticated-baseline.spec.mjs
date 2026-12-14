@@ -190,6 +190,60 @@ async function captureAgencyInvoices(page, width, height, theme) {
   });
 }
 
+async function captureAgencyInvoiceDetail(page, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, agency.email);
+  await page.goto("/dashboard/invoices/demo_invoice_1004");
+
+  await expect(page.getByRole("heading", { name: "INV-1004", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Bill to", { exact: true })).toBeVisible();
+  await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "client@taskly.test", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Packaging refresh", exact: true })).toBeVisible();
+  await expect(page.getByText("Art direction, per hour", { exact: true })).toBeVisible();
+  await expect(page.getByText("$394.00", { exact: true })).toBeVisible();
+  await expect(page.getByText("$2,430.50", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark as paid", exact: true })).toBeVisible();
+
+  const overflow = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+  }));
+  expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
+  expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
+
+  if (width === 390) {
+    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
+    await expect(nav).toBeVisible();
+    await assertMobileNavigationAnchored(nav, height);
+  }
+
+  if (width === 1440 && theme === "light") {
+    const axe = await new AxeBuilder({ page }).analyze();
+    const blocking = axe.violations.filter(
+      (violation) => violation.impact === "serious" || violation.impact === "critical"
+    );
+    expect(blocking.map((violation) => ({
+      id: violation.id,
+      nodes: violation.nodes.map((node) => node.target),
+    }))).toEqual([]);
+  }
+
+  await page.addStyleTag({
+    content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}",
+  });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const directory = "artifacts/visual-baselines/agency";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, ["invoice-detail", width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
+}
+
 async function captureClientRoute(page, route, slug, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -288,6 +342,29 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
       });
     }
   }
+
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    for (const theme of ["light", "dark"]) {
+      test(["agency", "invoice detail", width + "x" + height, theme].join(" / "), async ({ page }) => {
+        await captureAgencyInvoiceDetail(page, width, height, theme);
+      });
+    }
+  }
+
+  test("agency can edit a draft invoice and save its revised total and due date", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard/invoices/demo_invoice_1007");
+    await expect(page.getByRole("heading", { name: "INV-1007", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Add line item", exact: true }).click();
+    await page.getByRole("textbox", { name: "Description for line item 2" }).fill("Final delivery coordination");
+    await page.getByRole("spinbutton", { name: "Quantity for line item 2" }).fill("2");
+    await page.getByRole("spinbutton", { name: "Unit price for line item 2" }).fill("125.75");
+    await page.getByLabel("Due date").fill("2027-01-15");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.getByText("$1,701.50", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("textbox", { name: "Description for line item 2" })).toHaveValue("Final delivery coordination");
+    await expect(page.getByLabel("Due date")).toHaveValue("2027-01-15");
+  });
 
   test("client project filters return only the selected records", async ({ page }) => {
     await signIn(page, client.email);
