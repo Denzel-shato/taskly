@@ -2377,10 +2377,18 @@ body {
 .taskly-agency-mobile-client-list .taskly-agency-client-status {
   border-color:var(--taskly-rule)!important;
   background:var(--taskly-paper)!important;
-  color:var(--taskly-secondary)!important;
+  color:var(--taskly-ink)!important;
 }
 .taskly-agency-mobile-client-list .taskly-agency-client-status > span {
-  background:var(--taskly-secondary)!important;
+  background:var(--taskly-ink)!important;
+}
+
+.taskly-agency-client-avatar {
+  border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important;
+  background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important;
+  box-shadow:none!important;
 }
 .taskly-agency-empty-clients,.taskly-agency-empty {
   border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
