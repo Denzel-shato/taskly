@@ -52,7 +52,7 @@ export function ChatAgencyHeader({ agencyId }: { agencyId: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt={name ?? ""} className="h-8 w-8 shrink-0 rounded-full object-cover" />
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[11px] font-semibold text-white">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-[var(--taskly-rule)] bg-[var(--taskly-paper)] text-[11px] font-semibold text-[var(--taskly-ink)]">
           {name ? initials(name) : ""}
         </span>
       )}
