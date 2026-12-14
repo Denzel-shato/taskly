@@ -221,6 +221,28 @@ body {
   border: 0;
 }
 
+.taskly-skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(calc(-100% - 20px));
+  padding: 10px 14px;
+  border: 2px solid var(--taskly-accent);
+  background: var(--taskly-ink);
+  color: var(--taskly-paper);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.taskly-skip-link:focus,
+.taskly-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--taskly-accent);
+  outline-offset: 3px;
+}
+
 .taskly-app-shell {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);

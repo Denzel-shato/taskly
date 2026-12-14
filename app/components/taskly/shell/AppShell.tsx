@@ -119,6 +119,7 @@ export function AppShell({
   const moreItems = allItems.filter(item => !primaryItems.some(primary => primary.href === item.href));
   return (
     <div className={"taskly-ui" + (workspace ? " taskly-workspace" : "")}>
+      <a className="taskly-skip-link" href="#taskly-main">Skip to main content</a>
       <div className="taskly-app-shell">
         <aside className="taskly-sidebar" aria-label="Workspace sidebar">
           <Link href="/dashboard" className="taskly-brand" aria-label="Taskly workspace home">Taskly</Link>
@@ -155,7 +156,7 @@ export function AppShell({
             </div>
           </header>
           {sectionTabs && sectionTabs.length > 0 && <SectionTabs items={sectionTabs} activeHref={activeSectionHref ?? sectionTabs[0].href} />}
-          <main className="taskly-main-content" id="taskly-main">{children}</main>
+          <main className="taskly-main-content" id="taskly-main" tabIndex={-1}>{children}</main>
           <nav className="taskly-mobile-nav" aria-label="Mobile primary navigation" style={{ gridTemplateColumns: "repeat(" + (primaryItems.length + (moreItems.length ? 1 : 0)) + ", minmax(0, 1fr))" }}>
             {primaryItems.map(item => (
               <Link href={item.href} key={item.href} className={"taskly-mobile-nav__item" + (isActive(item.href, activeHref) ? " is-active" : "")}

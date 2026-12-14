@@ -54,6 +54,7 @@ const capabilities = [
 export default function Home() {
   return (
     <div className="taskly-ui taskly-public">
+      <a className="taskly-skip-link" href="#main-content">Skip to main content</a>
       <header className="taskly-public-header">
         <Link href="/" className="taskly-wordmark">
           <span className="taskly-public-mark">T</span>
@@ -76,7 +77,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main id="main-content" className="taskly-public-content">
+      <main id="main-content" className="taskly-public-content" tabIndex={-1}>
         <section className="taskly-public-hero" aria-labelledby="hero-title">
           <div className="taskly-public-hero-copy">
             <p className="taskly-eyebrow">A shared workspace for client work</p>
@@ -162,7 +163,7 @@ export default function Home() {
                 alt="Taskly agency dashboard with client totals, active projects, monthly revenue and recent workspace activity."
                 width={720}
                 height={450}
-                loading="eager"
+                loading="lazy"
                 sizes="(max-width: 900px) 100vw, 60vw"
               />
             </div>
@@ -201,7 +202,7 @@ export default function Home() {
                 alt="Client workspace dashboard showing shared projects, recent activity, project deadlines, conversations and agency contact details."
                 width={720}
                 height={450}
-                loading="eager"
+                loading="lazy"
                 sizes="(max-width: 900px) 100vw, 60vw"
               />
             </div>
