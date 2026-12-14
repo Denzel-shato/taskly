@@ -13,7 +13,7 @@ import {
 } from "firebase/storage";
 
 const requiredFirebaseValues = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyA96eRCmUEN4wDrNh-xlOIEmq5W4Dg8j8",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyA96eRCmUEdN4wDrNh-xlOIEmq5W4Dg8j8",
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "taskly0.firebaseapp.com",
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "taskly0",
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "taskly0.firebasestorage.app",
