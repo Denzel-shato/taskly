@@ -63,9 +63,9 @@ test("landing page meets mobile LCP and CLS budgets on a throttled production bu
       .reduce((total, resource) => total + (resource.transferSize || resource.decodedBodySize || 0), 0);
     return {
       ...window.__tasklyPerformance,
-      jsBytes: bytesFor(resource => /\\.js($|\\?)/.test(resource.name)),
-      fontBytes: bytesFor(resource => /\\.(woff2?|ttf|otf)($|\\?)/.test(resource.name)),
-      imageBytes: bytesFor(resource => /\\.(avif|webp|png|jpe?g)($|\\?)/.test(resource.name)),
+      jsBytes: bytesFor(resource => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(".js")),
+      fontBytes: bytesFor(resource => [".woff2", ".woff", ".ttf", ".otf"].some(extension => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(extension))),
+      imageBytes: bytesFor(resource => [".avif", ".webp", ".png", ".jpg", ".jpeg"].some(extension => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(extension))),
     };
   });
 
