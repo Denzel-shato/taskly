@@ -412,6 +412,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency client list filters and opens the add-client dialog", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients");
+    await assertNoWorkspaceNavigation(page);
     await expect(page.getByRole("heading", { name: "Clients", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
     const active = page.getByRole("button", { name: "Active", exact: true });
@@ -422,13 +423,14 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     const dialog = page.getByRole("dialog", { name: "Add a client" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Client Name")).toBeVisible();
-    await dialog.getByRole("button", { name: "Close add client dialog" }).click();
+    await dialog.getByRole("button", { name: "Close dialog" }).click();
     await expect(dialog).toBeHidden();
   });
 
   test("agency project filters retain responsive project cards", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/projects");
+    await assertNoWorkspaceNavigation(page);
     await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Search projects or clients" })).toBeVisible();
     await page.getByRole("textbox", { name: "Search projects or clients" }).fill("Packaging");
@@ -494,6 +496,24 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     }
   }
 
+  test("agency can open and use the redesigned invoice draft dialog", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard/clients/demo_relationship_01");
+    await assertNoWorkspaceNavigation(page);
+
+    await page.getByRole("button", { name: "Create invoice", exact: true }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Create invoice" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Description for line item 1" })).toBeVisible();
+    await expect(dialog.getByRole("spinbutton", { name: "Quantity for line item 1" })).toBeVisible();
+    await expect(dialog.getByRole("spinbutton", { name: "Unit price for line item 1" })).toBeVisible();
+    await expect(dialog.getByLabel("Due date")).toBeVisible();
+    await dialog.getByRole("button", { name: "Add line item", exact: true }).click();
+    await expect(dialog.getByRole("textbox", { name: "Description for line item 2" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test("agency can add a client note and open client edit and project creation", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients/demo_relationship_01");
@@ -524,6 +544,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("client project filters return only the selected records", async ({ page }) => {
     await signIn(page, client.email);
     await page.goto("/dashboard/projects");
+    await assertNoWorkspaceNavigation(page);
     const search = page.getByRole("textbox", { name: "Search your projects" });
     await search.fill("Wholesale");
     await expect(page.getByRole("link", { name: /Wholesale catalogue/ })).toBeVisible();
