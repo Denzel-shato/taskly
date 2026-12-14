@@ -50,7 +50,7 @@ const STATUS_VARIANT: Record<
 > = {
   upcoming: "outline",
   in_progress: "secondary",
-  completed: "default",
+  completed: "secondary",
   cancelled: "destructive",
   archived: "outline",
 };
@@ -68,7 +68,7 @@ const PRIORITY_VARIANT: Record<
 > = {
   low: "outline",
   medium: "secondary",
-  high: "default",
+  high: "secondary",
   urgent: "destructive",
 };
 
@@ -271,6 +271,8 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
                     <div className="flex items-center gap-2">
                       <Progress
                         value={project.progress}
+                        aria-label={`${project.name} progress`}
+                        aria-valuetext={`${project.progress}% complete`}
                         className="h-1.5 flex-1"
                       />
                       <span className="text-xs text-muted-foreground">
@@ -318,7 +320,12 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
               </div>
               <div className="taskly-agency-project-card__progress">
                 <div><span>Progress</span><strong>{project.progress}%</strong></div>
-                <Progress value={project.progress} className="h-1.5 flex-1" />
+                <Progress
+                  value={project.progress}
+                  aria-label={`${project.name} progress`}
+                  aria-valuetext={`${project.progress}% complete`}
+                  className="h-1.5 flex-1"
+                />
               </div>
               <div className="taskly-agency-project-card__due">Due {formatDate(project.dueDate)}</div>
             </Link>
