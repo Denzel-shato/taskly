@@ -53,7 +53,7 @@ export function ClientHeader({ client, permissions, onClientUpdated, onCreatePro
             {statusLabel}
           </span>
           <a className={styles.headerContact} href={"mailto:" + client.email}><Mail size={12} aria-hidden="true" />{client.email}</a>
-          {client.phone ? <a className={styles.headerContact} href={"tel:" + client.phone.replace(/[^+\\d]/g, "")}><Phone size={12} aria-hidden="true" />{client.phone}</a> : null}
+          {client.phone ? <a className={styles.headerContact} href={"tel:" + client.phone.replace(/[^+\d]/g, "")}><Phone size={12} aria-hidden="true" />{client.phone}</a> : null}
           <span className={styles.headerDate}>{dateLabel}{formatDate(relationshipDate)}</span>
         </div>
         {copyFeedback ? <p className={styles.copyFeedback} role="status">{copyFeedback}</p> : null}
