@@ -215,7 +215,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
 
   return (
     <div className="taskly-chat-view flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto px-1 py-4">
+      <div className="taskly-chat-view__messages flex-1 space-y-3 overflow-y-auto px-1 py-4">
         {loading ? (
           <div className="flex h-full items-center justify-center">
             <Loader2
@@ -231,7 +231,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           />
         ) : (
           messages.map((message, index) => {
-            const isAgency = message.sender.type === "agency";
+            const isOwnMessage = message.sender.type === (profile?.accountType ?? "agency");
             const previousMessage = index > 0 ? messages[index - 1] : null;
             const showDateSeparator =
               !previousMessage ||
@@ -240,18 +240,18 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
             return (
               <div key={message.uid}>
                 {showDateSeparator && (
-                  <div className="flex items-center justify-center py-2">
+                  <div className="taskly-chat-view__date flex items-center justify-center py-2">
                     <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                       {formatDateSeparator(message.createdAt)}
                     </span>
                   </div>
                 )}
                 <div
-                  className={`flex gap-2 ${
-                    isAgency ? "flex-row-reverse" : "flex-row"
+                  className={`taskly-chat-view__row flex gap-2 ${
+                    isOwnMessage ? "flex-row-reverse" : "flex-row"
                   }`}
                 >
-                  {!isAgency && (
+                  {!isOwnMessage && (
                     <Avatar className="h-7 w-7 shrink-0">
                       <AvatarFallback className="text-xs">
                         {getInitials(message.sender.name)}
@@ -260,15 +260,15 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                   )}
                   <div
                     className={`flex max-w-[75%] flex-col gap-1 ${
-                      isAgency ? "items-end" : "items-start"
+                      isOwnMessage ? "items-end" : "items-start"
                     }`}
                   >
                     {message.content && (
                       <div
                         className={
-                          isAgency
-                            ? "rounded-2xl rounded-br-sm bg-gradient-to-r from-blue-500 to-cyan-400 px-3.5 py-2 text-sm text-white"
-                            : "rounded-2xl rounded-bl-sm bg-muted px-3.5 py-2 text-sm text-foreground"
+                          isOwnMessage
+                            ? "taskly-chat-view__bubble is-own px-3.5 py-2 text-sm"
+                            : "taskly-chat-view__bubble is-other px-3.5 py-2 text-sm"
                         }
                       >
                         {message.content}
@@ -317,7 +317,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                       </div>
                     )}
 
-                    <span className="px-1 text-xs text-muted-foreground">
+                    <span className="taskly-chat-view__time px-1 text-xs text-muted-foreground">
                       {formatMessageTime(message.createdAt)}
                     </span>
                   </div>
@@ -329,14 +329,14 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
         <div ref={bottomRef} />
       </div>
 
-      {error && <p className="px-1 pb-2 text-sm text-danger">{error}</p>}
+      {error && <p className="taskly-chat-view__error px-1 pb-2 text-sm text-danger">{error}</p>}
 
       {pendingFiles.length > 0 && (
-        <div className="flex flex-wrap gap-2 px-1 pb-2">
+        <div className="taskly-chat-view__pending-files flex flex-wrap gap-2 px-1 pb-2">
           {pendingFiles.map((file, i) => (
             <div
               key={`${file.name}-${i}`}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-xs text-foreground"
+              className="taskly-chat-view__pending-file flex items-center gap-1.5 border border-border bg-muted px-2.5 py-1 text-xs text-foreground"
             >
               <FileIcon
                 className="h-3.5 w-3.5 text-muted-foreground"
@@ -357,12 +357,12 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
       )}
 
       {uploadProgress !== null && (
-        <div className="px-1 pb-2 text-xs text-muted-foreground">
+        <div className="taskly-chat-view__upload-progress px-1 pb-2 text-xs text-muted-foreground">
           Uploading attachments… {uploadProgress}%
         </div>
       )}
 
-      <div className="flex items-end gap-2 pt-3 shadow-[inset_0_1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="taskly-chat-view__composer flex items-end gap-2 pt-3">
         <input
           ref={fileInputRef}
           type="file"
@@ -377,15 +377,17 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           onClick={() => fileInputRef.current?.click()}
           disabled={sending || pendingFiles.length >= MAX_FILES_PER_MESSAGE}
           aria-label="Attach files"
+          className="taskly-chat-view__attach"
         >
           <Paperclip className="h-4 w-4" aria-hidden="true" />
         </Button>
         <Textarea
+          aria-label="Write a message"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Write a message…"
-          className="min-h-10 flex-1 resize-none"
+          className="taskly-chat-view__textarea min-h-10 flex-1 resize-none"
           rows={1}
         />
         <Button
@@ -393,6 +395,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
           onClick={handleSend}
           disabled={(!draft.trim() && pendingFiles.length === 0) || sending}
           aria-label="Send message"
+          className="taskly-chat-view__send"
         >
           {sending ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

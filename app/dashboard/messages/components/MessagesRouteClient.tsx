@@ -94,7 +94,8 @@ export function MessagesRouteClient() {
   const relationship = relationships[0];
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-2rem)] w-full  flex-col px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-client-messages">
+      <h1 className="taskly-sr-only">Messages</h1>
       <ChatAgencyHeader agencyId={relationship.agencyId} />
       <ChatView
         clientId={relationship.relationshipUid}

@@ -1,5 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { agency, client, PASSWORD, seedFictionalWorkspace } from "../../scripts/seed-preview.mjs";
 
@@ -22,6 +23,22 @@ async function assertMobileNavigationAnchored(nav, viewportHeight) {
   expect(bounds.height, "mobile navigation should retain its touch area").toBeGreaterThanOrEqual(60);
 }
 
+async function assertClientAccessibility(page, slug) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const severe = results.violations.filter(violation => violation.impact === "critical" || violation.impact === "serious");
+  const report = results.violations.map(violation => ({
+    id: violation.id,
+    impact: violation.impact,
+    help: violation.help,
+    nodes: violation.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })),
+  }));
+  const reportDirectory = "artifacts/accessibility-baseline/client-portal";
+  mkdirSync(reportDirectory, { recursive: true });
+  writeFileSync(join(reportDirectory, slug + ".json"), JSON.stringify(report, null, 2));
+  console.log("Client portal axe scan " + slug + ": " + results.violations.length + " violation group(s), " + severe.length + " serious/critical.");
+  expect(results.violations).toEqual([]);
+}
+
 async function captureDashboard(page, role, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -31,7 +48,10 @@ async function captureDashboard(page, role, width, height, theme) {
     await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Tariro\./ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Recent clients", exact: true })).toBeVisible();
   } else {
-    await expect(page.getByText("Client Dashboard", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Rudo\./ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Recent activity", exact: true })).toBeVisible();
+    const deadlines = page.getByRole("region", { name: "Project deadlines" });
+    await expect(deadlines.getByRole("link", { name: /Website relaunch/ })).toHaveCount(0);
   }
   await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
@@ -72,6 +92,7 @@ async function captureDashboard(page, role, width, height, theme) {
   expect(overflow.documentWidth, JSON.stringify(overflow, null, 2)).toBeLessThanOrEqual(overflow.viewport);
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  if (role === "client" && width === 1440 && theme === "light") await assertClientAccessibility(page, "dashboard");
   const directory = "artifacts/visual-baselines/authenticated";
   mkdirSync(directory, { recursive: true });
   await page.screenshot({ path: join(directory, [role, "dashboard", width + "x" + height, theme].join("-") + ".png"), fullPage: width > 900, animations: "disabled" });
@@ -104,6 +125,47 @@ async function captureAgencyList(page, route, title, width, height, theme) {
   mkdirSync(directory, { recursive: true });
   const slug = route.endsWith("/clients") ? "clients" : "projects";
   await page.screenshot({ path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"), fullPage: width > 900, animations: "disabled" });
+}
+
+
+async function captureClientRoute(page, route, slug, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, client.email);
+  await page.goto(route);
+  if (slug === "projects") {
+    await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("link", { name: /Packaging refresh/ })).toBeVisible();
+  } else if (slug === "project-detail") {
+    await expect(page.getByRole("heading", { name: "Packaging refresh", exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Project progress", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Project financials", exact: true })).toBeVisible();
+  } else if (slug === "messages") {
+    await expect(page.getByText("Field & Margin Studio", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("The packaging proofs are ready for your review.", { exact: true })).toBeVisible();
+    await expect(page.getByPlaceholder("Write a message…")).toBeVisible();
+  } else if (slug === "settings") {
+    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByLabel("Name")).toBeVisible();
+  }
+  const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
+  await expect(nav).toBeVisible();
+  if (width === 390) await assertMobileNavigationAnchored(nav, height);
+  const overflow = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
+  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  if (width === 1440 && theme === "light") await assertClientAccessibility(page, slug);
+  const directory = "artifacts/visual-baselines/client-portal";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
 }
 
 
@@ -213,6 +275,58 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     }
   }
 
+
+  test("client project filters return only the selected records", async ({ page }) => {
+    await signIn(page, client.email);
+    await page.goto("/dashboard/projects");
+    const search = page.getByRole("textbox", { name: "Search your projects" });
+    await search.fill("Wholesale");
+    await expect(page.getByRole("link", { name: /Wholesale catalogue/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Packaging refresh/ })).toHaveCount(0);
+    await search.fill("");
+    await page.getByRole("combobox", { name: "Filter projects by status" }).selectOption("completed");
+    await expect(page.getByRole("link", { name: /Website relaunch/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Packaging refresh/ })).toHaveCount(0);
+  });
+
+  test("client conversation keeps attachment selection and live send working", async ({ page }) => {
+    await signIn(page, client.email);
+    await page.goto("/dashboard/messages");
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles({
+      name: "review-notes.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\\n% Taskly emulator attachment test"),
+    });
+    const removeAttachment = page.getByRole("button", { name: "Remove review-notes.pdf", exact: true });
+    await expect(removeAttachment).toBeVisible();
+    await removeAttachment.click();
+    await expect(removeAttachment).toHaveCount(0);
+
+    const message = "I’ve reviewed the proofs and will send feedback shortly.";
+    await page.getByRole("textbox", { name: "Write a message" }).fill(message);
+    await page.getByRole("button", { name: "Send message" }).click();
+    const sentBubble = page.locator(".taskly-chat-view__bubble.is-own").filter({ hasText: message });
+    await expect(sentBubble).toBeVisible({ timeout: 20_000 });
+    const sentRow = page.locator(".taskly-chat-view__row").filter({ has: sentBubble });
+    await expect(sentRow).toHaveClass(/flex-row-reverse/);
+  });
+
+  for (const [route, slug] of [
+    ["/dashboard/projects", "projects"],
+    ["/dashboard/projects/packaging", "project-detail"],
+    ["/dashboard/messages", "messages"],
+    ["/dashboard/settings", "settings"],
+  ]) {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      for (const theme of ["light", "dark"]) {
+        test(["client", slug, width + "x" + height, theme].join(" / "), async ({ page }) => {
+          await captureClientRoute(page, route, slug, width, height, theme);
+        });
+      }
+    }
+  }
+
   test("agency command search retains actual record results", async ({ page }) => {
     await signIn(page, agency.email);
     await page.getByRole("button", { name: "Search Taskly ⌘ K" }).click();
@@ -225,7 +339,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   });
   test("account menu preserves sign out confirmation", async ({ page }) => {
     await signIn(page, agency.email);
-    await page.getByRole("button", { name: "Tariro Moyo", exact: true }).click();
+    await page.getByRole("button", { name: /Tariro Moyo/ }).click();
     await page.getByRole("menuitem", { name: "Log out", exact: true }).click();
     const confirmation = page.getByRole("dialog", { name: "Log out?" });
     await expect(confirmation).toBeVisible();
