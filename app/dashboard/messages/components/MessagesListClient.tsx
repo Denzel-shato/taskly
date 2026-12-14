@@ -104,7 +104,8 @@ export function MessagesListClient() {
         </div>
       </header>
       <input
-        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+        aria-label="Search client conversations"
+        className="taskly-agency-message-search w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         placeholder="Search clients…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
