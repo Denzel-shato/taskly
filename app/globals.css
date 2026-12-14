@@ -791,6 +791,23 @@ body {
   border-top: 1px solid var(--taskly-rule);
 }
 
+.taskly-dialog--roomy {
+  width: min(calc(100% - 32px), 560px);
+}
+
+.taskly-dialog--wide {
+  width: min(calc(100% - 32px), 720px);
+  max-height: min(86vh, 820px);
+}
+
+@media (max-width: 600px) {
+  .taskly-dialog--roomy,
+  .taskly-dialog--wide {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
+
 .taskly-command-overlay {
   align-items: start;
   padding-top: min(18vh, 160px);
@@ -1631,7 +1648,7 @@ body {
 .taskly-topbar__title { flex: 1; min-width: 0; }
 .taskly-route-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .taskly-topbar__actions { flex-shrink: 0; gap: 8px; }
-.taskly-account-trigger, .taskly-quick-trigger {
+.taskly-account-trigger {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; min-height: 44px; padding: 0 10px; border: 1px solid var(--taskly-secondary);
   border-radius: 2px; color: var(--taskly-ink); background: transparent; font-size: 12px;
@@ -1760,18 +1777,6 @@ body {
   font-weight:650;
   letter-spacing:-.05em;
   text-decoration:none;
-}
-.taskly-public-mark {
-  display:grid;
-  width:27px;
-  height:27px;
-  place-items:center;
-  border:1px solid var(--taskly-ink);
-  color:var(--taskly-ink);
-  font-family:var(--font-newsreader),Georgia,serif;
-  font-size:18px;
-  font-weight:500;
-  line-height:1;
 }
 .taskly-public-header nav,.taskly-public-header-actions {
   display:flex;
@@ -2131,7 +2136,6 @@ body {
   .taskly-public-header,.taskly-public-footer,.taskly-public-content { width:calc(100% - 36px); }
   .taskly-public-header { min-height:66px; gap:10px; }
   .taskly-public-header .taskly-wordmark { gap:7px; font-size:16px; }
-  .taskly-public-mark { width:24px; height:24px; font-size:16px; }
   .taskly-public-header-actions { gap:8px; }
   .taskly-public-header-actions .taskly-public-link { font-size:11px; }
   .taskly-public-header-actions .taskly-icon-button { width:36px; height:36px; }
@@ -3130,17 +3134,6 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
 /* Phase 7 — complete the agency workspace routes and shared navigation. */
 .taskly-brand {
   gap:10px;
-}
-.taskly-logo-mark {
-  display:block;
-  flex:none;
-  overflow:hidden;
-  border-radius:14px;
-}
-.taskly-logo-mark__svg {
-  display:block;
-  width:100%;
-  height:100%;
 }
 .taskly-brand__wordmark {
   color:var(--taskly-ink);
