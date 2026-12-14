@@ -82,7 +82,7 @@ export function CalendarGrid({ month, events }: CalendarGridProps) {
               <span
                 className={
                   isToday
-                    ? "taskly-agency-calendar-today inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 text-xs font-semibold text-white"
+                    ? "taskly-agency-calendar-today inline-flex h-5 w-5 items-center justify-center rounded-sm bg-[var(--taskly-ink)] text-xs font-semibold text-[var(--taskly-paper)]"
                     : "inline-flex h-5 w-5 items-center justify-center text-xs text-muted-foreground"
                 }
               >
