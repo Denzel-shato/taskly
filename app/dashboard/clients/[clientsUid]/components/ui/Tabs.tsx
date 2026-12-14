@@ -29,7 +29,7 @@ const TabsTrigger = React.forwardRef<
     className={cn(
       "relative inline-flex items-center justify-center whitespace-nowrap px-3 py-2 text-sm font-medium text-muted-foreground transition-colors",
       "hover:text-foreground",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--taskly-focus-ring)] focus-visible:ring-offset-2",
       "disabled:pointer-events-none disabled:opacity-50",
       "data-[state=active]:text-foreground",
       "after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-[var(--taskly-ink)] after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100",
