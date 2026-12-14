@@ -131,7 +131,7 @@ export function AppShell({
     <div className={"taskly-ui" + (workspace ? " taskly-workspace" : "")}>
       <div className="taskly-app-shell">
         <aside className="taskly-sidebar" aria-label="Workspace sidebar">
-          <Link href="/dashboard" className="taskly-brand" aria-label="Taskly workspace home"><span className="taskly-brand__mark" aria-hidden="true">T</span><span className="taskly-brand__wordmark">Taskly</span></Link>
+          <Link href="/dashboard" className="taskly-brand"><span className="taskly-brand__mark" aria-hidden="true">T</span><span className="taskly-brand__wordmark">Taskly</span></Link>
           {workspaceName && <div className="taskly-workspace-identity"><span>Workspace</span><strong>{workspaceName}</strong></div>}
           <nav className="taskly-sidebar-nav" aria-label="Primary navigation">
             {navGroups.map(group => (
