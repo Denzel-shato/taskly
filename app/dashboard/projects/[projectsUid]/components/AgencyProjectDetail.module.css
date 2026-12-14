@@ -83,7 +83,7 @@
   border: 1px solid var(--taskly-rule);
   border-radius: 999px;
   background: var(--taskly-paper);
-  color: var(--taskly-secondary);
+  color: var(--taskly-ink);
   font-size: 10px;
   font-weight: 560;
   white-space: nowrap;
@@ -515,7 +515,7 @@
   border: 1px solid var(--taskly-rule) !important;
   border-radius: 999px !important;
   background: var(--taskly-paper) !important;
-  color: var(--taskly-secondary) !important;
+  color: var(--taskly-ink) !important;
   font-size: 9px !important;
   font-weight: 520 !important;
 }
