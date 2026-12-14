@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Users } from "lucide-react";
 // import { MoreHorizontal, ExternalLink, Mail, Phone, Trash2 } from "lucide-react";
 // import { useRef, useState } from "react";
@@ -85,6 +85,8 @@ interface ClientTableProps {
 // }
 
 export default function ClientTable({ clients }: ClientTableProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   if (clients.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] py-20 text-center backdrop-blur-xl">
@@ -103,9 +105,9 @@ export default function ClientTable({ clients }: ClientTableProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
       className="taskly-agency-client-table-wrap overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] backdrop-blur-xl"
     >
       {/* Desktop table */}
@@ -125,14 +127,14 @@ export default function ClientTable({ clients }: ClientTableProps) {
             {clients.map((client, i) => (
               <motion.tr
                 key={client.id}
-                initial={{ opacity: 0, x: -8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{
+                transition={prefersReducedMotion ? { duration: 0 } : {
                   duration: 0.3,
                   delay: 0.05 * i,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                whileHover={{ backgroundColor: "var(--muted)" }}
+                whileHover={prefersReducedMotion ? undefined : { backgroundColor: "var(--muted)" }}
                 className="group cursor-pointer transition-colors"
               >
                 <td className="px-5 py-4">
@@ -201,9 +203,9 @@ export default function ClientTable({ clients }: ClientTableProps) {
         {clients.map((client, i) => (
           <motion.div
             key={client.id}
-            initial={{ opacity: 0, y: 8 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.05 * i }}
+            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, delay: 0.05 * i }}
             className="p-4"
           >
             <div className="flex items-center gap-3">
