@@ -75,6 +75,36 @@
   font-size: 12px;
 }
 
+.registerTools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobileSort {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--taskly-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mobileSort select {
+  min-height: 40px;
+  max-width: 150px;
+  padding: 0 10px;
+  border: 1px solid var(--taskly-control-boundary);
+  background: var(--taskly-plate);
+  color: var(--taskly-ink);
+  font: inherit;
+}
+
+.mobileSort select:focus-visible {
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: 3px;
+}
+
 .desktopTable {
   display: block;
 }
@@ -328,6 +358,16 @@
 
   .registerHeader {
     align-items: flex-start;
+  }
+
+  .registerTools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .mobileSort {
+    display: flex;
   }
 
   .desktopTable {

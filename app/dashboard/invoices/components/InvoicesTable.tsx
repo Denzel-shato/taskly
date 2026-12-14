@@ -153,9 +153,28 @@ export function InvoicesTable({
           <p className="taskly-eyebrow">Billing records</p>
           <h2 id="invoice-register-title">All invoices</h2>
         </div>
-        <p className={styles.recordCount}>
-          {invoices.length} {invoices.length === 1 ? "record" : "records"}
-        </p>
+        <div className={styles.registerTools}>
+          <p className={styles.recordCount}>
+            {invoices.length} {invoices.length === 1 ? "record" : "records"}
+          </p>
+          <label className={styles.mobileSort}>
+            <span>Sort by</span>
+            <select
+              aria-label="Sort invoices by"
+              value={sortField}
+              onChange={(event) => {
+                setSortField(event.target.value as SortField);
+                setSortDirection("asc");
+              }}
+            >
+              <option value="dueDate">Due date</option>
+              <option value="number">Invoice</option>
+              <option value="clientName">Client</option>
+              <option value="amount">Amount</option>
+              <option value="status">Status</option>
+            </select>
+          </label>
+        </div>
       </header>
 
       {invoices.length === 0 ? (
@@ -249,12 +268,12 @@ export function InvoicesTable({
             </div>
           </div>
 
-          <div className={styles.mobileList} aria-label="Invoice register">
+          <div className={styles.mobileList} role="list" aria-label="Invoice register">
             {sortedInvoices.map((invoice) => {
               const status = displayStatus(invoice, asOf);
 
               return (
-                <article className={styles.mobileInvoice} key={invoice.uid}>
+                <article className={styles.mobileInvoice} role="listitem" key={invoice.uid}>
                   <div className={styles.mobileInvoiceTop}>
                     <Link
                       href={"/dashboard/invoices/" + invoice.uid}

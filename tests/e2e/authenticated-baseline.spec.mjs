@@ -128,6 +128,68 @@ async function captureAgencyList(page, route, title, width, height, theme) {
 }
 
 
+async function captureAgencyInvoices(page, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, agency.email);
+  await page.goto("/dashboard/invoices");
+
+  await expect(page.getByRole("heading", { name: "Invoices", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "All invoices", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "INV-1004", exact: true })).toBeVisible();
+  await expect(page.getByText("Overdue", { exact: true }).first()).toBeVisible();
+
+  if (width === 390) {
+    const list = page.getByRole("list", { name: "Invoice register" });
+    await expect(list.getByRole("listitem")).toHaveCount(5);
+    await page.getByRole("combobox", { name: "Sort invoices by" }).selectOption("amount");
+    await expect(
+      list.getByRole("listitem").first().getByRole("link", { name: "INV-1007", exact: true })
+    ).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
+    await expect(nav).toBeVisible();
+    await assertMobileNavigationAnchored(nav, height);
+  } else {
+    const rows = page.locator("tbody tr");
+    await expect(rows).toHaveCount(5);
+    await page.getByRole("button", { name: "Sort by Amount" }).click();
+    await expect(
+      rows.first().getByRole("link", { name: "INV-1007", exact: true })
+    ).toBeVisible();
+  }
+
+  const overflow = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
+
+  if (width === 1440 && theme === "light") {
+    const axe = await new AxeBuilder({ page }).analyze();
+    const blocking = axe.violations.filter(
+      (violation) => violation.impact === "serious" || violation.impact === "critical"
+    );
+    expect(
+      blocking.map((violation) => ({
+        id: violation.id,
+        nodes: violation.nodes.map((node) => node.target),
+      }))
+    ).toEqual([]);
+  }
+
+  await page.addStyleTag({
+    content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}",
+  });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const directory = "artifacts/visual-baselines/agency";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, ["invoices", width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
+}
+
 async function captureClientRoute(page, route, slug, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -218,6 +280,14 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     }
   }
 
+
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    for (const theme of ["light", "dark"]) {
+      test(["agency", "invoices", width + "x" + height, theme].join(" / "), async ({ page }) => {
+        await captureAgencyInvoices(page, width, height, theme);
+      });
+    }
+  }
 
   test("client project filters return only the selected records", async ({ page }) => {
     await signIn(page, client.email);
