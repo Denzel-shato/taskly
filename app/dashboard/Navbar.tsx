@@ -18,7 +18,7 @@
 // input still renders for a client, it just never returns results.
 //
 // Everything from the previous pass (real profile, working log out,
-// working settings/quick-add links) is unchanged.
+// account and search behaviour is unchanged.
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -27,11 +27,7 @@ import { useRouter } from "next/navigation";
 import {
   Search,
   Bell,
-  Plus,
   ChevronRight,
-  UserPlus,
-  FolderPlus,
-  FileText,
   Users,
   FolderKanban,
   Receipt,
@@ -66,9 +62,7 @@ export default function Navbar({ pageTitle, breadcrumb }: NavbarProps) {
   const profile = useAuthstore((state) => state.profile);
 
   const [scrolled, setScrolled] = useState(false);
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const quickAddRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
@@ -85,9 +79,6 @@ export default function Navbar({ pageTitle, breadcrumb }: NavbarProps) {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (quickAddRef.current && !quickAddRef.current.contains(e.target as Node)) {
-        setQuickAddOpen(false);
-      }
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setProfileOpen(false);
       }
@@ -159,12 +150,6 @@ export default function Navbar({ pageTitle, breadcrumb }: NavbarProps) {
       console.error("[Navbar] signOut failed:", err);
     }
   }
-
-  const quickAddOptions = [
-    { label: "New client", icon: UserPlus, href: "/dashboard/clients" },
-    { label: "New project", icon: FolderPlus, href: "/dashboard/projects" },
-    { label: "New invoice", icon: FileText, href: "/dashboard/invoices" },
-  ];
 
   const displayName = profile?.fullName || "User";
   const displayInitials = profile ? computeInitials(profile.fullName) : "";
@@ -270,51 +255,14 @@ export default function Navbar({ pageTitle, breadcrumb }: NavbarProps) {
           aria-label="Notifications"
         >
           <Bell className="h-[17px] w-[17px]" />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-cyan-500 ring-2 ring-background" />
+          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--taskly-accent)] ring-2 ring-background" />
         </button>
-
-        {/* Quick add */}
-        <div ref={quickAddRef} className="relative">
-          <motion.button
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => setQuickAddOpen((o) => !o)}
-            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-500 to-cyan-400 px-3 py-2 text-[13px] font-medium text-white shadow-md shadow-blue-500/20"
-          >
-            <Plus className="h-[15px] w-[15px]" />
-            <span className="hidden sm:inline">Quick add</span>
-          </motion.button>
-
-          <AnimatePresence>
-            {quickAddOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 top-[calc(100%+8px)] w-52 rounded-xl border border-border bg-card p-1.5 shadow-2xl shadow-black/20 backdrop-blur-xl"
-              >
-                {quickAddOptions.map((opt) => (
-                  <Link
-                    key={opt.label}
-                    href={opt.href}
-                    onClick={() => setQuickAddOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-foreground transition-colors hover:bg-muted"
-                  >
-                    <opt.icon className="h-[15px] w-[15px] text-muted-foreground" />
-                    {opt.label}
-                  </Link>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
 
         {/* Profile */}
         <div ref={profileRef} className="relative">
           <button
             onClick={() => setProfileOpen((o) => !o)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[12px] font-semibold text-white ring-2 ring-transparent transition-all hover:ring-border"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--taskly-ink)] text-[12px] font-semibold text-[var(--taskly-paper)] ring-2 ring-transparent transition-all hover:ring-border"
           >
             {displayInitials}
           </button>

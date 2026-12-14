@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Taskly">
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" fill="#F4F5F3" stroke="#121415" stroke-width="1.5"/>
+  <text x="24" y="34" fill="#121415" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-weight="500" text-anchor="middle">T</text>
+</svg>

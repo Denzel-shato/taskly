@@ -12,7 +12,7 @@ interface ToastStackProps {
 const variantStyles = {
   success: { icon: CheckCircle2, iconClass: "text-emerald-500 dark:text-emerald-400" },
   error: { icon: XCircle, iconClass: "text-rose-500 dark:text-rose-400" },
-  info: { icon: Info, iconClass: "text-blue-500 dark:text-blue-400" },
+  info: { icon: Info, iconClass: "text-[var(--taskly-accent)]" },
 } as const;
 
 export default function ToastStack({ toasts, onDismiss }: ToastStackProps) {
@@ -28,7 +28,7 @@ export default function ToastStack({ toasts, onDismiss }: ToastStackProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, scale: 0.96 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-xl shadow-black/10 backdrop-blur-xl dark:shadow-black/30"
+              className="pointer-events-auto flex items-start gap-2.5 rounded-sm border border-[var(--taskly-rule)] bg-[var(--taskly-plate)] p-3.5 shadow-lg"
             >
               <Icon className={`mt-0.5 h-[17px] w-[17px] shrink-0 ${iconClass}`} />
               <p className="flex-1 text-[13px] leading-snug text-[var(--foreground)]">

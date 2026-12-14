@@ -1,32 +1,10 @@
 "use client";
 
-// components/CreateInvoiceDialog.tsx
-//
-// Create Invoice dialog. clientId is fixed to the client whose profile
-// page this was opened from. Line items sum to a total automatically —
-// there is no manual total field. Always creates as "draft"; sending is
-// a separate action (see the invoice table's "Send Invoice" item).
-//
-// UPDATED: added an optional `projectId` prop so this same dialog can be
-// opened from a project's own page (invoice bills a specific project)
-// as well as the client page (invoice bills the client generally).
-// Defaults to undefined, so every existing call site that doesn't pass
-// it behaves exactly as before.
-
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "./ui/Dialog";
-import { Button } from "./ui/Button";
-import { Input } from "./ui/Input";
-import { Textarea } from "./ui/TextArea";
-import { Label } from "./ui/Label";
+import { Dialog } from "@/app/components/taskly/primitives/Dialog";
+import { Button } from "@/app/components/taskly/primitives/Button";
+import styles from "@/app/components/taskly/primitives/WorkspaceDialog.module.css";
 import { createInvoice } from "../lib/invoice-mutations";
 import { formatCurrency } from "../lib/format";
 import type { CreateInvoiceInput } from "../types/invoice";
@@ -35,9 +13,7 @@ import type { Invoice } from "../types/client";
 interface CreateInvoiceDialogProps {
   clientId: string;
   agencyId: string;
-  /** Set when this dialog is opened from a project's own page — bills
-   *  the invoice to that project specifically rather than the client
-   *  generally. Omit (or leave undefined) for the client-page usage. */
+  /** When supplied, the draft is linked to this project as well as its client. */
   projectId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -54,12 +30,7 @@ interface DraftLineItem {
 let draftKeyCounter = 0;
 function newDraftLineItem(): DraftLineItem {
   draftKeyCounter += 1;
-  return {
-    key: `row_${draftKeyCounter}`,
-    description: "",
-    quantity: "1",
-    unitPrice: "",
-  };
+  return { key: `row_${draftKeyCounter}`, description: "", quantity: "1", unitPrice: "" };
 }
 
 export function CreateInvoiceDialog({
@@ -70,40 +41,28 @@ export function CreateInvoiceDialog({
   onOpenChange,
   onCreated,
 }: CreateInvoiceDialogProps) {
-  const [lineItems, setLineItems] = useState<DraftLineItem[]>([
-    newDraftLineItem(),
-  ]);
+  const [lineItems, setLineItems] = useState<DraftLineItem[]>([newDraftLineItem()]);
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const total = lineItems.reduce((sum, item) => {
-    const qty = Number(item.quantity) || 0;
-    const price = Number(item.unitPrice) || 0;
-    return sum + qty * price;
+    const quantity = Number(item.quantity) || 0;
+    const unitPrice = Number(item.unitPrice) || 0;
+    return sum + quantity * unitPrice;
   }, 0);
 
-  function updateLineItem(
-    key: string,
-    field: keyof Omit<DraftLineItem, "key">,
-    value: string
-  ) {
-    setLineItems((prev) =>
-      prev.map((item) =>
-        item.key === key ? { ...item, [field]: value } : item
-      )
-    );
+  function updateLineItem(key: string, field: keyof Omit<DraftLineItem, "key">, value: string) {
+    setLineItems(previous => previous.map(item => item.key === key ? { ...item, [field]: value } : item));
   }
 
   function addLineItem() {
-    setLineItems((prev) => [...prev, newDraftLineItem()]);
+    setLineItems(previous => [...previous, newDraftLineItem()]);
   }
 
   function removeLineItem(key: string) {
-    setLineItems((prev) =>
-      prev.length > 1 ? prev.filter((item) => item.key !== key) : prev
-    );
+    setLineItems(previous => previous.length > 1 ? previous.filter(item => item.key !== key) : previous);
   }
 
   function resetForm() {
@@ -113,12 +72,12 @@ export function CreateInvoiceDialog({
     setError(null);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
     const parsedItems = lineItems
-      .filter((item) => item.description.trim())
-      .map((item) => ({
+      .filter(item => item.description.trim())
+      .map(item => ({
         description: item.description.trim(),
         quantity: Number(item.quantity) || 0,
         unitPrice: Number(item.unitPrice) || 0,
@@ -128,10 +87,8 @@ export function CreateInvoiceDialog({
       setError("Add at least one line item with a description.");
       return;
     }
-    if (parsedItems.some((item) => item.quantity <= 0 || item.unitPrice < 0)) {
-      setError(
-        "Each line item needs a quantity greater than 0 and a valid price."
-      );
+    if (parsedItems.some(item => item.quantity <= 0 || item.unitPrice < 0)) {
+      setError("Each line item needs a quantity greater than 0 and a valid price.");
       return;
     }
     if (!dueDate) {
@@ -161,133 +118,115 @@ export function CreateInvoiceDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-xl overflow-y-auto">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Create Invoice</DialogTitle>
-            <DialogDescription>
-              Created as a draft — you&apos;ll send it to the client as a
-              separate step.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <div className="grid grid-cols-[1fr_72px_100px_32px] gap-2 px-1 text-xs font-medium text-muted-foreground">
-                <span>Description</span>
-                <span>Qty</span>
-                <span>Price</span>
-                <span />
-              </div>
-
-              {lineItems.map((item) => (
-                <div
-                  key={item.key}
-                  className="grid grid-cols-[1fr_72px_100px_32px] gap-2"
-                >
-                  <Input
-                    value={item.description}
-                    onChange={(e) =>
-                      updateLineItem(item.key, "description", e.target.value)
-                    }
-                    placeholder="Design work"
-                  />
-                  <Input
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputMode="numeric"
-                    value={item.quantity}
-                    onChange={(e) =>
-                      updateLineItem(item.key, "quantity", e.target.value)
-                    }
-                  />
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    inputMode="decimal"
-                    value={item.unitPrice}
-                    onChange={(e) =>
-                      updateLineItem(item.key, "unitPrice", e.target.value)
-                    }
-                    placeholder="0.00"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeLineItem(item.key)}
-                    disabled={lineItems.length === 1}
-                    className="flex items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-danger disabled:pointer-events-none disabled:opacity-30"
-                    aria-label="Remove line item"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={addLineItem}
-                className="w-fit"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add line item
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-between rounded-lg bg-muted/60 px-4 py-3">
-              <span className="text-sm font-medium text-foreground">Total</span>
-              <span className="text-lg font-semibold text-foreground">
-                {formatCurrency(total)}
-              </span>
-            </div>
-
-            <div className="grid gap-1.5">
-              <Label htmlFor="create-invoice-due">Due date</Label>
-              <Input
-                id="create-invoice-due"
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="grid gap-1.5">
-              <Label htmlFor="create-invoice-notes">Notes</Label>
-              <Textarea
-                id="create-invoice-notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Payment terms, thank-you note, etc."
-                className="min-h-16 resize-none"
-              />
-            </div>
-
-            {error && <p className="text-sm text-danger">{error}</p>}
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Create invoice"
+      description="Prepare a draft for this client. You can review it before sending."
+      className="taskly-dialog--wide"
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSaving}>
+            Cancel
+          </Button>
+          <Button type="submit" form="create-invoice-form" disabled={isSaving}>
+            {isSaving ? <><Loader2 size={15} className="animate-spin" aria-hidden="true" />Creating draft…</> : "Create invoice"}
+          </Button>
+        </>
+      }
+    >
+      <form id="create-invoice-form" className={styles.form} onSubmit={handleSubmit}>
+        <section className={styles.lineItems} aria-labelledby="invoice-line-items-title">
+          <h2 id="invoice-line-items-title" className={styles.sectionTitle}>Line items</h2>
+          <div className={styles.lineItemsHeader} aria-hidden="true">
+            <span>Description</span><span>Qty</span><span>Unit price</span><span />
           </div>
+          {lineItems.map((item, index) => (
+            <div className={styles.lineItem} key={item.key}>
+              <label className={`${styles.field} ${styles.lineItemDescription}`}>
+                <span className={styles.label}>Description</span>
+                <input
+                  className={styles.input}
+                  value={item.description}
+                  onChange={event => updateLineItem(item.key, "description", event.target.value)}
+                  placeholder="Design work"
+                  aria-label={`Description for line item ${index + 1}`}
+                />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.label}>Quantity</span>
+                <input
+                  className={styles.input}
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
+                  value={item.quantity}
+                  onChange={event => updateLineItem(item.key, "quantity", event.target.value)}
+                  aria-label={`Quantity for line item ${index + 1}`}
+                />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.label}>Unit price</span>
+                <input
+                  className={styles.input}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={item.unitPrice}
+                  onChange={event => updateLineItem(item.key, "unitPrice", event.target.value)}
+                  placeholder="0.00"
+                  aria-label={`Unit price for line item ${index + 1}`}
+                />
+              </label>
+              <button
+                type="button"
+                className={styles.removeButton}
+                onClick={() => removeLineItem(item.key)}
+                disabled={lineItems.length === 1}
+                aria-label={`Remove line item ${index + 1}`}
+              >
+                <Trash2 size={15} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+          <button type="button" className={styles.addLineItem} onClick={addLineItem}>
+            <Plus size={14} aria-hidden="true" /> Add line item
+          </button>
+        </section>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isSaving}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              Create Invoice
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+        <div className={styles.total} aria-live="polite">
+          <span className={styles.totalLabel}>Invoice total</span>
+          <strong className={styles.totalValue}>{formatCurrency(total)}</strong>
+        </div>
+
+        <div className={styles.fieldGrid}>
+          <label className={styles.field}>
+            <span className={styles.label}>Due date</span>
+            <input
+              className={styles.input}
+              id="create-invoice-due"
+              type="date"
+              value={dueDate}
+              onChange={event => setDueDate(event.target.value)}
+              required
+            />
+          </label>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="create-invoice-notes">Notes <span>(optional)</span></label>
+            <textarea
+              className={`${styles.input} ${styles.textarea}`}
+              id="create-invoice-notes"
+              value={notes}
+              onChange={event => setNotes(event.target.value)}
+              placeholder="Payment terms or a note for your client"
+            />
+          </div>
+        </div>
+
+        {error && <p className={styles.error} role="alert">{error}</p>}
+      </form>
     </Dialog>
   );
 }

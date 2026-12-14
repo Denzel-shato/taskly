@@ -146,7 +146,7 @@ export default function ClientTable({ clients }: ClientTableProps) {
                       {client.initials}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-[var(--foreground)] group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
+                      <p className="truncate text-[13px] font-medium text-[var(--foreground)] group-hover:text-[var(--taskly-accent)] transition-colors">
                         {client.name}
                       </p>
                       <p className="truncate text-[12px] text-[var(--muted-foreground)]">

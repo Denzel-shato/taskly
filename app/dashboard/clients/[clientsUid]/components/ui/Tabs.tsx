@@ -12,7 +12,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-10 w-full items-center gap-1 text-muted-foreground shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]",
+      "inline-flex h-10 w-full items-center gap-1 border-b border-[var(--taskly-rule)] text-muted-foreground",
       className
     )}
     {...props}
@@ -29,10 +29,10 @@ const TabsTrigger = React.forwardRef<
     className={cn(
       "relative inline-flex items-center justify-center whitespace-nowrap px-3 py-2 text-sm font-medium text-muted-foreground transition-colors",
       "hover:text-foreground",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--taskly-focus-ring)] focus-visible:ring-offset-2",
       "disabled:pointer-events-none disabled:opacity-50",
       "data-[state=active]:text-foreground",
-      "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-gradient-to-r after:from-blue-500 after:to-cyan-400 after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100",
+      "after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-[var(--taskly-ink)] after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100",
       className
     )}
     {...props}

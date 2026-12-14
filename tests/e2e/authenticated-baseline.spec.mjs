@@ -26,6 +26,8 @@ async function assertMobileNavigationAnchored(nav, viewportHeight) {
 async function assertNoWorkspaceNavigation(page) {
   await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Mobile primary navigation", exact: true })).toHaveCount(0);
+  await expect(page.locator(".taskly-topbar")).toHaveCount(0);
+  await expect(page.locator(".taskly-sidebar")).toHaveCount(0);
 }
 
 async function assertClientAccessibility(page, slug) {
@@ -59,6 +61,16 @@ async function captureDashboard(page, role, width, height, theme) {
     await expect(deadlines.getByRole("link", { name: /Website relaunch/ })).toHaveCount(0);
   }
   await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+  const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
+  await expect(nav).toBeVisible();
+  await expect(page.locator(".taskly-topbar")).toBeVisible();
+  if (width > 900) {
+    await expect(page.locator(".taskly-sidebar")).toBeVisible();
+  } else {
+    await expect(page.locator(".taskly-sidebar")).toBeHidden();
+  }
+  await expect(page.getByRole("button", { name: /Quick add/i })).toHaveCount(0);
+  if (width === 390) await assertMobileNavigationAnchored(nav, height);
   if (role === "agency" && width === 390) {
     const moreTrigger = nav.getByRole("button", { name: "More", exact: true });
     await moreTrigger.click();
@@ -117,7 +129,7 @@ async function captureAgencyList(page, route, title, width, height, theme) {
     await expect(page.getByText("Packaging refresh", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const directory = "artifacts/visual-baselines/agency";
   mkdirSync(directory, { recursive: true });
@@ -145,7 +157,7 @@ async function captureAgencyInvoices(page, width, height, theme) {
     await expect(
       list.getByRole("listitem").first().getByRole("link", { name: "INV-1007", exact: true })
     ).toBeVisible();
-  } else {
+} else {
     const rows = page.locator("tbody tr");
     await expect(rows).toHaveCount(5);
     await page.getByRole("button", { name: "Sort by Amount" }).click();
@@ -211,9 +223,7 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   }));
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
-
-
-  if (width === 1440 && theme === "light") {
+if (width === 1440 && theme === "light") {
     const axe = await new AxeBuilder({ page }).analyze();
     const blocking = axe.violations.filter(
       (violation) => violation.impact === "serious" || violation.impact === "critical"
@@ -268,8 +278,7 @@ async function captureAgencyClientFile(page, width, height, theme) {
   }));
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
-
-  if (width === 1440 && theme === "light") {
+if (width === 1440 && theme === "light") {
     const axe = await new AxeBuilder({ page }).analyze();
     const blocking = axe.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
     expect(blocking.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
@@ -314,8 +323,7 @@ async function captureAgencyProjectDetail(page, width, height, theme) {
   }));
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
-
-  if (width === 1440 && theme === "light") {
+if (width === 1440 && theme === "light") {
     const axe = await new AxeBuilder({ page }).analyze();
     const blocking = axe.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
     expect(blocking.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
@@ -349,7 +357,7 @@ async function captureAgencySupplementalRoute(page, route, slug, surface, width,
   } else {
     await expect(routeSurface.getByRole("heading").first()).toBeVisible({ timeout: 20_000 });
   }
-  const overflow = await page.evaluate(() => ({
+const overflow = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
     bodyWidth: document.body.scrollWidth,
     viewport: window.innerWidth,
@@ -387,7 +395,7 @@ async function captureClientRoute(page, route, slug, width, height, theme) {
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByLabel("Name")).toBeVisible();
   }
-  const overflow = await page.evaluate(() => ({
+const overflow = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
     viewport: window.innerWidth,
   }));
@@ -412,6 +420,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency client list filters and opens the add-client dialog", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients");
+    await assertNoWorkspaceNavigation(page);
     await expect(page.getByRole("heading", { name: "Clients", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
     const active = page.getByRole("button", { name: "Active", exact: true });
@@ -421,7 +430,11 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await page.getByRole("button", { name: "Add client" }).click();
     const dialog = page.getByRole("dialog", { name: "Add a client" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByLabel("Client Name")).toBeVisible();
+    const clientName = dialog.getByLabel("Client Name");
+    await expect(clientName).toBeVisible();
+    await dialog.getByRole("button", { name: "Save client", exact: true }).click();
+    await expect(clientName).toBeFocused();
+    await expect(dialog.getByText("Client name is required", { exact: true })).toBeVisible();
     await dialog.getByRole("button", { name: "Close dialog" }).click();
     await expect(dialog).toBeHidden();
   });
@@ -429,6 +442,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency project filters retain responsive project cards", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/projects");
+    await assertNoWorkspaceNavigation(page);
     await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Search projects or clients" })).toBeVisible();
     await page.getByRole("textbox", { name: "Search projects or clients" }).fill("Packaging");
@@ -494,19 +508,34 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     }
   }
 
-  test("agency can open the redesigned invoice draft dialog", async ({ page }) => {
+  test("agency can open and use the redesigned invoice draft dialog", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients/demo_relationship_01");
     await assertNoWorkspaceNavigation(page);
 
-    await page.getByRole("button", { name: "Create invoice", exact: true }).click();
+    await page.getByRole("button", { name: "Create invoice", exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: "Create invoice" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Description for line item 1" })).toBeVisible();
     await expect(dialog.getByRole("spinbutton", { name: "Quantity for line item 1" })).toBeVisible();
     await expect(dialog.getByRole("spinbutton", { name: "Unit price for line item 1" })).toBeVisible();
+    await expect(dialog.getByLabel("Due date")).toBeVisible();
     await dialog.getByRole("button", { name: "Add line item", exact: true }).click();
     await expect(dialog.getByRole("textbox", { name: "Description for line item 2" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("agency can open the redesigned invoice draft dialog from a project", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard/projects/packaging");
+    await assertNoWorkspaceNavigation(page);
+
+    await page.getByRole("button", { name: "New invoice", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Create invoice" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Description for line item 1" })).toBeVisible();
+    await expect(dialog.getByLabel("Due date")).toBeVisible();
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dialog).toBeHidden();
   });
@@ -541,6 +570,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("client project filters return only the selected records", async ({ page }) => {
     await signIn(page, client.email);
     await page.goto("/dashboard/projects");
+    await assertNoWorkspaceNavigation(page);
     const search = page.getByRole("textbox", { name: "Search your projects" });
     await search.fill("Wholesale");
     await expect(page.getByRole("link", { name: /Wholesale catalogue/ })).toBeVisible();

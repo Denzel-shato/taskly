@@ -23,7 +23,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "[&_tr]:shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:[&_tr]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]",
+      "[&_tr]:border-b [&_tr]:border-[var(--taskly-rule)]",
       className
     )}
     {...props}
@@ -50,7 +50,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "bg-muted/40 font-medium shadow-[inset_0_1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
+      "border-t border-[var(--taskly-rule)] bg-[var(--taskly-plate)] font-medium",
       className
     )}
     {...props}
@@ -80,7 +80,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 whitespace-nowrap px-4 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "h-10 whitespace-nowrap px-4 text-left align-middle text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--taskly-secondary)] [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}

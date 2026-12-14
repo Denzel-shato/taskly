@@ -146,6 +146,18 @@ test.describe("Taskly Phase 8 hardening", () => {
     await expect(skipLink).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#taskly-main")).toBeFocused();
+
+    await page.goto("/dashboard/clients");
+    await expect(page.locator("#taskly-route-main")).toBeVisible();
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    await page.keyboard.press("Tab");
+    const routeSkipLink = page.getByRole("link", { name: "Skip to main content", exact: true });
+    await expect(routeSkipLink).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#taskly-route-main")).toBeFocused();
   });
 
   test("reduced-motion preference suppresses public motion and shortens workspace transitions", async ({ page }) => {

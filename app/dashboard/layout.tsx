@@ -28,15 +28,8 @@ import type { Profile } from "./page";
 import { DashboardWorkspace } from "./DashboardWorkspace";
 import { activatePendingRelationships } from "./clients/services/AgencyClients";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "./clients/[clientsUid]/components/ui/Dialog";
-import { Button } from "./clients/[clientsUid]/components/ui/Button";
+import { Dialog } from "../components/taskly/primitives/Dialog";
+import { Button } from "../components/taskly/primitives/Button";
 import { Loader2 } from "lucide-react";
 
 export const navItems: {
@@ -203,11 +196,8 @@ export default function DashboardRouteLayout({
   // content — must not render even momentarily.
   if (!authChecked || !user || !user.emailVerified) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2
-          className="h-6 w-6 animate-spin text-muted-foreground"
-          aria-hidden="true"
-        />
+      <div className="taskly-ui flex min-h-screen items-center justify-center" role="status" aria-label="Checking your session">
+        <Loader2 className="h-6 w-6 animate-spin" style={{ color: "var(--taskly-secondary)" }} aria-hidden="true" />
       </div>
     );
   }
@@ -218,19 +208,21 @@ export default function DashboardRouteLayout({
         navItems={visibleNavItems} onLogout={() => setLogoutConfirmOpen(true)}>
         {children}
       </DashboardWorkspace>
-      <Dialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Log out?</DialogTitle>
-            <DialogDescription>You&apos;ll need to sign in again to access your dashboard.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setLogoutConfirmOpen(false)} disabled={loggingOut}>Cancel</Button>
-            <Button variant="destructive" onClick={handleConfirmLogout} disabled={loggingOut}>
+      <Dialog
+        open={logoutConfirmOpen}
+        onOpenChange={setLogoutConfirmOpen}
+        title="Log out?"
+        description="You’ll need to sign in again to access your dashboard."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setLogoutConfirmOpen(false)} disabled={loggingOut}>Cancel</Button>
+            <Button variant="danger" onClick={handleConfirmLogout} disabled={loggingOut}>
               {loggingOut ? "Logging out…" : "Log out"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }
+      >
+        <p className="taskly-dialog__copy">You can sign back in whenever you need to return.</p>
       </Dialog>
     </>
   );

@@ -16,7 +16,7 @@
 .headerAction:hover,.moreMenuTrigger:hover{background:color-mix(in srgb,var(--taskly-ink) 5%,transparent)}
 .headerActionPrimary{border-color:var(--taskly-ink);background:var(--taskly-ink);color:var(--taskly-paper)}
 .headerActionPrimary:hover{background:color-mix(in srgb,var(--taskly-ink) 84%,var(--taskly-accent));color:var(--taskly-paper)}
-.headerAction:focus-visible,.moreMenuTrigger:focus-visible,.sectionAction:focus-visible,.recordLink:focus-visible,.rowAction:focus-visible,.noteButton:focus-visible,.composerButton:focus-visible,.fileLink:focus-visible,.indexLink:focus-visible,.editDialog :global(button):focus-visible,.editDialog :global(input):focus-visible,.editDialog :global(textarea):focus-visible{outline:2px solid var(--taskly-focus-ring);outline-offset:3px}
+.headerAction:focus-visible,.moreMenuTrigger:focus-visible,.sectionAction:focus-visible,.recordLink:focus-visible,.rowAction:focus-visible,.noteButton:focus-visible,.composerButton:focus-visible,.fileLink:focus-visible,.indexLink:focus-visible{outline:2px solid var(--taskly-focus-ring);outline-offset:3px}
 .moreMenu{position:relative}.moreMenuTrigger{gap:6px;padding-inline:10px;font-weight:450}
 .moreMenuPanel{position:absolute;z-index:30;top:calc(100% + 6px);right:0;display:grid;min-width:170px;gap:2px;padding:5px;border:1px solid var(--taskly-rule);background:var(--taskly-plate);box-shadow:0 12px 28px color-mix(in srgb,var(--taskly-ink) 12%,transparent)}
 .moreMenuItem{display:block;width:100%;padding:9px 10px;border:0;background:transparent;color:var(--taskly-ink);cursor:pointer;font:inherit;font-size:11px;text-align:left}
@@ -104,17 +104,6 @@
 .skeletonRecord{display:grid;gap:18px}.skeletonFinance{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px 0;border-block:1px solid var(--taskly-rule)}
 .skeletonFinance span{height:56px}.skeletonRecord>span{height:110px;border-bottom:1px solid var(--taskly-rule)}
 @keyframes client-file-pulse{50%{opacity:.42}}
-.editDialog{max-height:88vh!important;overflow-y:auto!important;border:1px solid var(--taskly-rule)!important;border-radius:var(--taskly-radius)!important;background:var(--taskly-plate)!important;color:var(--taskly-ink)!important;box-shadow:0 20px 54px color-mix(in srgb,var(--taskly-ink) 18%,transparent)!important;backdrop-filter:none!important}
-.editDialog :global(button[aria-label=Close]){border-radius:var(--taskly-radius)!important;color:var(--taskly-secondary)!important}
-.editDialogTitle{color:var(--taskly-ink)!important;font-size:17px!important;font-weight:620!important}
-.editDialogDescription{color:var(--taskly-secondary)!important;font-size:11px!important;line-height:1.5!important}
-.editInput,.editDialog :global(input:not([type=file])),.editDialog :global(textarea){min-height:39px;border:1px solid var(--taskly-control-boundary)!important;border-radius:var(--taskly-radius)!important;background:var(--taskly-paper)!important;color:var(--taskly-ink)!important;box-shadow:none!important;font-size:12px!important}
-.editDialog :global(input:focus-visible),.editDialog :global(textarea:focus-visible){outline:2px solid var(--taskly-focus-ring)!important;outline-offset:2px}
-.editDialog :global(label){color:var(--taskly-secondary)!important;font-size:10px!important;font-weight:560!important}
-.editDialog :global(p.text-xs){color:var(--taskly-secondary)!important;font-size:10px!important}
-.editDialog :global(button){border-radius:var(--taskly-radius)!important;box-shadow:none!important}
-.editDialog :global(button.bg-gradient-to-r){border:1px solid var(--taskly-ink)!important;background:var(--taskly-ink)!important;color:var(--taskly-paper)!important;transform:none!important}
-.editDialog :global(button.bg-muted\/60){border:1px solid var(--taskly-rule)!important;background:transparent!important;color:var(--taskly-ink)!important}
 @media(max-width:900px){.header{flex-direction:column;gap:13px}.headerActions{justify-content:flex-start;padding-top:0}}
 @media(max-width:760px){
 .page{padding-top:17px;padding-bottom:96px}.header{gap:15px;padding-bottom:18px}.headerTitle{font-size:32px}.headerCompany{font-size:17px}.headerMeta{gap:8px 14px;margin-top:13px}
@@ -143,5 +132,3 @@
 }
 @media(prefers-reduced-motion:reduce){.headerAction,.skeletonTitle span,.skeletonActions span,.skeletonIndex span,.skeletonRecord span{animation:none;transition:none}}
 
-.editDialogFooter{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-@media(max-width:520px){.editDialog :global(.grid-cols-2){grid-template-columns:minmax(0,1fr)!important}}

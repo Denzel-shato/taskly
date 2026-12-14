@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { ThemeToggle } from "./components/taskly/shell/ThemeToggle";
+import { TasklyLogo } from "./components/taskly/brand/TasklyLogo";
 
 const agencyHighlights = [
   "Keep client details and account history together.",
@@ -57,7 +58,7 @@ export default function Home() {
       <a className="taskly-skip-link" href="#main-content">Skip to main content</a>
       <header className="taskly-public-header">
         <Link href="/" className="taskly-wordmark">
-          <span className="taskly-public-mark">T</span>
+          <TasklyLogo size={27} />
           <span>Taskly</span>
         </Link>
 
@@ -241,7 +242,7 @@ export default function Home() {
 
       <footer className="taskly-public-footer">
         <Link href="/" className="taskly-wordmark">
-          <span className="taskly-public-mark">T</span>
+          <TasklyLogo size={27} />
           <span>Taskly</span>
         </Link>
         <span>Client work, in good order.</span>

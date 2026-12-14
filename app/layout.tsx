@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { ThemeInitializer } from "./components/taskly/shell/ThemeInitializer";
 import "./globals.css";
 
 const schibstedGrotesk = localFont({
@@ -39,6 +40,7 @@ const ibmPlexMono = localFont({
 export const metadata: Metadata = {
   title: "Taskly",
   description: "A considered client workspace for agencies and the people they work with. Keep relationships, projects, invoices and conversations connected.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({
@@ -52,7 +54,10 @@ export default function RootLayout({
       className={`${schibstedGrotesk.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ThemeInitializer />
+        {children}
+      </body>
     </html>
   );
 }

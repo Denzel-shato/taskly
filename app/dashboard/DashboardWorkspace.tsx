@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
-import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Plus, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { Profile } from "./page";
 import { getSearchIndex, type SearchIndex } from "./lib/get-search-index";
 import { searchDashboard } from "./lib/search-dashboard";
@@ -13,11 +11,6 @@ type NavItem = { label: string; href: string; icon: LucideIcon };
 const root = "/dashboard";
 const agencyPrimary = [root, root + "/clients", root + "/projects", root + "/invoices"];
 const resultGroups = { client: "Clients", project: "Projects", invoice: "Invoices" };
-const quickAdd = [
-  { label: "New client", href: root + "/clients" },
-  { label: "New project", href: root + "/projects" },
-  { label: "New invoice", href: root + "/invoices" },
-];
 
 export function DashboardWorkspace({ profile, email, photoURL, pathname, navItems, onLogout, children }: {
   profile: Profile | null;
@@ -30,14 +23,15 @@ export function DashboardWorkspace({ profile, email, photoURL, pathname, navItem
 }) {
   const agencyId = profile?.accountType === "agency" ? profile.uid : undefined;
   const [searchSnapshot, setSearchSnapshot] = useState<{ uid: string; index: SearchIndex } | null>(null);
+
   useEffect(() => {
-    if (!agencyId) return;
+    if (!agencyId || pathname !== root) return;
     let cancelled = false;
     getSearchIndex(agencyId).then(index => {
       if (!cancelled) setSearchSnapshot({ uid: agencyId, index });
     }).catch(error => console.error("[Workspace] search index failed", error));
     return () => { cancelled = true; };
-  }, [agencyId]);
+  }, [agencyId, pathname]);
 
   const items: TasklyNavItem[] = navItems.map(({ label, href, icon: Icon }) => ({
     label, href, icon: <Icon size={16} strokeWidth={1.8} />, shortLabel: href === root ? "Home" : undefined,
@@ -50,8 +44,8 @@ export function DashboardWorkspace({ profile, email, photoURL, pathname, navItem
   const mobileItems = agencyId ? items.filter(item => agencyPrimary.includes(item.href)) : items;
   const active = items.find(item => item.href !== root && (pathname === item.href || pathname.startsWith(item.href + "/"))) ?? items[0];
   const title = active?.label ?? "Dashboard";
-  const permittedQuickAdd = agencyId ? quickAdd.filter(option => items.some(item => item.href === option.href)) : [];
   const index = searchSnapshot?.uid === agencyId ? searchSnapshot?.index : undefined;
+
   function recordSearch(query: string) {
     if (!index || !agencyId) return [];
     return searchDashboard(index, query).map(result => ({
@@ -59,28 +53,24 @@ export function DashboardWorkspace({ profile, email, photoURL, pathname, navItem
     }));
   }
 
+  // The workspace navigation is intentionally reserved for the dashboard
+  // overview. Individual routes own their page hierarchy and use the full
+  // content width without a persistent sidebar, topbar or mobile nav.
+  if (pathname !== root) {
+    return (
+      <div className="taskly-ui taskly-workspace taskly-standalone-route">
+        <a className="taskly-skip-link" href="#taskly-route-main">Skip to main content</a>
+        <main id="taskly-route-main" tabIndex={-1}>{children}</main>
+      </div>
+    );
+  }
+
   return (
-    <AppShell workspace title={title} breadcrumb={pathname === root ? [] : ["Workspace", title]}
-      activeHref={pathname} navGroups={groups} mobileItems={mobileItems}
+    <AppShell workspace title={title} breadcrumb={[]} activeHref={pathname}
+      navGroups={groups} mobileItems={mobileItems}
       workspaceName={profile?.companyName || profile?.fullName || "Taskly"}
       user={{ name: profile?.fullName || email || "Account", email, imageUrl: profile?.logoUrl?.trim() || photoURL?.trim() || undefined }}
-      recordSearch={recordSearch} onLogout={onLogout}
-      actions={permittedQuickAdd.length > 0 ? (
-        <Dropdown.Root modal={false}>
-          <Dropdown.Trigger asChild>
-            <button type="button" className="taskly-quick-trigger" aria-label="Quick add">
-              <Plus size={16} aria-hidden="true" /><span>Quick add</span>
-            </button>
-          </Dropdown.Trigger>
-          <Dropdown.Portal>
-            <Dropdown.Content className="taskly-menu" align="end" sideOffset={6}>
-              {permittedQuickAdd.map(option => (
-                <Dropdown.Item key={option.href} asChild><Link href={option.href}>{option.label}</Link></Dropdown.Item>
-              ))}
-            </Dropdown.Content>
-          </Dropdown.Portal>
-        </Dropdown.Root>
-      ) : undefined}>
+      recordSearch={recordSearch} onLogout={onLogout}>
       {children}
     </AppShell>
   );
