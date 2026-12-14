@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/taskly/primitives/Button";
 import { sendEmailVerification, signOut } from "firebase/auth";
 
+import { auth } from "@/app/lib/firebase/client";
+
 export default function VerifyEmailPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -12,68 +14,57 @@ export default function VerifyEmailPage() {
   const [resendError, setResendError] = useState("");
   const [resendSuccess, setResendSuccess] = useState(false);
 
+  // Redirect anyone who lands here without a session — otherwise the
+  // interval below just silently no-ops forever and both buttons do
+  // nothing when clicked.
   useEffect(() => {
-    let cancelled = false;
-    import("@/app/lib/firebase/client")
-      .then(({ auth }) => {
-        if (cancelled) return;
-        const user = auth.currentUser;
-        if (!user) {
-          router.replace("/auth/login");
-          return;
-        }
-        setEmail(user.email ?? "");
-      })
-      .catch((error) => {
-        console.error("Unable to initialise Firebase authentication.", error);
-        if (!cancelled) router.replace("/auth/login");
-      });
-    return () => { cancelled = true; };
+    if (!auth.currentUser) {
+      router.replace("/auth/login");
+      return;
+    }
+    setEmail(auth.currentUser.email ?? "");
   }, [router]);
 
+  // Auto-detect verification: check immediately on mount, then poll.
   useEffect(() => {
     let cancelled = false;
-    let interval: ReturnType<typeof setInterval> | undefined;
 
     const checkVerified = async () => {
-      try {
-        const { auth } = await import("@/app/lib/firebase/client");
-        const user = auth.currentUser;
-        if (!user) return;
-        await user.reload();
-        if (!cancelled && user.emailVerified) {
-          router.replace("/auth/complete-onboarding");
-        }
-      } catch (error) {
-        console.error("Unable to check email verification status.", error);
+      const user = auth.currentUser;
+      if (!user) return;
+
+      await user.reload();
+
+      if (!cancelled && user.emailVerified) {
+        router.replace("/auth/complete-onboarding");
       }
     };
 
     checkVerified();
-    interval = setInterval(checkVerified, 3000);
+    const interval = setInterval(checkVerified, 3000);
 
     return () => {
       cancelled = true;
-      if (interval) clearInterval(interval);
+      clearInterval(interval);
     };
   }, [router]);
 
   const resendEmail = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+
     setSending(true);
     setResendError("");
     setResendSuccess(false);
+
     try {
-      const { auth } = await import("@/app/lib/firebase/client");
-      const user = auth.currentUser;
-      if (!user) {
-        router.replace("/auth/login");
-        return;
-      }
       await sendEmailVerification(user);
       setResendSuccess(true);
     } catch (err: any) {
       if (err.code === "auth/too-many-requests") {
-        setResendError("Too many attempts — please wait a bit before trying again.");
+        setResendError(
+          "Too many attempts — please wait a bit before trying again."
+        );
       } else {
         setResendError("Couldn't resend the email. Please try again.");
       }
@@ -84,14 +75,8 @@ export default function VerifyEmailPage() {
   };
 
   const handleLogout = async () => {
-    try {
-      const { auth } = await import("@/app/lib/firebase/client");
-      await signOut(auth);
-      router.push("/auth/login");
-    } catch (error) {
-      console.error("Unable to sign out.", error);
-      router.replace("/auth/login");
-    }
+    await signOut(auth);
+    router.push("/auth/login");
   };
 
   return (
