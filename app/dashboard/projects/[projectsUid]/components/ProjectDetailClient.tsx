@@ -27,7 +27,7 @@ import type { Invoice } from "../../../clients/[clientsUid]/types/client";
 
 function ProjectDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-agency-route taskly-agency-project-detail mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <Skeleton className="h-8 w-64" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -97,7 +97,7 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
 
   if (notFound) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-project-detail mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-muted-foreground">
           This project doesn&apos;t exist, or you don&apos;t have access to it.
         </p>
@@ -107,7 +107,7 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
 
   if (error || !data) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-project-detail mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-danger">
           {error ?? "Something went wrong."}
         </p>
@@ -131,7 +131,7 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-agency-route taskly-agency-project-detail mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <ProjectHeader project={data.project} client={data.client} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

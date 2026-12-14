@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import * as Avatar from "@radix-ui/react-avatar";
-import { MoreHorizontal, LogOut, Settings, X } from "lucide-react";
+import { MoreHorizontal, LogOut, Settings, UserRound, X } from "lucide-react";
 import { CommandBar, type CommandBarItem } from "./CommandBar";
 import { ThemeToggle } from "./ThemeToggle";
+import { TasklyLogo } from "../brand/TasklyLogo";
 import { SectionTabs, type TasklySectionTab } from "../primitives/SectionTabs";
 
 export interface TasklyNavItem {
@@ -22,7 +22,7 @@ export interface TasklyNavGroup {
   items: TasklyNavItem[];
 }
 
-type ShellUser = { name: string; email: string; initials?: string; logoUrl?: string };
+type ShellUser = { name: string; email: string; initials?: string; imageUrl?: string };
 
 export interface AppShellProps {
   title: string;
@@ -46,15 +46,25 @@ function isActive(href: string, activeHref: string) {
 }
 
 function AccountMenu({ user, onLogout }: { user: ShellUser; onLogout: () => void }) {
-  const initials = user.initials ?? user.name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+  const imageUrl = user.imageUrl?.trim();
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [imageUrl]);
+
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger asChild>
-        <button type="button" className="taskly-account-trigger" aria-label={initials + " " + user.name + " account"}>
-          <Avatar.Root className="taskly-account-avatar" aria-hidden="true">
-            <Avatar.Image src={user.logoUrl} alt="" />
-            <Avatar.Fallback>{initials}</Avatar.Fallback>
-          </Avatar.Root>
+        <button type="button" className="taskly-account-trigger">
+          <span className="taskly-account-avatar" aria-hidden="true">
+            {imageUrl && !imageFailed ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageUrl} alt="" onError={() => setImageFailed(true)} />
+            ) : (
+              <span className="taskly-account-avatar__fallback"><UserRound size={14} aria-hidden="true" /></span>
+            )}
+          </span>
           <span className="taskly-account-name">{user.name}</span>
         </button>
       </Dropdown.Trigger>
@@ -121,7 +131,7 @@ export function AppShell({
     <div className={"taskly-ui" + (workspace ? " taskly-workspace" : "")}>
       <div className="taskly-app-shell">
         <aside className="taskly-sidebar" aria-label="Workspace sidebar">
-          <Link href="/dashboard" className="taskly-brand" aria-label="Taskly workspace home">Taskly</Link>
+          <Link href="/dashboard" className="taskly-brand"><TasklyLogo size={30} /><span className="taskly-brand__wordmark">Taskly</span></Link>
           {workspaceName && <div className="taskly-workspace-identity"><span>Workspace</span><strong>{workspaceName}</strong></div>}
           <nav className="taskly-sidebar-nav" aria-label="Primary navigation">
             {navGroups.map(group => (

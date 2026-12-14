@@ -19,9 +19,10 @@ const quickAdd = [
   { label: "New invoice", href: root + "/invoices" },
 ];
 
-export function DashboardWorkspace({ profile, email, pathname, navItems, onLogout, children }: {
+export function DashboardWorkspace({ profile, email, photoURL, pathname, navItems, onLogout, children }: {
   profile: Profile | null;
   email: string;
+  photoURL?: string | null;
   pathname: string;
   navItems: NavItem[];
   onLogout: () => void;
@@ -62,7 +63,7 @@ export function DashboardWorkspace({ profile, email, pathname, navItems, onLogou
     <AppShell workspace title={title} breadcrumb={pathname === root ? [] : ["Workspace", title]}
       activeHref={pathname} navGroups={groups} mobileItems={mobileItems}
       workspaceName={profile?.companyName || profile?.fullName || "Taskly"}
-      user={{ name: profile?.fullName || email || "Account", email, logoUrl: profile?.logoUrl }}
+      user={{ name: profile?.fullName || email || "Account", email, imageUrl: profile?.logoUrl?.trim() || photoURL?.trim() || undefined }}
       recordSearch={recordSearch} onLogout={onLogout}
       actions={permittedQuickAdd.length > 0 ? (
         <Dropdown.Root modal={false}>

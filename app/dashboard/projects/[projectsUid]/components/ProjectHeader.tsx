@@ -49,7 +49,8 @@ export function ProjectHeader({
   client: ProjectClientRef;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="taskly-agency-detail-heading space-y-2">
+      <p className="taskly-eyebrow">Project record</p>
       <Link
         href={`/dashboard/clients/${client.uid}`}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"

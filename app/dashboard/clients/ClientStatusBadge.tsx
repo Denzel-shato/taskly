@@ -26,7 +26,7 @@ const labels: Record<ClientStatus, string> = {
 export default function ClientStatusBadge({ status }: { status: ClientStatus }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium ${styles[status]}`}
+      className={`taskly-agency-client-status inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium ${styles[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dots[status]}`} />
       {labels[status]}

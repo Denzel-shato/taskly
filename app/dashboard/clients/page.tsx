@@ -196,32 +196,30 @@ export default function ClientsPage() {
   }, [clients, search, statusFilter, sort]);
 
   return (
-    <div className="min-h-screen   bg-[var(--background)]">
-      <div className="mx-auto max-w-7xl  space-y-6 px-5  lg:px-8">
+    <div className="taskly-agency-list-page taskly-agency-clients">
+      <div className="taskly-agency-list-container mx-auto max-w-7xl space-y-6 px-5 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="flex items-start justify-between gap-4"
+          className="taskly-agency-list-header flex items-start justify-between gap-4"
         >
           <div>
-            <h1 className="text-[22px] font-semibold tracking-tight text-[var(--foreground)]">
-              Clients
-            </h1>
-            <p className="mt-0.5 text-[13.5px] text-[var(--muted-foreground)]">
-              Manage your client relationships and track revenue.
-            </p>
+            <p className="taskly-eyebrow">Relationships</p>
+            <h1>Clients</h1>
+            <p>Keep client details, project work and account history together.</p>
           </div>
 
           <motion.button
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => setIsModalOpen(true)}
-            className="flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2.5 text-[13px] font-medium text-white shadow-md shadow-blue-500/20"
+            aria-label="Add client"
+            className="taskly-agency-primary-action flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-medium text-white"
           >
             <UserPlus className="h-[15px] w-[15px]" />
-            <span className="hidden sm:inline">Add Client</span>
+            <span>Add client</span>
           </motion.button>
         </motion.div>
 
@@ -252,10 +250,14 @@ export default function ClientsPage() {
         </motion.div>
 
         {/* Table / Empty state */}
-        {!isLoadingClients && clients.length === 0 ? (
+        {isLoadingClients ? (
+          <div className="taskly-agency-list-loading" role="status" aria-label="Loading clients">
+            <span /><span /><span /><span />
+          </div>
+        ) : clients.length === 0 ? (
           <EmptyClientsState onAddClient={() => setIsModalOpen(true)} />
         ) : (
-          <div>
+          <div className="taskly-agency-client-results">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-[12.5px] text-[var(--muted-foreground)]">
                 {isLoadingClients

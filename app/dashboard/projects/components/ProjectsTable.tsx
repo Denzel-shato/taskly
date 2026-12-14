@@ -4,6 +4,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowUpDown, FolderKanban, Search } from "lucide-react";
 import { Badge } from "../../clients/[clientsUid]/components/ui/Badge";
 import { Input } from "../../clients/[clientsUid]/components/ui/Input";
@@ -77,6 +78,28 @@ interface ProjectsTableProps {
   projects: ProjectListItem[];
 }
 
+function SortableHead({ label, sortKeyValue, activeSortKey, sortAsc, onToggle }: {
+  label: string;
+  sortKeyValue: SortKey;
+  activeSortKey: SortKey;
+  sortAsc: boolean;
+  onToggle: (key: SortKey) => void;
+}) {
+  return (
+    <TableHead aria-sort={activeSortKey === sortKeyValue ? (sortAsc ? "ascending" : "descending") : "none"}>
+      <button
+        type="button"
+        aria-label={"Sort by " + label}
+        onClick={() => onToggle(sortKeyValue)}
+        className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+      >
+        {label}
+        <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+      </button>
+    </TableHead>
+  );
+}
+
 export function ProjectsTable({ projects }: ProjectsTableProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -134,36 +157,18 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
     }
   }
 
-  function SortableHead({
-    label,
-    sortKeyValue,
-  }: {
-    label: string;
-    sortKeyValue: SortKey;
-  }) {
-    return (
-      <TableHead>
-        <button
-          type="button"
-          onClick={() => toggleSort(sortKeyValue)}
-          className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-        >
-          {label}
-          <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
-        </button>
-      </TableHead>
-    );
-  }
+
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
+    <div className="taskly-agency-project-table space-y-4">
+      <div className="taskly-agency-project-controls flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="taskly-agency-project-search relative w-full sm:max-w-xs">
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
+            aria-label="Search projects or clients"
             placeholder="Search projects or clients..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -176,7 +181,7 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
             value={statusFilter}
             onValueChange={(v) => setStatusFilter(v as ProjectStatus | "all")}
           >
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger aria-label="Filter projects by status" className="w-[150px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -195,7 +200,7 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
               setPriorityFilter(v as ProjectPriority | "all")
             }
           >
-            <SelectTrigger className="w-[130px]">
+            <SelectTrigger aria-label="Filter projects by priority" className="w-[130px]">
               <SelectValue placeholder="Priority" />
             </SelectTrigger>
             <SelectContent>
@@ -223,16 +228,17 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
           description="Try adjusting your search or filters."
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border">
-          <Table>
+        <>
+        <div className="taskly-agency-project-table-wrap hidden overflow-hidden rounded-lg border border-border md:block">
+          <Table className="taskly-agency-project-table-grid">
             <TableHeader>
               <TableRow>
-                <SortableHead label="Project" sortKeyValue="name" />
-                <SortableHead label="Client" sortKeyValue="client" />
+                <SortableHead label="Project" sortKeyValue="name" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
+                <SortableHead label="Client" sortKeyValue="client" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
                 <TableHead>Status</TableHead>
                 <TableHead>Priority</TableHead>
-                <SortableHead label="Progress" sortKeyValue="progress" />
-                <SortableHead label="Due Date" sortKeyValue="dueDate" />
+                <SortableHead label="Progress" sortKeyValue="progress" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
+                <SortableHead label="Due Date" sortKeyValue="dueDate" activeSortKey={sortKey} sortAsc={sortAsc} onToggle={toggleSort} />
                 <TableHead>Team</TableHead>
               </TableRow>
             </TableHeader>
@@ -299,6 +305,26 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
             </TableBody>
           </Table>
         </div>
+        <div className="taskly-agency-project-cards md:hidden">
+          {visibleProjects.map(project => (
+            <Link href={"/dashboard/projects/" + project.uid} key={project.uid} className="taskly-agency-project-card">
+              <div className="taskly-agency-project-card__heading">
+                <div><strong>{project.name}</strong><span>{project.clientName}</span></div>
+                <span className="taskly-agency-project-card__arrow" aria-hidden="true">↗</span>
+              </div>
+              <div className="taskly-agency-project-card__tags">
+                <Badge variant={STATUS_VARIANT[project.status]}>{STATUS_LABEL[project.status]}</Badge>
+                <Badge variant={PRIORITY_VARIANT[project.priority]}>{PRIORITY_LABEL[project.priority]} priority</Badge>
+              </div>
+              <div className="taskly-agency-project-card__progress">
+                <div><span>Progress</span><strong>{project.progress}%</strong></div>
+                <Progress value={project.progress} className="h-1.5 flex-1" />
+              </div>
+              <div className="taskly-agency-project-card__due">Due {formatDate(project.dueDate)}</div>
+            </Link>
+          ))}
+        </div>
+        </>
       )}
     </div>
   );

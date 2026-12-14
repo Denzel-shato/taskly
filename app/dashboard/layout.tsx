@@ -214,7 +214,7 @@ export default function DashboardRouteLayout({
 
   return (
     <>
-      <DashboardWorkspace profile={currentProfile} email={user.email ?? ""} pathname={pathname ?? "/dashboard"}
+      <DashboardWorkspace profile={currentProfile} email={user.email ?? ""} photoURL={user.photoURL} pathname={pathname ?? "/dashboard"}
         navItems={visibleNavItems} onLogout={() => setLogoutConfirmOpen(true)}>
         {children}
       </DashboardWorkspace>

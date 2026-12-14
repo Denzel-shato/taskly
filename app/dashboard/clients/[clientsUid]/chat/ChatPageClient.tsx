@@ -117,10 +117,10 @@ export function ChatPageClient({
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] w-full flex-col  sm:px-6">
+    <div className="taskly-agency-route taskly-agency-chat mx-auto flex h-[calc(100vh-4rem)] w-full flex-col sm:px-6">
       {/* h-[calc(100vh-4rem)] assumes a ~4rem dashboard chrome/nav height —
           adjust the offset to match your actual layout header. */}
-      <div className="flex items-center gap-3 pb-4 shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
+      <div className="taskly-agency-chat-header flex items-center gap-3 pb-4 shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
         <Button
           asChild
           variant="outline"

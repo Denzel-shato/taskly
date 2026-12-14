@@ -29,12 +29,12 @@ export function ClientProfileTabs({
 }: ClientProfileTabsProps) {
   return (
     <Tabs defaultValue="overview" className="w-full">
-      <TabsList>
-        <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="projects">Projects</TabsTrigger>
-        <TabsTrigger value="invoices">Invoices</TabsTrigger>
-        <TabsTrigger value="activity">Activity</TabsTrigger>
-        <TabsTrigger value="notes">Notes</TabsTrigger>
+      <TabsList className="max-w-full overflow-x-auto overflow-y-hidden">
+        <TabsTrigger className="shrink-0" value="overview">Overview</TabsTrigger>
+        <TabsTrigger className="shrink-0" value="projects">Projects</TabsTrigger>
+        <TabsTrigger className="shrink-0" value="invoices">Invoices</TabsTrigger>
+        <TabsTrigger className="shrink-0" value="activity">Activity</TabsTrigger>
+        <TabsTrigger className="shrink-0" value="notes">Notes</TabsTrigger>
       </TabsList>
 
       <TabsContent value="overview" className="animate-in fade-in duration-200">
