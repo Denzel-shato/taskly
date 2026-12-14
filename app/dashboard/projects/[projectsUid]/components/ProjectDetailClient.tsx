@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, UserX } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import { getProjectProfile } from "../../lib/get-agency-project-profile";
 import type { ProjectProfileData } from "../../../clients/[clientsUid]/types/project";
