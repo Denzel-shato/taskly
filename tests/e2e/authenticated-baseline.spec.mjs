@@ -522,6 +522,20 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await expect(dialog).toBeHidden();
   });
 
+  test("agency can open the redesigned invoice draft dialog from a project", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard/projects/packaging");
+    await assertNoWorkspaceNavigation(page);
+
+    await page.getByRole("button", { name: "New invoice", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Create invoice" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Description for line item 1" })).toBeVisible();
+    await expect(dialog.getByLabel("Due date")).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test("agency can add a client note and open client edit and project creation", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients/demo_relationship_01");
