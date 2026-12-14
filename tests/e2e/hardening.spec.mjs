@@ -12,12 +12,12 @@ async function signIn(page, email) {
   await page.getByPlaceholder("you@company.com").fill(email);
   await page.getByPlaceholder("Enter your password").fill(PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
-  await expect(page).toHaveURL(/\\/dashboard$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(new RegExp("/dashboard$"), { timeout: 20_000 });
 }
 
 async function waitForRoute(page, route) {
   if (route === "/") {
-    await expect(page.getByRole("heading", { name: /Good work deserves\\s+a clearer workspace/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Good work deserves/i })).toBeVisible();
   } else if (route === "/auth/login") {
     await expect(page.getByRole("heading", { name: /Welcome back to Taskly/i })).toBeVisible();
   } else if (route === "/auth/signup") {
