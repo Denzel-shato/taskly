@@ -110,7 +110,7 @@ export function CalendarClient() {
 
       <div className="taskly-agency-calendar-legend flex items-center gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-primary" />
+          <span className="h-2 w-2 rounded-sm bg-[var(--taskly-accent)]" />
           Project deadline
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -126,7 +126,7 @@ export function CalendarClient() {
       {error ? (
         <p className="text-sm text-danger">{error}</p>
       ) : loading ? (
-        <Skeleton className="h-[600px] w-full rounded-xl" />
+        <Skeleton className="h-[600px] w-full rounded-sm" />
       ) : (
         <div className="taskly-agency-calendar-grid"><CalendarGrid month={month} events={monthEvents} /></div>
       )}
