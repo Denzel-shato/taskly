@@ -65,6 +65,9 @@ jobs:
       - name: Check lint debt against the recorded baseline
         run: npm run lint:baseline
 
+      - name: Report remaining lint findings for cleanup
+        run: npx eslint . --format stylish || true
+
       - name: Type check
         run: npx tsc --noEmit
 
@@ -76,6 +79,27 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Production mobile performance budget
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 > /tmp/taskly-production.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            cat /tmp/taskly-production.log
+            exit 1
+          fi
+          npx playwright test --config playwright.performance.config.mjs
 
       - name: Firestore rules tests (emulator only)
         run: npm run test:rules
