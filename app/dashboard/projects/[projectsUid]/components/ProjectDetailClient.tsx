@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
@@ -12,6 +12,13 @@ import { computeFinancials } from "../../../clients/[clientsUid]/lib/derive";
 import { sendInvoiceViaChat } from "../../../invoices/[invoicesUid]/lib/send-invoice-via-chat";
 import type { Invoice, ClientNote, ClientProject } from "../../../clients/[clientsUid]/types/client";
 import styles from "./AgencyProjectDetail.module.css";
+
+type ProjectLoadState = {
+  key: string;
+  data: ProjectProfileData | null;
+  error: string | null;
+  notFound: boolean;
+};
 
 function ProjectDetailSkeleton({ client }: { client: boolean }) {
   if (client) {
@@ -67,72 +74,74 @@ function ProjectDetailMessage({ client, title, message }: { client: boolean; tit
 
 export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
   const profile = useAuthstore((state) => state.profile);
-  const [data, setData] = useState<ProjectProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const requestKey = (profile?.uid ?? "pending") + ":" + projectUid;
+  const [loadState, setLoadState] = useState<ProjectLoadState | null>(null);
 
-  const load = useCallback(() => {
-    if (!profile?.uid) return () => {};
+  useEffect(() => {
+    if (!profile?.uid) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setNotFound(false);
     getProjectProfile(projectUid)
       .then((result) => {
         if (cancelled) return;
-        if (!result) setNotFound(true);
-        else setData(result);
-        setLoading(false);
+        setLoadState({ key: requestKey, data: result, error: null, notFound: !result });
       })
       .catch((err) => {
         console.error("[ProjectDetailClient] getProjectProfile failed:", err);
         if (cancelled) return;
-        setError("Couldn't load this project. Please try again.");
-        setLoading(false);
+        setLoadState({
+          key: requestKey,
+          data: null,
+          error: "Couldn't load this project. Please try again.",
+          notFound: false,
+        });
       });
     return () => { cancelled = true; };
-  }, [profile?.uid, projectUid]);
+  }, [profile?.uid, projectUid, requestKey]);
 
-  useEffect(() => {
-    const cleanup = load();
-    return cleanup;
-  }, [load]);
+  const current = loadState?.key === requestKey ? loadState : null;
+  const isClient = profile?.accountType === "client";
 
-  if (loading) return <ProjectDetailSkeleton client={profile?.accountType === "client"} />;
-  if (notFound) {
-    return <ProjectDetailMessage client={profile?.accountType === "client"} title="This project isn’t available." message="It may have been removed, or your account may no longer have access to it." />;
+  if (!current) return <ProjectDetailSkeleton client={isClient} />;
+  if (current.notFound) {
+    return <ProjectDetailMessage client={isClient} title="This project isn’t available." message="It may have been removed, or your account may no longer have access to it." />;
   }
-  if (error || !data) {
-    return <ProjectDetailMessage client={profile?.accountType === "client"} title="We couldn’t load this project." message={error ?? "Something went wrong. Please try again."} />;
+  if (current.error || !current.data) {
+    return <ProjectDetailMessage client={isClient} title="We couldn’t load this project." message={current.error ?? "Something went wrong. Please try again."} />;
   }
 
-  if (profile?.accountType === "client") return <ClientProjectDetailView data={data} />;
+  const data = current.data;
+
+  function updateData(update: (previous: ProjectProfileData) => ProjectProfileData) {
+    setLoadState((previous) => {
+      if (!previous || previous.key !== requestKey || !previous.data) return previous;
+      return { ...previous, data: update(previous.data) };
+    });
+  }
+
+  if (isClient) return <ClientProjectDetailView data={data} />;
 
   async function handleSendInvoice(invoice: Invoice) {
-    if (!profile || !data) return;
+    if (!profile) return;
     const updated = await sendInvoiceViaChat(invoice, data.client, profile.uid, {
       uid: profile.uid, name: profile.fullName, avatarUrl: null,
     });
-    setData((previous) => {
-      if (!previous) return previous;
+    updateData((previous) => {
       const invoices = previous.invoices.map((item) => item.uid === updated.uid ? updated : item);
       return { ...previous, invoices, financials: computeFinancials(invoices) };
     });
   }
 
   function handleProjectUpdated(patch: Partial<ClientProject>) {
-    setData((previous) => previous ? { ...previous, project: { ...previous.project, ...patch } } : previous);
+    updateData((previous) => ({ ...previous, project: { ...previous.project, ...patch } }));
   }
   function handleTeamUpdated(assignedTeam: ClientProject["assignedTeam"]) {
-    setData((previous) => previous ? { ...previous, project: { ...previous.project, assignedTeam } } : previous);
+    updateData((previous) => ({ ...previous, project: { ...previous.project, assignedTeam } }));
   }
   function handleNoteAdded(note: ClientNote) {
-    setData((previous) => previous ? { ...previous, notes: [note, ...previous.notes] } : previous);
+    updateData((previous) => ({ ...previous, notes: [note, ...previous.notes] }));
   }
   function handleInvoiceCreated(invoice: Invoice) {
-    setData((previous) => {
-      if (!previous) return previous;
+    updateData((previous) => {
       const invoices = [invoice, ...previous.invoices];
       return { ...previous, invoices, financials: computeFinancials(invoices) };
     });
