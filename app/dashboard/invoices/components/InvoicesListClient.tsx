@@ -74,10 +74,14 @@ export function InvoicesListClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Invoices
-        </h1>
+      <div className="taskly-agency-route taskly-agency-invoices mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="taskly-agency-list-header">
+          <div>
+            <p className="taskly-eyebrow">Finance</p>
+            <h1>Invoices</h1>
+            <p>Prepare, send and track the invoices connected to your client work.</p>
+          </div>
+        </header>
         <InvoicesListSkeleton />
       </div>
     );
@@ -85,14 +89,14 @@ export function InvoicesListClient() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-invoices mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-danger">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-agency-route taskly-agency-invoices mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">
         Invoices
       </h1>
