@@ -3577,3 +3577,27 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
+
+
+/* Keep the five client-detail tabs inside the mobile content column. */
+@media(max-width:760px) {
+  .taskly-agency-client-detail [role="tablist"] {
+    display:grid;
+    width:100%;
+    min-width:0;
+    height:auto;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:0;
+  }
+  .taskly-agency-client-detail [role="tab"] {
+    min-width:0;
+    padding:10px 2px;
+    font-size:10px;
+    letter-spacing:-.02em;
+    white-space:nowrap;
+  }
+  .taskly-agency-client-detail [role="tabpanel"] {
+    width:100%;
+    min-width:0;
+  }
+}
