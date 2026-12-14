@@ -25,6 +25,8 @@
 
 import {
   collection,
+  addDoc,
+  updateDoc,
   doc,
   getDocs,
   limit,

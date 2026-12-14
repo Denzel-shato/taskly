@@ -15,10 +15,25 @@
 import {
   doc,
   getDoc,
+  collection,
+  query,
+  where,
+  orderBy,
+  getDocs,
 } from "firebase/firestore";
 import { db } from "@/app/lib/firebase/client";
-import { mapProjectDoc } from "../../clients/[clientsUid]/lib/firestore-mappers";
-import type { ProjectDocument } from "../../clients/[clientsUid]/types/project";
+import {
+  mapProjectDoc,
+  mapInvoiceDoc,
+  mapNoteDoc,
+} from "../../clients/[clientsUid]/lib/firestore-mappers";
+import { computeFinancials } from "../../clients/[clientsUid]/lib/derive";
+import type {
+  ProjectDocument,
+  ProjectProfileData,
+} from "../../clients/[clientsUid]/types/project";
+import type { InvoiceDocument } from "../../clients/[clientsUid]/types/invoice";
+import type { NoteDocument } from "../../clients/[clientsUid]/types/note";
 import { billingRefFromAgencyClient } from "../../clients/[clientsUid]/lib/billing-details";
 import type { AgencyClientDocument } from "../../clients/[clientsUid]/types/agency-client";
 
