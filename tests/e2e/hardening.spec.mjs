@@ -136,6 +136,11 @@ test.describe("Taskly Phase 8 hardening", () => {
 
     await signIn(page, agency.email);
     await page.goto("/dashboard");
+    await expect(page.locator("#taskly-main")).toBeVisible();
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to main content", exact: true });
     await expect(skipLink).toBeFocused();
