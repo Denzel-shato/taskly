@@ -1,16 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/app/components/taskly/primitives/Button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInWithEmailAndPassword, onAuthStateChanged } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 import Input from "../Input";
+import { auth } from "@/app/lib/firebase/client";
 import { loginSchema, LoginSchema } from "./auth";
+
+import { useEffect } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+
+
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,26 +24,13 @@ export default function LoginPage() {
   const [firebaseError, setFirebaseError] = useState("");
 
   useEffect(() => {
-    let unsubscribe: (() => void) | undefined;
-    let cancelled = false;
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.replace("/dashboard");
+      }
+    });
 
-    import("@/app/lib/firebase/client")
-      .then(({ auth }) => {
-        if (cancelled) return;
-        unsubscribe = onAuthStateChanged(auth, (user) => {
-          if (user) router.replace("/dashboard");
-        });
-      })
-      .catch((error) => {
-        // Firebase configuration is only required for authentication actions.
-        // Keep the public login screen renderable during static prerendering.
-        console.error("Unable to initialise Firebase authentication.", error);
-      });
-
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
+    return unsubscribe;
   }, [router]);
 
   const {
@@ -54,18 +47,18 @@ export default function LoginPage() {
     setFirebaseError("");
     setLoading(true);
     try {
-      const { auth } = await import("@/app/lib/firebase/client");
       await signInWithEmailAndPassword(auth, data.email, data.password);
       router.push("/dashboard");
     } catch (err: any) {
-      if (err?.code === "auth/invalid-credential") {
-        setFirebaseError("Incorrect email or password.");
-      } else if (err?.code === "auth/too-many-requests") {
-        setFirebaseError("Too many attempts. Try again later.");
-      } else if (err?.message?.includes("Missing required Firebase environment variables")) {
-        setFirebaseError("Sign-in is temporarily unavailable. Please try again later.");
-      } else {
-        setFirebaseError("Something went wrong. Please try again.");
+      switch (err.code) {
+        case "auth/invalid-credential":
+          setFirebaseError("Incorrect email or password.");
+          break;
+        case "auth/too-many-requests":
+          setFirebaseError("Too many attempts. Try again later.");
+          break;
+        default:
+          setFirebaseError("Something went wrong. Please try again.");
       }
     } finally {
       setLoading(false);
