@@ -422,7 +422,11 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await page.getByRole("button", { name: "Add client" }).click();
     const dialog = page.getByRole("dialog", { name: "Add a client" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByLabel("Client Name")).toBeVisible();
+    const clientName = dialog.getByLabel("Client Name");
+    await expect(clientName).toBeVisible();
+    await dialog.getByRole("button", { name: "Save client", exact: true }).click();
+    await expect(clientName).toBeFocused();
+    await expect(dialog.getByText("Client name is required", { exact: true })).toBeVisible();
     await dialog.getByRole("button", { name: "Close dialog" }).click();
     await expect(dialog).toBeHidden();
   });
