@@ -39,7 +39,7 @@ import {
 import { Button } from "./clients/[clientsUid]/components/ui/Button";
 import { Loader2 } from "lucide-react";
 
-export const navItems: {
+const navItems: {
   label: string;
   href: string;
   icon: LucideIcon;
