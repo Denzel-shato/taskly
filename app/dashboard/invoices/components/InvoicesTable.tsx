@@ -152,7 +152,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
 
   if (invoices.length === 0) {
     return (
-      <Card>
+      <Card className="taskly-agency-invoice-table-wrap">
         <CardContent className="py-12 text-center">
           <p className="text-sm text-muted-foreground">No invoices yet.</p>
         </CardContent>
@@ -161,9 +161,9 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
   }
 
   return (
-    <Card>
+    <Card className="taskly-agency-invoice-table-wrap">
       <CardContent className="p-0">
-        <table className="w-full text-sm">
+        <table className="taskly-agency-invoice-table w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left text-muted-foreground">
               {COLUMNS.map((col) => (
