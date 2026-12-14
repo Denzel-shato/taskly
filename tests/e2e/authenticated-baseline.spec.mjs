@@ -606,6 +606,19 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await expect(projectHeader.getByText("Urgent", { exact: true })).toBeVisible();
     await expect(page.locator('section[aria-label="Project overview"]').getByText("70%", { exact: true })).toBeVisible();
 
+    // Completing a project stamps completedAt once. Further edits while it
+    // remains completed must still be allowed by the Firestore rules.
+    await page.getByLabel("Status", { exact: true }).selectOption("completed");
+    await page.getByLabel("Priority", { exact: true }).selectOption("medium");
+    await page.getByRole("slider", { name: "Project progress", exact: true }).press("End");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(projectHeader.getByText("Completed", { exact: true })).toBeVisible();
+
+    await page.getByLabel("Priority", { exact: true }).selectOption("high");
+    await page.getByRole("slider", { name: "Project progress", exact: true }).press("ArrowLeft");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.locator('section[aria-label="Project overview"]').getByText("95%", { exact: true })).toBeVisible();
+
     const teamList = page.getByRole("list", { name: "Project team members", exact: true });
     await page.getByRole("textbox", { name: "Team member name", exact: true }).fill("Tendai Dube");
     await page.getByRole("button", { name: "Add", exact: true }).click();
