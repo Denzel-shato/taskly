@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { doc, updateDoc } from "firebase/firestore";
+import { auth, db } from "@/app/lib/firebase/client";
 import { Button } from "@/app/components/taskly/primitives/Button";
 
 export default function CompleteOnboardingPage() {
@@ -13,10 +14,6 @@ export default function CompleteOnboardingPage() {
     let cancelled = false;
 
     const finish = async () => {
-      // Firebase is only needed after this page mounts in the browser.
-      // Importing the client during module evaluation makes Next.js attempt
-      // to initialise Firebase while prerendering this route at build time.
-      const { auth, db } = await import("@/app/lib/firebase/client");
       const user = auth.currentUser;
 
       if (!user) {
@@ -52,12 +49,7 @@ export default function CompleteOnboardingPage() {
       }
     };
 
-    finish().catch((err) => {
-      console.error(err);
-      if (!cancelled) {
-        setError("Something went wrong setting up your account. Please try again.");
-      }
-    });
+    finish();
 
     return () => {
       cancelled = true;
