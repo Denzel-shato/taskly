@@ -71,8 +71,8 @@ function StatCard({
         <span
           className={`rounded-sm border border-[var(--taskly-rule)] px-2 py-0.5 text-[10px] font-medium ${
             trendUp
-              ? "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400"
-              : "bg-rose-500/10 text-rose-600 dark:bg-rose-400/10 dark:text-rose-400"
+              ? "bg-success/10 text-success"
+              : "bg-danger/10 text-danger"
           }`}
         >
           {trend}
