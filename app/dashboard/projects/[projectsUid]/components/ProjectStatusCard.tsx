@@ -84,13 +84,13 @@ export function ProjectStatusCard({ project, onUpdated, className }: {
         <div className={styles.fieldGrid}>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Status</span>
-            <select className={styles.select} value={status} onChange={(event) => setStatus(event.target.value as ProjectStatus)}>
+            <select className={styles.select} aria-label="Status" value={status} onChange={(event) => setStatus(event.target.value as ProjectStatus)}>
               {STATUS_OPTIONS.map((option) => <option key={option} value={option}>{STATUS_LABEL[option]}</option>)}
             </select>
           </label>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Priority</span>
-            <select className={styles.select} value={priority} onChange={(event) => setPriority(event.target.value as ProjectPriority)}>
+            <select className={styles.select} aria-label="Priority" value={priority} onChange={(event) => setPriority(event.target.value as ProjectPriority)}>
               {PRIORITY_OPTIONS.map((option) => <option key={option} value={option}>{PRIORITY_LABEL[option]}</option>)}
             </select>
           </label>
