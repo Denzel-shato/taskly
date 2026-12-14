@@ -3632,3 +3632,75 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
 }
 
 .taskly-agency-mobile-client-list .mt-3 { color:var(--taskly-secondary)!important; }
+
+/* Chat dialog: a compact, responsive conversation surface. */
+.taskly-dialog--chat {
+  display: flex;
+  height: min(70vh, 700px);
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+}
+.taskly-dialog--chat .taskly-dialog__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.taskly-dialog--chat .taskly-dialog__footer {
+  justify-content: stretch;
+}
+.taskly-chat-dialog-messages {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+.taskly-chat-dialog-bubble {
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--taskly-rule);
+  border-radius: 2px;
+  background: var(--taskly-paper);
+  color: var(--taskly-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.taskly-chat-dialog-bubble--agency {
+  border-color: var(--taskly-ink);
+  background: var(--taskly-ink);
+  color: var(--taskly-paper);
+}
+.taskly-chat-dialog-composer {
+  display: flex;
+  width: 100%;
+  align-items: end;
+  gap: 9px;
+}
+.taskly-chat-dialog-input {
+  min-height: 42px;
+  max-height: 120px;
+  flex: 1;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--taskly-rule);
+  border-radius: 2px;
+  outline: none;
+  background: var(--taskly-paper);
+  color: var(--taskly-ink);
+  font: inherit;
+  font-size: 13px;
+}
+.taskly-chat-dialog-input:focus-visible {
+  border-color: var(--taskly-accent);
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .taskly-dialog--chat {
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
