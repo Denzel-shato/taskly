@@ -1,90 +1,37 @@
-// app/dashboard/invoices/[invoicesUid]/components/InvoiceHeader.tsx
-
 import Link from "next/link";
-import { Badge } from "../../../clients/[clientsUid]/components/ui/Badge";
-import { isInvoiceOverdue } from "../../../clients/[clientsUid]/lib/invoice-helpers";
+import { StatusTag } from "@/app/components/taskly/primitives/StatusTag";
+import { getInvoiceDisplayStatus } from "../../../clients/[clientsUid]/lib/invoice-helpers";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
-import type {
-  InvoiceClientRef,
-  InvoiceProjectRef,
-} from "../../../clients/[clientsUid]/types/invoice";
-
-const STATUS_VARIANT: Record<
-  "draft" | "sent" | "paid" | "overdue",
-  "default" | "secondary" | "outline" | "success" | "warning" | "destructive"
-> = {
-  draft: "secondary",
-  sent: "warning",
-  paid: "success",
-  overdue: "destructive",
-};
-
-function formatCurrency(amount: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency,
-  }).format(amount);
-}
+import type { InvoiceClientRef } from "../../../clients/[clientsUid]/types/invoice";
+import styles from "./InvoiceDetail.module.css";
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
 }
 
-export function InvoiceHeader({
-  invoice,
-  client,
-  project,
-}: {
-  invoice: Invoice;
-  client: InvoiceClientRef;
-  project?: InvoiceProjectRef;
-}) {
-  const displayStatus = isInvoiceOverdue(invoice) ? "overdue" : invoice.status;
-
+export function InvoiceHeader({ invoice, client }: { invoice: Invoice; client: InvoiceClientRef }) {
+  const displayStatus = getInvoiceDisplayStatus(invoice);
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-        <Link
-          href={`/dashboard/clients/${client.uid}`}
-          className="hover:text-foreground"
-        >
-          {client.name}
-          {client.company ? ` · ${client.company}` : ""}
-        </Link>
-        {project ? (
-          <>
-            <span>/</span>
-            <Link
-              href={`/dashboard/projects/${project.uid}`}
-              className="hover:text-foreground"
-            >
-              {project.name}
-            </Link>
-          </>
-        ) : null}
+    <header className={styles.header}>
+      <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
+        <Link href="/dashboard/invoices">Invoices</Link>
+        <span aria-hidden="true">/</span>
+        <Link href={`/dashboard/clients/${client.uid}`}>{client.name}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{invoice.number}</span>
+      </nav>
+      <div className={styles.headingRow}>
+        <div className={styles.headingGroup}>
+          <p className={styles.eyebrow}>Invoice</p>
+          <h1>{invoice.number}</h1>
+        </div>
+        <StatusTag status={displayStatus} />
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          {invoice.number}
-        </h1>
-        <Badge variant={STATUS_VARIANT[displayStatus]}>{displayStatus}</Badge>
-      </div>
-
-      <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
-        <span>{formatCurrency(invoice.amount, invoice.currency)}</span>
-        <span>Due {formatDate(invoice.dueDate)}</span>
-        {invoice.issuedDate ? (
-          <span>Sent {formatDate(invoice.issuedDate)}</span>
-        ) : null}
-        {invoice.paidDate ? (
-          <span>Paid {formatDate(invoice.paidDate)}</span>
-        ) : null}
-      </div>
-    </div>
+      <dl className={styles.dateMeta}>
+        {invoice.issuedDate ? <div><dt>Issued</dt><dd>{formatDate(invoice.issuedDate)}</dd></div> : null}
+        {invoice.status !== "draft" ? <div><dt>Due date</dt><dd>{formatDate(invoice.dueDate)}</dd></div> : null}
+        {invoice.paidDate ? <div><dt>Paid</dt><dd>{formatDate(invoice.paidDate)}</dd></div> : null}
+      </dl>
+    </header>
   );
 }

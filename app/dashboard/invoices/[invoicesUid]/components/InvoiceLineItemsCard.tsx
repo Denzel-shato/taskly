@@ -1,204 +1,168 @@
 "use client";
 
-// app/dashboard/invoices/[invoicesUid]/components/InvoiceLineItemsCard.tsx
-//
-// Read-only for sent/paid invoices (the billed amount shouldn't change
-// retroactively). Editable for drafts via updateDraftInvoice — the new
-// function added to invoice-mutations.ts alongside this route.
-
-import { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../../clients/[clientsUid]/components/ui/Card";
-import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
+import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Plus, Trash2 } from "lucide-react";
 import { updateDraftInvoice } from "../../../clients/[clientsUid]/lib/invoice-mutations";
 import { calculateInvoiceTotal } from "../../../clients/[clientsUid]/lib/invoice-helpers";
+import { formatMoney, lineTotal } from "../../../clients/[clientsUid]/lib/money";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
+import type { InvoiceClientRef, InvoiceProjectRef } from "../../../clients/[clientsUid]/types/invoice";
+import styles from "./InvoiceDetail.module.css";
 
-type DraftLineItem = {
-  description: string;
-  quantity: number;
-  unitPrice: number;
-};
+type DraftLineItem = { uid: string; description: string; quantity: number; unitPrice: number };
 
-function formatCurrency(amount: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency,
-  }).format(amount);
+function dateInputValue(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+function clean(value?: string): string | undefined {
+  const result = value?.trim();
+  return result || undefined;
 }
 
 export function InvoiceLineItemsCard({
-  invoice,
-  onUpdated,
+  invoice, client, project, onUpdated,
 }: {
   invoice: Invoice;
+  client: InvoiceClientRef;
+  project?: InvoiceProjectRef;
   onUpdated: (patch: Partial<Invoice>) => void;
 }) {
   const isDraft = invoice.status === "draft";
-
-  const [items, setItems] = useState<DraftLineItem[]>(
-    invoice.lineItems.map((li) => ({
-      description: li.description,
-      quantity: li.quantity,
-      unitPrice: li.unitPrice,
-    }))
-  );
+  const nextItemId = useRef(0);
+  const [items, setItems] = useState<DraftLineItem[]>(() => invoice.lineItems.map((item) => ({ ...item })));
   const [notes, setNotes] = useState(invoice.notes ?? "");
+  const [dueDate, setDueDate] = useState(() => dateInputValue(invoice.dueDate));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const total = calculateInvoiceTotal(items);
+  const total = calculateInvoiceTotal(items, invoice.currency);
+  const clientCompany = clean(client.company);
+  const clientAddress = clean(client.address);
+  const clientEmail = clean(client.email);
+  const clientPhone = clean(client.phone);
 
   function updateItem(index: number, patch: Partial<DraftLineItem>) {
-    setItems((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, ...patch } : item))
-    );
+    setItems((previous) => previous.map((item, i) => i === index ? { ...item, ...patch } : item));
   }
-
   function addItem() {
-    setItems((prev) => [
-      ...prev,
-      { description: "", quantity: 1, unitPrice: 0 },
-    ]);
+    setItems((previous) => [...previous, {
+      uid: `draft-line-${nextItemId.current++}`, description: "", quantity: 1, unitPrice: 0,
+    }]);
   }
-
   function removeItem(index: number) {
-    setItems((prev) => prev.filter((_, i) => i !== index));
+    setItems((previous) => previous.filter((_, i) => i !== index));
   }
 
-  async function handleSave() {
-    setSaving(true);
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setError(null);
+    if (items.length === 0) {
+      setError("Add at least one line item before saving.");
+      return;
+    }
+    const invalidIndex = items.findIndex((item) =>
+      !item.description.trim() || !Number.isFinite(item.quantity) || item.quantity <= 0 ||
+      !Number.isFinite(item.unitPrice) || item.unitPrice < 0
+    );
+    if (invalidIndex !== -1) {
+      setError(`Check line item ${invalidIndex + 1}: add a description, a quantity greater than zero and a valid unit price.`);
+      return;
+    }
+    const nextDueDate = new Date(`${dueDate}T12:00:00`);
+    if (!dueDate || Number.isNaN(nextDueDate.getTime())) {
+      setError("Choose a valid due date before saving.");
+      return;
+    }
+    setSaving(true);
     try {
       const updated = await updateDraftInvoice(invoice, {
-        lineItems: items,
+        lineItems: items.map(({ uid: _uid, ...item }) => ({ ...item, description: item.description.trim() })),
+        dueDate: nextDueDate,
         notes,
       });
       onUpdated(updated);
     } catch (err) {
       console.error("[InvoiceLineItemsCard] updateDraftInvoice failed:", err);
       setError("Couldn't save your changes. Please try again.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  if (!isDraft) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Line items</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {invoice.lineItems.map((li) => (
-            <div
-              key={li.uid}
-              className="flex items-center justify-between text-sm"
-            >
-              <span>
-                {li.description}{" "}
-                <span className="text-muted-foreground">× {li.quantity}</span>
-              </span>
-              <span>
-                {formatCurrency(li.quantity * li.unitPrice, invoice.currency)}
-              </span>
-            </div>
-          ))}
-          <div className="flex items-center justify-between border-t border-border pt-3 text-sm font-medium">
-            <span>Total</span>
-            <span>{formatCurrency(invoice.amount, invoice.currency)}</span>
-          </div>
-          {invoice.notes ? (
-            <p className="whitespace-pre-wrap border-t border-border pt-3 text-sm text-muted-foreground">
-              {invoice.notes}
-            </p>
-          ) : null}
-        </CardContent>
-      </Card>
-    );
+    } finally { setSaving(false); }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Line items</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          {items.map((item, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <input
-                className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                placeholder="Description"
-                value={item.description}
-                onChange={(e) =>
-                  updateItem(index, { description: e.target.value })
-                }
-              />
-              <input
-                type="number"
-                min={0}
-                className="w-20 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                value={item.quantity}
-                onChange={(e) =>
-                  updateItem(index, { quantity: Number(e.target.value) })
-                }
-              />
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                className="w-28 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                value={item.unitPrice}
-                onChange={(e) =>
-                  updateItem(index, { unitPrice: Number(e.target.value) })
-                }
-              />
-              <span className="w-24 text-right text-sm text-muted-foreground">
-                {formatCurrency(
-                  item.quantity * item.unitPrice,
-                  invoice.currency
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => removeItem(index)}
-                className="text-xs text-muted-foreground hover:text-danger"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-          <Button variant="outline" onClick={addItem} type="button">
-            Add line item
-          </Button>
+    <section className={styles.document} aria-labelledby="invoice-document-title">
+      <div className={styles.documentTop}>
+        <div className={styles.partyBlock}>
+          <p className={styles.eyebrow}>Bill to</p>
+          <h2 id="invoice-document-title">{client.name}</h2>
+          {clientCompany ? <p>{clientCompany}</p> : null}
+          {clientAddress ? <p>{clientAddress}</p> : null}
+          {clientEmail ? <a href={`mailto:${clientEmail}`}>{clientEmail}</a> : null}
+          {clientPhone ? <a href={`tel:${clientPhone.replace(/[^+\d]/g, "")}`}>{clientPhone}</a> : null}
+        </div>
+        <div className={styles.projectBlock}>
+          <p className={styles.eyebrow}>Project</p>
+          {project ? <Link href={`/dashboard/projects/${project.uid}`} className={styles.projectLink}>{project.name}</Link> : <p className={styles.projectFallback}>No project linked</p>}
+          {isDraft ? (
+            <label className={styles.dueDateField}>
+              <span>Due date</span>
+              <input type="date" aria-label="Due date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+            </label>
+          ) : null}
+        </div>
+      </div>
+
+      <form onSubmit={handleSave}>
+        <div className={styles.itemsHeading}>
+          <div><p className={styles.eyebrow}>Invoice breakdown</p><h2>Line items</h2></div>
+          {isDraft ? <span className={styles.editingLabel}>Draft · editable</span> : null}
+        </div>
+        <div className={styles.tableWrap}>
+          <table className={styles.itemsTable}>
+            <caption className="taskly-sr-only">Invoice line item descriptions, quantities, unit prices and amounts.</caption>
+            <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col" className={styles.numericHeading}>Amount</th></tr></thead>
+            <tbody>
+              {items.map((item, index) => (
+                <tr key={item.uid}>
+                  <td className={styles.descriptionCell}>
+                    <span className={styles.mobileCellLabel}>Description</span>
+                    {isDraft ? (
+                      <div className={styles.descriptionEditor}>
+                        <input type="text" aria-label={`Description for line item ${index + 1}`} className={styles.textInput} placeholder="What are you billing for?" value={item.description} onChange={(event) => updateItem(index, { description: event.target.value })} />
+                        <button type="button" className={styles.removeButton} aria-label={`Remove line item ${index + 1}`} onClick={() => removeItem(index)}><Trash2 size={15} aria-hidden="true" /></button>
+                      </div>
+                    ) : <span className={styles.itemDescription}>{item.description}</span>}
+                  </td>
+                  <td><span className={styles.mobileCellLabel}>Quantity</span>{isDraft ? <input type="number" min="0.01" step="any" aria-label={`Quantity for line item ${index + 1}`} className={styles.numberInput} value={item.quantity} onChange={(event) => updateItem(index, { quantity: Number(event.target.value) })} /> : <span>{item.quantity}</span>}</td>
+                  <td><span className={styles.mobileCellLabel}>Unit price</span>{isDraft ? <input type="number" min="0" step="0.01" aria-label={`Unit price for line item ${index + 1}`} className={styles.numberInput} value={item.unitPrice} onChange={(event) => updateItem(index, { unitPrice: Number(event.target.value) })} /> : <span>{formatMoney(item.unitPrice, invoice.currency)}</span>}</td>
+                  <td className={styles.amountCell}><span className={styles.mobileCellLabel}>Amount</span><strong>{formatMoney(lineTotal(item.quantity, item.unitPrice, invoice.currency), invoice.currency)}</strong></td>
+                </tr>
+              ))}
+              {items.length === 0 ? <tr><td colSpan={4} className={styles.noItems}>No line items yet. Add one to build this invoice.</td></tr> : null}
+            </tbody>
+          </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-border pt-3 text-sm font-medium">
-          <span>Total</span>
-          <span>{formatCurrency(total, invoice.currency)}</span>
+        {isDraft ? <button type="button" className={styles.addItemButton} onClick={addItem}><Plus size={15} aria-hidden="true" />Add line item</button> : null}
+        <div className={styles.totalBlock}>
+          <div className={styles.totalRow}><span>{isDraft ? "Updated total" : "Total due"}</span><strong>{formatMoney(total, invoice.currency)}</strong></div>
         </div>
-
-        <textarea
-          className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm"
-          rows={3}
-          placeholder="Notes (payment terms, thank-you note)…"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
-
-        <div className="flex justify-end">
-          <Button onClick={handleSave} disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        {isDraft ? (
+          <div className={styles.notesEditor}>
+            <label htmlFor="invoice-notes">Notes and payment terms</label>
+            <textarea id="invoice-notes" rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Payment terms, delivery details or a note for your client…" />
+          </div>
+        ) : clean(invoice.notes) ? (
+          <div className={styles.notesReadOnly}><p className={styles.eyebrow}>Notes</p><p>{invoice.notes}</p></div>
+        ) : null}
+        {isDraft ? (
+          <div className={styles.editorFooter}>
+            {error ? <p className={styles.validationError} role="alert">{error}</p> : <span />}
+            <button type="submit" className={styles.primaryButton} disabled={saving}>{saving ? "Saving changes…" : "Save changes"}</button>
+          </div>
+        ) : null}
+      </form>
+    </section>
   );
 }

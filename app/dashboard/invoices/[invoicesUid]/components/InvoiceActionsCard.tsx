@@ -1,30 +1,18 @@
 "use client";
 
-// app/dashboard/invoices/[invoicesUid]/components/InvoiceActionsCard.tsx
-//
-// UPDATED: "Send invoice" now generates a PDF and posts it into the real
-// agency <-> client chat via sendInvoiceViaChat() (which itself reuses
-// the real sendMessage() and sendInvoice()), instead of just flipping
-// the status. markInvoiceAsPaid is untouched — reused directly as before.
-
 import { useState } from "react";
+import { Check, LoaderCircle, Send } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
-import {
-  Card,
-  CardContent,
-} from "../../../clients/[clientsUid]/components/ui/Card";
-import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
 import { markInvoiceAsPaid } from "../../../clients/[clientsUid]/lib/invoice-mutations";
 import { sendInvoiceViaChat } from "../lib/send-invoice-via-chat";
 import { describeSendError } from "../../../clients/[clientsUid]/lib/invoice-delivery";
+import { isInvoiceOverdue } from "../../../clients/[clientsUid]/lib/invoice-helpers";
 import type { Invoice } from "../../../clients/[clientsUid]/types/client";
 import type { InvoiceClientRef } from "../../../clients/[clientsUid]/types/invoice";
+import styles from "./InvoiceDetail.module.css";
 
 export function InvoiceActionsCard({
-  invoice,
-  client,
-  agencyId,
-  onUpdated,
+  invoice, client, agencyId, onUpdated,
 }: {
   invoice: Invoice;
   client: InvoiceClientRef;
@@ -40,66 +28,55 @@ export function InvoiceActionsCard({
     setPending(true);
     setError(null);
     try {
-      const updated = await sendInvoiceViaChat(
-        invoice,
-        client,
-        agencyId,
-        // MessageSender — no avatar field exists on Profile today.
-        { uid: profile.uid, name: profile.fullName, avatarUrl: null }
-      );
+      const updated = await sendInvoiceViaChat(invoice, client, agencyId, {
+        uid: profile.uid, name: profile.fullName, avatarUrl: null,
+      });
       onUpdated(updated);
     } catch (err) {
       console.error("[InvoiceActionsCard] sendInvoiceViaChat failed:", err);
       setError(describeSendError(err));
-    } finally {
-      setPending(false);
-    }
+    } finally { setPending(false); }
   }
 
   async function handleMarkPaid() {
     setPending(true);
     setError(null);
     try {
-      const updated = await markInvoiceAsPaid(invoice);
-      onUpdated(updated);
+      onUpdated(await markInvoiceAsPaid(invoice));
     } catch (err) {
       console.error("[InvoiceActionsCard] markInvoiceAsPaid failed:", err);
       setError("Couldn't mark this invoice as paid. Please try again.");
-    } finally {
-      setPending(false);
-    }
+    } finally { setPending(false); }
   }
 
-  if (invoice.status === "paid") {
-    return null;
-  }
+  const message = invoice.status === "draft"
+    ? { title: "Ready when you are", description: "Review the details, then send the invoice to your client in Taskly messages." }
+    : invoice.status === "paid"
+      ? { title: "Payment recorded", description: "This invoice has been marked as paid. No further action is needed." }
+      : isInvoiceOverdue(invoice)
+        ? { title: "Payment is overdue", description: "The due date has passed. Record the payment here once it arrives." }
+        : { title: "Awaiting payment", description: "The invoice has been shared with your client. Record the payment when it arrives." };
 
   return (
-    <Card>
-      <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
-        <div>
-          {error ? (
-            <p className="text-sm text-danger">{error}</p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {invoice.status === "draft"
-                ? "This invoice hasn't been sent to the client yet."
-                : "Waiting on payment from the client."}
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          {invoice.status === "draft" ? (
-            <Button onClick={handleSend} disabled={pending || !profile}>
-              {pending ? "Sending…" : "Send invoice"}
-            </Button>
-          ) : (
-            <Button onClick={handleMarkPaid} disabled={pending}>
-              {pending ? "Saving…" : "Mark as paid"}
-            </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+    <section className={styles.actions} aria-label="Invoice actions">
+      <div className={styles.actionCopy}>
+        <p className={styles.actionTitle}>{message.title}</p>
+        <p className={styles.actionDescription}>{message.description}</p>
+        {error ? <p className={styles.actionError} role="alert">{error}</p> : null}
+      </div>
+      <div className={styles.actionButtons}>
+        {invoice.status === "draft" ? (
+          <button type="button" className={styles.primaryButton} onClick={handleSend} disabled={pending || !profile}>
+            {pending ? <LoaderCircle size={15} className={styles.spinningIcon} aria-hidden="true" /> : <Send size={15} aria-hidden="true" />}
+            {pending ? "Sending invoice…" : "Send invoice"}
+          </button>
+        ) : invoice.status === "sent" ? (
+          <button type="button" className={styles.primaryButton} onClick={handleMarkPaid} disabled={pending}>
+            {pending ? <LoaderCircle size={15} className={styles.spinningIcon} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+            {pending ? "Saving…" : "Mark as paid"}
+          </button>
+        ) : null}
+      </div>
+    </section>
   );
 }
