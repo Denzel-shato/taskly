@@ -2571,6 +2571,13 @@ body {
   letter-spacing:.06em; text-transform:uppercase;
 }
 .taskly-agency-client-identity { display:flex; min-width:0; align-items:center; gap:10px; }
+.taskly-agency-client-link {
+  display:flex; width:100%; min-width:0; align-items:center; gap:10px;
+  color:inherit; text-decoration:none;
+}
+.taskly-agency-client-link:focus-visible {
+  outline:2px solid var(--taskly-accent); outline-offset:3px;
+}
 .taskly-agency-avatar {
   display:inline-flex; width:34px; height:34px; flex:none; align-items:center;
   justify-content:center; border:1px solid var(--taskly-rule);

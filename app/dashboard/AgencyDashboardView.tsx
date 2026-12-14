@@ -84,14 +84,16 @@ function RecentClientsPanel({ clients }: { clients: NonNullable<DashboardOvervie
               <span role="columnheader">Client</span><span role="columnheader">Status</span><span role="columnheader">Added</span>
             </div>
             {clients.slice(0, 5).map(client => (
-              <Link role="row" href={"/dashboard/clients/" + client.id} className="taskly-agency-client-row" key={client.id}>
+              <div role="row" className="taskly-agency-client-row" key={client.id}>
                 <span className="taskly-agency-client-identity" role="cell">
-                  <span className="taskly-agency-avatar" aria-hidden="true">{client.initials}</span>
-                  <span className="taskly-agency-client-copy"><strong>{client.name}</strong><small>{client.company || client.email}</small></span>
+                  <Link href={"/dashboard/clients/" + client.id} className="taskly-agency-client-link">
+                    <span className="taskly-agency-avatar" aria-hidden="true">{client.initials}</span>
+                    <span className="taskly-agency-client-copy"><strong>{client.name}</strong><small>{client.company || client.email}</small></span>
+                  </Link>
                 </span>
                 <span role="cell"><ClientStatusBadge status={client.status} /></span>
                 <span role="cell" className="taskly-agency-client-date">{client.dateJoined}</span>
-              </Link>
+              </div>
             ))}
           </div>
           <div className="taskly-agency-mobile-clients">
