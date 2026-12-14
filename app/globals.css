@@ -2369,6 +2369,19 @@ body {
   border-radius:2px!important; background:var(--taskly-paper)!important;
   color:var(--taskly-ink)!important; box-shadow:none!important;
 }
+
+/* Maintain readable contrast in the mobile client cards as well as the desktop table. */
+.taskly-agency-mobile-client-list a > p:first-child { color:var(--taskly-ink)!important; }
+.taskly-agency-mobile-client-list a > p:last-child { color:var(--taskly-secondary)!important; }
+.taskly-agency-mobile-client-list .mt-3 { color:var(--taskly-secondary)!important; }
+.taskly-agency-mobile-client-list .taskly-agency-client-status {
+  border-color:var(--taskly-rule)!important;
+  background:var(--taskly-paper)!important;
+  color:var(--taskly-secondary)!important;
+}
+.taskly-agency-mobile-client-list .taskly-agency-client-status > span {
+  background:var(--taskly-secondary)!important;
+}
 .taskly-agency-empty-clients,.taskly-agency-empty {
   border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
   background:var(--taskly-plate)!important;

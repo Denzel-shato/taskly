@@ -199,6 +199,7 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   await expect(page.getByRole("heading", { name: "INV-1004", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Bill to", { exact: true })).toBeVisible();
   await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "+44 20 7946 0018", exact: true })).toHaveAttribute("href", "tel:+442079460018");
   await expect(page.getByRole("link", { name: "client@taskly.test", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Packaging refresh", exact: true })).toBeVisible();
   await expect(page.getByText("Art direction, per hour", { exact: true })).toBeVisible();
@@ -239,6 +240,59 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   mkdirSync(directory, { recursive: true });
   await page.screenshot({
     path: join(directory, ["invoice-detail", width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
+}
+
+async function captureAgencyClientFile(page, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, agency.email);
+  await page.goto("/dashboard/clients/demo_relationship_01");
+
+  await expect(page.getByRole("heading", { name: "Rudo Chikore", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
+  await expect(page.getByText("$10,180.50", { exact: true })).toBeVisible();
+  await expect(page.getByText("$5,950.00", { exact: true })).toBeVisible();
+  await expect(page.getByText("$4,230.50", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "INV-1004", exact: true })).toBeVisible();
+  await expect(page.getByText(/Overdue by \d+ days?/)).toBeVisible();
+  const noteText = "The revised dielines are with the printer. Physical proofs are expected before the next review.";
+  await expect(page.locator("#notes").getByText(noteText, { exact: true })).toBeVisible();
+  await expect(page.locator("#activity").getByText(noteText, { exact: true })).toBeVisible();
+  await expect(page.getByText("No files shared yet", { exact: true })).toBeVisible();
+
+  const sectionNav = page.getByRole("navigation", { name: "Client file sections", exact: true });
+  for (const name of ["Overview", /^Projects/, /^Invoices/, /^Notes/, /^Activity/, /^Files/]) {
+    await expect(sectionNav.getByRole("link", { name })).toBeVisible();
+  }
+
+  const overflow = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
+  expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
+
+  if (width === 390) {
+    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
+    await expect(nav).toBeVisible();
+    await assertMobileNavigationAnchored(nav, height);
+  }
+  if (width === 1440 && theme === "light") {
+    const axe = await new AxeBuilder({ page }).analyze();
+    const blocking = axe.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+    expect(blocking.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
+  }
+
+  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const directory = "artifacts/visual-baselines/agency";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, ["client-file", width + "x" + height, theme].join("-") + ".png"),
     fullPage: width > 900,
     animations: "disabled",
   });
@@ -364,6 +418,41 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await expect(page.getByText("$1,701.50", { exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("textbox", { name: "Description for line item 2" })).toHaveValue("Final delivery coordination");
     await expect(page.getByLabel("Due date")).toHaveValue("2027-01-15");
+  });
+
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    for (const theme of ["light", "dark"]) {
+      test(["agency", "client file", width + "x" + height, theme].join(" / "), async ({ page }) => {
+        await captureAgencyClientFile(page, width, height, theme);
+      });
+    }
+  }
+
+  test("agency can add a client note and open client edit and project creation", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard/clients/demo_relationship_01");
+
+    await page.getByRole("button", { name: "Edit client", exact: true }).click();
+    const editDialog = page.getByRole("dialog", { name: "Edit Client" });
+    await expect(editDialog).toBeVisible();
+    await editDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(editDialog).toBeHidden();
+
+    await page.getByRole("button", { name: "Create project", exact: true }).click();
+    const projectDialog = page.getByRole("dialog", { name: "Create Project" });
+    await expect(projectDialog).toBeVisible();
+    await projectDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(projectDialog).toBeHidden();
+
+    await page.getByRole("button", { name: "Add note", exact: true }).click();
+    await page.getByRole("textbox", { name: "New client note" }).fill("The final proof review is booked for Friday afternoon.");
+    await page.getByRole("button", { name: "Save note", exact: true }).click();
+    await expect(page.getByText("The final proof review is booked for Friday afternoon.", { exact: true })).toBeVisible({ timeout: 20_000 });
+    const noteActivity = page.locator("#activity li").filter({
+      hasText: "The final proof review is booked for Friday afternoon.",
+    });
+    await expect(noteActivity.getByText("Note added", { exact: true })).toBeVisible();
+    await expect(noteActivity.getByText("by Tariro Moyo", { exact: true })).toBeVisible();
   });
 
   test("client project filters return only the selected records", async ({ page }) => {
