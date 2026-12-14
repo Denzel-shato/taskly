@@ -221,28 +221,6 @@ body {
   border: 0;
 }
 
-.taskly-skip-link {
-  position: fixed;
-  z-index: 10000;
-  top: 12px;
-  left: 12px;
-  transform: translateY(calc(-100% - 20px));
-  padding: 10px 14px;
-  border: 2px solid var(--taskly-accent);
-  background: var(--taskly-ink);
-  color: var(--taskly-paper);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.taskly-skip-link:focus,
-.taskly-skip-link:focus-visible {
-  transform: translateY(0);
-  outline: 2px solid var(--taskly-accent);
-  outline-offset: 3px;
-}
-
 .taskly-app-shell {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
@@ -2369,27 +2347,6 @@ body {
   border-radius:2px!important; background:var(--taskly-paper)!important;
   color:var(--taskly-ink)!important; box-shadow:none!important;
 }
-
-/* Maintain readable contrast in the mobile client cards as well as the desktop table. */
-.taskly-agency-mobile-client-list a > p:first-child { color:var(--taskly-ink)!important; }
-.taskly-agency-mobile-client-list a > p:last-child { color:var(--taskly-secondary)!important; }
-.taskly-agency-mobile-client-list .mt-3 { color:var(--taskly-secondary)!important; }
-.taskly-agency-mobile-client-list .taskly-agency-client-status {
-  border-color:var(--taskly-rule)!important;
-  background:var(--taskly-paper)!important;
-  color:var(--taskly-ink)!important;
-}
-.taskly-agency-mobile-client-list .taskly-agency-client-status > span {
-  background:var(--taskly-ink)!important;
-}
-
-.taskly-agency-client-avatar {
-  border:1px solid var(--taskly-rule)!important;
-  border-radius:2px!important;
-  background:var(--taskly-paper)!important;
-  color:var(--taskly-ink)!important;
-  box-shadow:none!important;
-}
 .taskly-agency-empty-clients,.taskly-agency-empty {
   border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
   background:var(--taskly-plate)!important;
@@ -2592,13 +2549,6 @@ body {
   letter-spacing:.06em; text-transform:uppercase;
 }
 .taskly-agency-client-identity { display:flex; min-width:0; align-items:center; gap:10px; }
-.taskly-agency-client-link {
-  display:flex; width:100%; min-width:0; align-items:center; gap:10px;
-  color:inherit; text-decoration:none;
-}
-.taskly-agency-client-link:focus-visible {
-  outline:2px solid var(--taskly-accent); outline-offset:3px;
-}
 .taskly-agency-avatar {
   display:inline-flex; width:34px; height:34px; flex:none; align-items:center;
   justify-content:center; border:1px solid var(--taskly-rule);
@@ -3176,9 +3126,532 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-client-settings .grid-cols-2 { grid-template-columns:minmax(0,1fr); }
 }
 
-/* Keep small agency-client labels and filters comfortably readable in both themes. */
-.taskly-agency-client-stat__label,
-.taskly-agency-client-stat > div:first-child > span:last-child,
-.taskly-agency-filter-pill {
-  color:var(--taskly-ink)!important;
+
+/* Phase 7 — complete the agency workspace routes and shared navigation. */
+.taskly-brand {
+  gap:10px;
 }
+.taskly-logo-mark {
+  display:block;
+  flex:none;
+  overflow:hidden;
+  border-radius:14px;
+}
+.taskly-logo-mark__svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+.taskly-brand__wordmark {
+  color:var(--taskly-ink);
+  font-size:16px;
+  font-weight:650;
+  letter-spacing:-.035em;
+}
+.taskly-account-avatar {
+  width:30px;
+  height:30px;
+  display:grid;
+  flex:none;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid var(--taskly-rule);
+  border-radius:50%;
+  background:var(--taskly-paper);
+}
+.taskly-account-avatar img {
+  display:block;
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+  object-fit:cover;
+}
+.taskly-account-avatar__fallback {
+  display:grid;
+  width:100%;
+  height:100%;
+  place-items:center;
+  color:var(--taskly-ink);
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:.02em;
+}
+
+.taskly-agency-route {
+  width:min(100%,1120px);
+  margin-inline:auto;
+  padding:8px 0 32px;
+  color:var(--taskly-ink);
+}
+.taskly-agency-route .taskly-agency-list-header {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:25px;
+}
+.taskly-agency-route .taskly-agency-list-header h1,
+.taskly-agency-route .taskly-agency-detail-heading h1 {
+  margin:0;
+  color:var(--taskly-ink);
+  font:400 clamp(30px,3.2vw,36px)/1.12 var(--font-newsreader),Georgia,serif;
+  letter-spacing:-.035em;
+}
+.taskly-agency-route .taskly-agency-list-header > div > p:last-child {
+  margin:9px 0 0;
+  max-width:58ch;
+  color:var(--taskly-secondary);
+  font-size:13px;
+  line-height:1.6;
+}
+.taskly-agency-route .taskly-eyebrow {
+  margin:0 0 8px;
+  color:var(--taskly-secondary);
+  font-family:var(--font-plex),monospace;
+  font-size:9px;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+.taskly-agency-route .rounded-xl,
+.taskly-agency-route .rounded-2xl {
+  border-radius:2px!important;
+  box-shadow:none!important;
+}
+.taskly-agency-route .bg-card {
+  background:var(--taskly-plate)!important;
+}
+.taskly-agency-route .border-border {
+  border-color:var(--taskly-rule)!important;
+}
+.taskly-agency-route input:not([type="file"]),
+.taskly-agency-route textarea,
+.taskly-agency-route select {
+  border-radius:2px!important;
+  border-color:var(--taskly-secondary)!important;
+  background:var(--taskly-plate)!important;
+  color:var(--taskly-ink)!important;
+  font-family:var(--font-schibsted),sans-serif;
+  font-size:12px;
+}
+.taskly-agency-route input:focus-visible,
+.taskly-agency-route textarea:focus-visible,
+.taskly-agency-route select:focus-visible,
+.taskly-agency-route button:focus-visible,
+.taskly-agency-route a:focus-visible {
+  outline:2px solid var(--taskly-focus-ring);
+  outline-offset:2px;
+}
+
+/* Invoices: restrained finance summary and a readable, scroll-safe ledger. */
+.taskly-agency-invoice-stats {
+  gap:10px!important;
+}
+.taskly-agency-invoice-stat,
+.taskly-agency-invoice-table-wrap,
+.taskly-agency-settings-card,
+.taskly-agency-conversations-card,
+.taskly-agency-document-card {
+  border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important;
+  background:var(--taskly-plate)!important;
+  box-shadow:none!important;
+}
+.taskly-agency-invoice-stat > div {
+  padding:15px 16px!important;
+}
+.taskly-agency-invoice-stat p:first-child {
+  color:var(--taskly-secondary)!important;
+  font-size:10px!important;
+  letter-spacing:.045em;
+  text-transform:uppercase;
+}
+.taskly-agency-invoice-stat p:last-child {
+  color:var(--taskly-ink);
+  font:500 22px/1.2 var(--font-plex),monospace;
+  font-variant-numeric:tabular-nums;
+}
+.taskly-agency-invoice-table-wrap {
+  overflow:hidden;
+}
+.taskly-agency-invoice-table-wrap > div {
+  overflow-x:auto;
+}
+.taskly-agency-invoice-table {
+  min-width:740px;
+  border-collapse:collapse;
+}
+.taskly-agency-invoice-table th {
+  padding:12px 14px!important;
+  border-bottom:1px solid var(--taskly-ink);
+  color:var(--taskly-secondary)!important;
+  font-size:9px!important;
+  font-weight:500!important;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.taskly-agency-invoice-table td {
+  padding:14px!important;
+  border-bottom:1px solid var(--taskly-rule);
+  color:var(--taskly-ink);
+  font-size:12px;
+}
+.taskly-agency-invoice-table tbody tr:last-child td {
+  border-bottom:0;
+}
+.taskly-agency-invoice-table tbody tr:hover {
+  background:color-mix(in srgb,var(--taskly-ink) 3%,var(--taskly-plate));
+}
+.taskly-agency-invoice-table a {
+  color:var(--taskly-ink);
+  text-decoration-color:var(--taskly-rule);
+  text-underline-offset:3px;
+}
+
+/* Shared files: consistent editorial file tiles rather than generic cards. */
+.taskly-agency-document-grid {
+  gap:10px!important;
+}
+.taskly-agency-document-card {
+  height:100%;
+}
+.taskly-agency-document-card > div {
+  padding:12px!important;
+}
+.taskly-agency-document-preview {
+  height:148px!important;
+  border-radius:2px!important;
+  background:var(--taskly-paper)!important;
+}
+.taskly-agency-document-preview img {
+  object-fit:cover;
+}
+.taskly-agency-document-card p:first-child {
+  color:var(--taskly-ink);
+  font-size:12px;
+}
+.taskly-agency-document-filters button,
+.taskly-agency-document-filters select {
+  min-height:36px;
+  border-radius:2px!important;
+  padding:0 11px!important;
+  font-size:11px!important;
+}
+.taskly-agency-document-filters button[class*="bg-foreground"] {
+  border-color:var(--taskly-ink)!important;
+  background:var(--taskly-ink)!important;
+  color:var(--taskly-paper)!important;
+}
+
+/* Calendar: crisp month grid, quiet event markers and clear date controls. */
+.taskly-agency-calendar-controls button {
+  min-height:36px;
+  border:1px solid var(--taskly-secondary)!important;
+  border-radius:2px!important;
+  background:transparent!important;
+  color:var(--taskly-ink)!important;
+  box-shadow:none!important;
+}
+.taskly-agency-calendar-controls button:hover {
+  background:color-mix(in srgb,var(--taskly-ink) 5%,var(--taskly-plate))!important;
+}
+.taskly-agency-calendar-surface {
+  border:1px solid var(--taskly-rule);
+  border-radius:2px!important;
+  background:var(--taskly-plate)!important;
+  box-shadow:none!important;
+}
+.taskly-agency-calendar-surface > div:first-child {
+  border-bottom:1px solid var(--taskly-ink);
+  box-shadow:none!important;
+}
+.taskly-agency-calendar-surface > div:first-child > div {
+  padding:11px 6px;
+  color:var(--taskly-secondary);
+  font-family:var(--font-plex),monospace;
+  font-size:9px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.taskly-agency-calendar-day {
+  min-height:108px;
+  padding:8px!important;
+  border-right:1px solid var(--taskly-rule);
+  border-bottom:1px solid var(--taskly-rule);
+  box-shadow:none!important;
+}
+.taskly-agency-calendar-day > span:first-child {
+  margin-bottom:5px;
+}
+.taskly-agency-calendar-today {
+  border-radius:0!important;
+  background:var(--taskly-ink)!important;
+  color:var(--taskly-paper)!important;
+}
+.taskly-agency-calendar-event {
+  border-left:2px solid var(--taskly-accent);
+  border-radius:0!important;
+  background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important;
+  padding:3px 5px!important;
+  white-space:normal;
+  line-height:1.35;
+}
+.taskly-agency-calendar-event--project {
+  border-left-color:var(--taskly-accent);
+  background:color-mix(in srgb,var(--taskly-accent) 9%,var(--taskly-paper))!important;
+}
+.taskly-agency-calendar-event--invoice {
+  border-left-color:var(--warning);
+  background:color-mix(in srgb,var(--warning) 13%,var(--taskly-paper))!important;
+}
+.taskly-agency-calendar-event--overdue {
+  border-left-color:var(--taskly-alert);
+  background:color-mix(in srgb,var(--taskly-alert) 10%,var(--taskly-paper))!important;
+}
+.taskly-agency-calendar-legend {
+  flex-wrap:wrap;
+  color:var(--taskly-secondary)!important;
+}
+
+/* Conversations: clear identity, compact previews and reliable search. */
+.taskly-agency-messages {
+  width:min(100%,900px);
+}
+.taskly-agency-message-search {
+  max-width:420px;
+  min-height:42px;
+  padding:0 12px!important;
+}
+.taskly-agency-conversations-card {
+  overflow:hidden;
+}
+.taskly-agency-conversation-row {
+  min-height:72px;
+  border-bottom:1px solid var(--taskly-rule);
+  color:var(--taskly-ink)!important;
+  text-decoration:none;
+}
+.taskly-agency-conversation-row:last-child {
+  border-bottom:0;
+}
+.taskly-agency-conversation-row:hover {
+  background:color-mix(in srgb,var(--taskly-ink) 3%,var(--taskly-plate))!important;
+}
+.taskly-agency-conversation-avatar {
+  border:1px solid var(--taskly-rule);
+  border-radius:2px!important;
+  background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important;
+  font-size:11px!important;
+}
+.taskly-agency-conversation-row p {
+  font-size:12px;
+}
+
+/* Account and detail routes share the same paper, rule and typography system. */
+.taskly-agency-settings {
+  width:min(100%,760px);
+}
+.taskly-agency-settings-card {
+  overflow:hidden;
+}
+.taskly-agency-settings-card > div:first-child {
+  padding:18px 20px 12px;
+  border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-agency-settings-card > div:last-child {
+  padding:20px;
+}
+.taskly-agency-settings-card button {
+  border-radius:2px!important;
+  box-shadow:none!important;
+}
+.taskly-agency-detail-heading {
+  padding-bottom:18px;
+  border-bottom:1px solid var(--taskly-rule);
+}
+.taskly-agency-detail-heading > a {
+  color:var(--taskly-secondary);
+  font-size:11px;
+  text-decoration:none;
+}
+.taskly-agency-detail-heading > a:hover {
+  color:var(--taskly-ink);
+}
+.taskly-agency-project-detail > div.grid,
+.taskly-agency-invoice-detail > div.grid {
+  gap:14px;
+}
+.taskly-agency-project-detail .rounded-xl,
+.taskly-agency-invoice-detail .rounded-xl,
+.taskly-agency-client-detail .rounded-xl {
+  border:1px solid var(--taskly-rule);
+  border-radius:2px!important;
+  background:var(--taskly-plate);
+  box-shadow:none!important;
+}
+.taskly-agency-client-detail {
+  width:min(100%,1180px);
+}
+.taskly-agency-client-detail h1 {
+  color:var(--taskly-ink);
+  font-family:var(--font-newsreader),Georgia,serif;
+  font-weight:400;
+  letter-spacing:-.03em;
+}
+.taskly-agency-chat {
+  width:min(100%,1120px);
+  padding-top:4px;
+}
+.taskly-agency-chat-header {
+  border-bottom:1px solid var(--taskly-rule);
+  box-shadow:none!important;
+  padding-bottom:14px!important;
+}
+.taskly-agency-chat .taskly-chat-view {
+  min-height:0;
+  border:1px solid var(--taskly-rule);
+  border-top:0;
+  background:var(--taskly-plate);
+}
+.taskly-agency-chat .taskly-chat-view__composer {
+  border-top:1px solid var(--taskly-rule);
+  padding:12px;
+}
+.taskly-agency-chat .taskly-chat-view__messages {
+  padding:16px;
+}
+
+@media(max-width:760px) {
+  .taskly-agency-route {
+    padding:0 0 28px;
+  }
+  .taskly-agency-route .taskly-agency-list-header {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .taskly-agency-route .taskly-agency-list-header h1,
+  .taskly-agency-route .taskly-agency-detail-heading h1 {
+    font-size:30px;
+  }
+  .taskly-agency-invoice-stats {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px!important;
+  }
+  .taskly-agency-invoice-stat > div {
+    padding:12px!important;
+  }
+  .taskly-agency-invoice-stat p:last-child {
+    font-size:18px;
+  }
+  .taskly-agency-document-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px!important;
+  }
+  .taskly-agency-document-preview {
+    height:112px!important;
+  }
+  .taskly-agency-calendar-day {
+    min-height:76px;
+    padding:5px!important;
+  }
+  .taskly-agency-calendar-day > div {
+    display:block;
+  }
+  .taskly-agency-calendar-event {
+    padding:2px 3px!important;
+    font-size:8px!important;
+    line-height:1.2;
+  }
+  .taskly-agency-calendar-controls {
+    width:100%;
+    justify-content:space-between;
+  }
+  .taskly-agency-calendar-controls > div {
+    min-width:0;
+  }
+  .taskly-agency-calendar-controls span {
+    min-width:0!important;
+    font-size:11px;
+  }
+  .taskly-agency-chat {
+    height:calc(100dvh - 8rem)!important;
+    padding-inline:0!important;
+  }
+}
+@media(max-width:420px) {
+  .taskly-agency-calendar-day {
+    min-height:64px;
+  }
+  .taskly-agency-document-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+
+/* Keep the five client-detail tabs inside the mobile content column. */
+@media(max-width:760px) {
+  .taskly-agency-client-detail [role="tablist"] {
+    display:grid;
+    width:100%;
+    min-width:0;
+    height:auto;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:0;
+  }
+  .taskly-agency-client-detail [role="tab"] {
+    min-width:0;
+    padding:10px 2px;
+    font-size:10px;
+    letter-spacing:-.02em;
+    white-space:nowrap;
+  }
+  .taskly-agency-client-detail [role="tabpanel"] {
+    width:100%;
+    min-width:0;
+  }
+}
+
+
+.taskly-agency-client-avatar {
+  border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important;
+  background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important;
+  box-shadow:none!important;
+}
+
+.taskly-agency-client-link {
+  display:flex; width:100%; min-width:0; align-items:center; gap:10px;
+  color:inherit; text-decoration:none;
+}
+
+.taskly-agency-client-link:focus-visible {
+  outline:2px solid var(--taskly-accent); outline-offset:3px;
+}
+
+.taskly-skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(calc(-100% - 20px));
+  padding: 10px 14px;
+  border: 2px solid var(--taskly-accent);
+  background: var(--taskly-ink);
+  color: var(--taskly-paper);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.taskly-skip-link:focus,
+.taskly-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--taskly-accent);
+  outline-offset: 3px;
+}
+
+.taskly-agency-mobile-client-list .mt-3 { color:var(--taskly-secondary)!important; }

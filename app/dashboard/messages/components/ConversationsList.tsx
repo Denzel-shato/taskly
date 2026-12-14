@@ -59,7 +59,7 @@ export function ConversationsList({
 }) {
   if (conversations.length === 0) {
     return (
-      <Card>
+      <Card className="taskly-agency-conversations-card">
         <CardContent className="py-12 text-center">
           <p className="text-sm text-muted-foreground">No clients yet.</p>
         </CardContent>
@@ -68,15 +68,15 @@ export function ConversationsList({
   }
 
   return (
-    <Card>
+    <Card className="taskly-agency-conversations-card">
       <CardContent className="divide-y divide-border p-0">
         {conversations.map((conversation) => (
           <Link
             key={conversation.clientUid}
             href={`/dashboard/clients/${conversation.clientUid}/chat`}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
+            className="taskly-agency-conversation-row flex items-center gap-3 px-4 py-3 hover:bg-muted/50"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground">
+            <span className="taskly-agency-conversation-avatar flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground">
               {initials(conversation.clientName)}
             </span>
 

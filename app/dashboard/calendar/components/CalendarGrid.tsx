@@ -38,11 +38,11 @@ function buildMonthGrid(month: Date): Date[] {
 
 function eventChipClasses(event: CalendarEvent): string {
   if (event.isOverdue) {
-    return "bg-danger/15 text-danger";
+    return "taskly-agency-calendar-event--overdue";
   }
   return event.type === "project_deadline"
-    ? "bg-primary/10 text-primary"
-    : "bg-warning/15 text-warning";
+    ? "taskly-agency-calendar-event--project"
+    : "taskly-agency-calendar-event--invoice";
 }
 
 export function CalendarGrid({ month, events }: CalendarGridProps) {
@@ -50,7 +50,7 @@ export function CalendarGrid({ month, events }: CalendarGridProps) {
   const today = new Date();
 
   return (
-    <div className="overflow-hidden rounded-xl bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_8px_24px_rgba(0,0,0,0.4)]">
+    <div className="taskly-agency-calendar-surface overflow-hidden rounded-xl bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_8px_24px_rgba(0,0,0,0.4)]">
       <div className="grid grid-cols-7 shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
         {WEEKDAY_LABELS.map((label) => (
           <div
@@ -75,14 +75,14 @@ export function CalendarGrid({ month, events }: CalendarGridProps) {
           return (
             <div
               key={i}
-              className={`min-h-24 space-y-1 p-1.5 shadow-[inset_-1px_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_-1px_-1px_0_rgba(255,255,255,0.06)] ${
+              className={`taskly-agency-calendar-day min-h-24 space-y-1 p-1.5 shadow-[inset_-1px_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_-1px_-1px_0_rgba(255,255,255,0.06)] ${
                 inMonth ? "" : "opacity-40"
               }`}
             >
               <span
                 className={
                   isToday
-                    ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 text-xs font-semibold text-white"
+                    ? "taskly-agency-calendar-today inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 text-xs font-semibold text-white"
                     : "inline-flex h-5 w-5 items-center justify-center text-xs text-muted-foreground"
                 }
               >
@@ -94,7 +94,7 @@ export function CalendarGrid({ month, events }: CalendarGridProps) {
                   <Link
                     key={event.uid}
                     href={event.href}
-                    className={`block truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${eventChipClasses(
+                    className={`taskly-agency-calendar-event block truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${eventChipClasses(
                       event
                     )}`}
                     title={`${event.title} — ${event.clientName}`}

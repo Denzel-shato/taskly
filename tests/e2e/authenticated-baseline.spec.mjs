@@ -348,6 +348,42 @@ async function captureAgencyProjectDetail(page, width, height, theme) {
   });
 }
 
+async function captureAgencySupplementalRoute(page, route, slug, surface, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, agency.email);
+  await page.goto(route);
+  const routeSurface = page.locator(surface).first();
+  await expect(routeSurface).toBeVisible({ timeout: 20_000 });
+  if (slug === "calendar") {
+    await expect(page.locator(".taskly-agency-calendar-event--invoice")).toHaveCount(1);
+    await expect(page.locator(".taskly-agency-calendar-event--overdue")).toHaveCount(1);
+  }
+  if (slug === "chat") {
+    await expect(page.locator(".taskly-chat-view")).toBeVisible({ timeout: 20_000 });
+  } else {
+    await expect(routeSurface.getByRole("heading").first()).toBeVisible({ timeout: 20_000 });
+  }
+  const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
+  await expect(nav).toBeVisible();
+  if (width === 390) await assertMobileNavigationAnchored(nav, height);
+  const overflow = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(overflow.documentWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.viewport);
+  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const directory = "artifacts/visual-baselines/agency-routes";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, [slug, width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
+}
+
 async function captureClientRoute(page, route, slug, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -631,5 +667,22 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await page.getByRole("button", { name: "Post comment", exact: true }).click();
     await expect(page.getByRole("list", { name: "Project notes", exact: true }).getByText(noteText, { exact: true })).toBeVisible();
   });
+
+
+  for (const [route, slug, surface] of [
+    ["/dashboard/messages", "messages", ".taskly-agency-messages"],
+    ["/dashboard/documents", "documents", ".taskly-agency-documents"],
+    ["/dashboard/calendar", "calendar", ".taskly-agency-calendar"],
+    ["/dashboard/settings", "settings", ".taskly-agency-settings"],
+    ["/dashboard/clients/demo_relationship_01/chat", "chat", ".taskly-agency-chat"],
+  ]) {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      for (const theme of ["light", "dark"]) {
+        test(["agency-route", slug, width + "x" + height, theme].join(" / "), async ({ page }) => {
+          await captureAgencySupplementalRoute(page, route, slug, surface, width, height, theme);
+        });
+      }
+    }
+  }
 
 });
