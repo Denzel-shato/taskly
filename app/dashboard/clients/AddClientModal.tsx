@@ -67,7 +67,6 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
           label="Client Name"
           {...register("name")}
           autoFocus
-          required
           placeholder="e.g. Sophia Andreou"
           error={errors.name?.message}
         />
