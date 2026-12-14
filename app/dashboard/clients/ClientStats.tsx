@@ -62,14 +62,14 @@ function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
       onAnimationComplete={() => setVisible(true)}
-      className="taskly-agency-client-stat rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm shadow-black/5 backdrop-blur-xl"
+      className="taskly-agency-client-stat rounded-sm border border-[var(--taskly-rule)] bg-[var(--taskly-plate)] p-5 shadow-none"
     >
       <div className="flex items-start justify-between">
-        <div className="taskly-agency-client-stat__icon flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--muted)]">
-          <Icon className="h-[17px] w-[17px] text-[var(--muted-foreground)]" />
+        <div className="taskly-agency-client-stat__icon flex h-9 w-9 items-center justify-center rounded-sm border border-[var(--taskly-rule)] bg-[var(--taskly-paper)]">
+          <Icon className="h-[17px] w-[17px] text-[var(--taskly-accent)]" />
         </div>
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+          className={`rounded-sm border border-[var(--taskly-rule)] px-2 py-0.5 text-[10px] font-medium ${
             trendUp
               ? "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400"
               : "bg-rose-500/10 text-rose-600 dark:bg-rose-400/10 dark:text-rose-400"
@@ -79,10 +79,10 @@ function StatCard({
         </span>
       </div>
 
-      <p className="taskly-agency-client-stat__value mt-4 text-[26px] font-semibold tracking-tight text-[var(--foreground)]">
+      <p className="taskly-agency-client-stat__value mt-4 text-[26px] font-semibold tracking-tight text-[var(--taskly-ink)]">
         {display}
       </p>
-      <p className="taskly-agency-client-stat__label mt-0.5 text-[12.5px] text-[var(--muted-foreground)]">{label}</p>
+      <p className="taskly-agency-client-stat__label mt-0.5 text-[12.5px] text-[var(--taskly-secondary)]">{label}</p>
     </motion.div>
   );
 }
