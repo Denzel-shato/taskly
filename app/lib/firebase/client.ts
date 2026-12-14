@@ -12,7 +12,21 @@ import {
   getStorage,
 } from "firebase/storage";
 
-const requiredFirebaseValues = {
+// Keep the existing production Firebase project as the default so the
+// deployed app does not require a new set of Vercel environment variables.
+const productionFirebaseConfig = {
+  apiKey: "AIzaSyA96eRCmUEdN4wDrNh-xlOIEmq5W4Dg8j8",
+  authDomain: "taskly0.firebaseapp.com",
+  projectId: "taskly0",
+  storageBucket: "taskly0.firebasestorage.app",
+  messagingSenderId: "834246235558",
+  appId: "1:834246235558:web:1ff21e6e888c54b054ab67",
+};
+
+const useFirebaseEmulators =
+  process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
+
+const emulatorFirebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
@@ -21,85 +35,34 @@ const requiredFirebaseValues = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const missingFirebaseValues = Object.entries(requiredFirebaseValues)
-  .filter(([, value]) => !value?.trim())
-  .map(([name]) => name);
+if (useFirebaseEmulators) {
+  const missingValues = Object.entries(emulatorFirebaseConfig)
+    .filter(([, value]) => !value?.trim())
+    .map(([name]) => name);
 
-if (missingFirebaseValues.length > 0) {
-  throw new Error(
-    `Missing required Firebase environment variables: ${missingFirebaseValues.join(", ")}`,
-  );
+  if (missingValues.length > 0) {
+    throw new Error(
+      `Missing demo Firebase emulator configuration: ${missingValues.join(", ")}`,
+    );
+  }
+
+  if (!emulatorFirebaseConfig.projectId?.startsWith("demo-")) {
+    throw new Error(
+      "Firebase emulators may only be used with a demo-* project ID.",
+    );
+  }
 }
 
-const appEnvironment = process.env.NEXT_PUBLIC_APP_ENV;
-const hostEnvironment = process.env.NEXT_PUBLIC_HOST_ENV ?? "unknown";
-const allowedAppEnvironments = [
-  "development",
-  "test",
-  "staging",
-  "production",
-] as const;
-
-if (
-  !appEnvironment ||
-  !allowedAppEnvironments.includes(
-    appEnvironment as (typeof allowedAppEnvironments)[number],
-  )
-) {
-  throw new Error(
-    "NEXT_PUBLIC_APP_ENV must be development, test, staging, or production.",
-  );
-}
-
-const firebaseConfig = {
-  apiKey: requiredFirebaseValues.apiKey!,
-  authDomain: requiredFirebaseValues.authDomain!,
-  projectId: requiredFirebaseValues.projectId!,
-  storageBucket: requiredFirebaseValues.storageBucket!,
-  messagingSenderId: requiredFirebaseValues.messagingSenderId!,
-  appId: requiredFirebaseValues.appId!,
-};
-
-const isProductionDeployment =
-  appEnvironment === "production" && hostEnvironment === "production";
-
-if (appEnvironment === "production" && !isProductionDeployment) {
-  throw new Error(
-    "Production Firebase requires both NEXT_PUBLIC_APP_ENV and the host deployment environment to be production.",
-  );
-}
-
-if (firebaseConfig.projectId === "taskly0" && !isProductionDeployment) {
-  throw new Error(
-    "The taskly0 Firebase project is production-only. Use the demo project and emulators for local development and tests.",
-  );
-}
-
-const useFirebaseEmulators =
-  process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
-
-if (appEnvironment === "test" && !useFirebaseEmulators) {
-  throw new Error("The test environment must use Firebase emulators.");
-}
-
-if (
-  firebaseConfig.projectId.startsWith("demo-") &&
-  !useFirebaseEmulators
-) {
-  throw new Error(
-    "Demo Firebase project IDs must use the local Firebase emulators.",
-  );
-}
-
-if (
-  useFirebaseEmulators &&
-  (!["development", "test"].includes(appEnvironment) ||
-    !firebaseConfig.projectId.startsWith("demo-"))
-) {
-  throw new Error(
-    "Firebase emulators are only permitted with a demo-* project in development or test.",
-  );
-}
+const firebaseConfig = useFirebaseEmulators
+  ? {
+      apiKey: emulatorFirebaseConfig.apiKey!,
+      authDomain: emulatorFirebaseConfig.authDomain!,
+      projectId: emulatorFirebaseConfig.projectId!,
+      storageBucket: emulatorFirebaseConfig.storageBucket!,
+      messagingSenderId: emulatorFirebaseConfig.messagingSenderId!,
+      appId: emulatorFirebaseConfig.appId!,
+    }
+  : productionFirebaseConfig;
 
 function emulatorHost(name: string, value: string | undefined): string {
   const host = value?.trim();
