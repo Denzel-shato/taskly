@@ -428,6 +428,11 @@ body {
   padding: 32px;
 }
 
+.taskly-main-content--wide {
+  width: 100%;
+  max-width: none;
+}
+
 .taskly-command-trigger {
   display: inline-flex;
   min-height: 38px;
