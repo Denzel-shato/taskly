@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { MoreHorizontal, LogOut, Settings, X } from "lucide-react";
+import { MoreHorizontal, LogOut, Settings, UserRound, X } from "lucide-react";
 import { CommandBar, type CommandBarItem } from "./CommandBar";
 import { ThemeToggle } from "./ThemeToggle";
 import { TasklyLogo } from "../brand/TasklyLogo";
@@ -46,7 +46,6 @@ function isActive(href: string, activeHref: string) {
 }
 
 function AccountMenu({ user, onLogout }: { user: ShellUser; onLogout: () => void }) {
-  const initials = user.initials ?? user.name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
   const imageUrl = user.imageUrl?.trim();
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -57,13 +56,13 @@ function AccountMenu({ user, onLogout }: { user: ShellUser; onLogout: () => void
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger asChild>
-        <button type="button" className="taskly-account-trigger" aria-label={user.name + " account"}>
+        <button type="button" className="taskly-account-trigger">
           <span className="taskly-account-avatar" aria-hidden="true">
             {imageUrl && !imageFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imageUrl} alt="" onError={() => setImageFailed(true)} />
             ) : (
-              <span className="taskly-account-avatar__fallback">{initials}</span>
+              <span className="taskly-account-avatar__fallback"><UserRound size={14} aria-hidden="true" /></span>
             )}
           </span>
           <span className="taskly-account-name">{user.name}</span>
