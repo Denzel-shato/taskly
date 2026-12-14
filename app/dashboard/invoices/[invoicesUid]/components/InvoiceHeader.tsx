@@ -47,7 +47,8 @@ export function InvoiceHeader({
 
   return (
     <div className="taskly-agency-detail-heading space-y-2">
-      <p className="taskly-eyebrow">Billing record</p>\n      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+      <p className="taskly-eyebrow">Billing record</p>
+      <div className="flex items-center gap-1 text-sm text-muted-foreground">
         <Link
           href={`/dashboard/clients/${client.uid}`}
           className="hover:text-foreground"
