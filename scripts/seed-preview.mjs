@@ -121,6 +121,18 @@ export async function seedFictionalWorkspace({ reset = false } = {}) {
         notes: "Payment is due within 14 days.", issuedDate: issued ? date(issued) : null,
         dueDate: date(due), paidDate: paid ? date(paid) : null,
       })),
+      setDoc(doc(db, "notes", "demo_note_01"), {
+        agencyId: agencyUid, clientId: relationshipId, projectId: "packaging",
+        authorId: agencyUid, authorName: agency.fullName, authorAvatarUrl: null,
+        content: "The revised dielines are with the printer. Physical proofs are expected before the next review.",
+        attachmentCount: 0, createdAt: date("2026-12-11"), updatedAt: date("2026-12-11"),
+      }),
+      setDoc(doc(db, "notes", "demo_note_02"), {
+        agencyId: agencyUid, clientId: relationshipId,
+        authorId: agencyUid, authorName: agency.fullName, authorAvatarUrl: null,
+        content: "Rudo prefers one consolidated round of feedback. Confirm the final list before artwork changes.",
+        attachmentCount: 0, createdAt: date("2026-12-04"), updatedAt: date("2026-12-04"),
+      }),
       setDoc(doc(db, "messages", "demo_message_01"), {
         agencyId: agencyUid, clientId: relationshipId, senderId: agencyUid, senderType: "agency",
         senderName: agency.fullName, senderAvatarUrl: null,

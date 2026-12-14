@@ -142,3 +142,6 @@
 .skeletonIndex{display:flex;gap:8px;margin-bottom:18px;overflow:hidden}.skeletonIndex span{min-width:70px;height:25px}.skeletonFinance{grid-template-columns:minmax(0,1fr)}.skeletonRecord>span{height:90px}
 }
 @media(prefers-reduced-motion:reduce){.headerAction,.skeletonTitle span,.skeletonActions span,.skeletonIndex span,.skeletonRecord span{animation:none;transition:none}}
+
+.editDialogFooter{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(max-width:520px){.editDialog :global(.grid-cols-2){grid-template-columns:minmax(0,1fr)!important}}
