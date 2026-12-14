@@ -72,12 +72,12 @@ test("landing page meets mobile LCP and CLS budgets on a throttled production bu
     const resources = performance.getEntriesByType("resource");
     const bytesFor = (predicate) => resources
       .filter(predicate)
-      .reduce((total, resource) => total + (resource.transferSize || resource.decodedBodySize || 0), 0);
+      .reduce((total, resource) => total + (resource.encodedBodySize || resource.decodedBodySize || 0), 0);
     return {
       ...window.__tasklyPerformance,
       jsBytes: bytesFor(resource => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(".js")),
       fontBytes: bytesFor(resource => [".woff2", ".woff", ".ttf", ".otf"].some(extension => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(extension))),
-      imageBytes: bytesFor(resource => [".avif", ".webp", ".png", ".jpg", ".jpeg"].some(extension => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(extension))),
+      imageBytes: bytesFor(resource => resource.initiatorType === "img" || [".avif", ".webp", ".png", ".jpg", ".jpeg"].some(extension => new URL(resource.name, location.href).pathname.toLowerCase().endsWith(extension))),
     };
   });
 
