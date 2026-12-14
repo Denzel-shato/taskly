@@ -55,7 +55,7 @@ export default function Home() {
   return (
     <div className="taskly-ui taskly-public">
       <header className="taskly-public-header">
-        <Link href="/" className="taskly-wordmark" aria-label="Taskly">
+        <Link href="/" className="taskly-wordmark" aria-label="T Taskly">
           <span className="taskly-public-mark" aria-hidden="true">T</span>
           <span>Taskly</span>
         </Link>
@@ -239,7 +239,7 @@ export default function Home() {
       </main>
 
       <footer className="taskly-public-footer">
-        <Link href="/" className="taskly-wordmark" aria-label="Taskly">
+        <Link href="/" className="taskly-wordmark" aria-label="T Taskly">
           <span className="taskly-public-mark" aria-hidden="true">T</span>
           <span>Taskly</span>
         </Link>
