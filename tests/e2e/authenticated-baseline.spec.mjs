@@ -64,7 +64,11 @@ async function captureDashboard(page, role, width, height, theme) {
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
   await expect(nav).toBeVisible();
   await expect(page.locator(".taskly-topbar")).toBeVisible();
-  await expect(page.locator(".taskly-sidebar")).toBeVisible();
+  if (width > 900) {
+    await expect(page.locator(".taskly-sidebar")).toBeVisible();
+  } else {
+    await expect(page.locator(".taskly-sidebar")).toBeHidden();
+  }
   await expect(page.getByRole("button", { name: /Quick add/i })).toHaveCount(0);
   if (width === 390) await assertMobileNavigationAnchored(nav, height);
   if (role === "agency" && width === 390) {
