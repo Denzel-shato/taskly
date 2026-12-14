@@ -3175,3 +3175,10 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-client-settings > div:last-child > div:last-child { padding:14px!important; }
   .taskly-client-settings .grid-cols-2 { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Keep small agency-client labels and filters comfortably readable in both themes. */
+.taskly-agency-client-stat__label,
+.taskly-agency-client-stat > div:first-child > span:last-child,
+.taskly-agency-filter-pill {
+  color:var(--taskly-ink)!important;
+}
