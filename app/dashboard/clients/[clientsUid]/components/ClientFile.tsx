@@ -237,7 +237,7 @@ export function ClientFile({ data, permissions, onCreateProject, onCreateInvoice
                       <td data-label="Amount" className={styles.moneyCell}>{formatCurrency(invoice.amount, invoice.currency)}</td>
                       <td data-label="Action">
                         {invoice.status === "draft" ? <button type="button" className={styles.rowAction} disabled={pending} aria-label={"Send " + invoice.number} onClick={() => void handleSendInvoice(invoice)}>{pending ? "Sending…" : "Send"}</button>
-                          : invoice.status === "sent" ? <button type="button" className={styles.rowAction} disabled={pending} aria-label={"Mark " + invoice.number + " as paid"} onClick={() => void handleMarkInvoiceAsPaid(invoice)}>{pending ? "Saving…" : "Mark as paid"}</button> : null}
+                          : invoice.status === "sent" ? <button type="button" className={styles.rowAction} disabled={pending} aria-label={"Mark as paid: " + invoice.number} onClick={() => void handleMarkInvoiceAsPaid(invoice)}>{pending ? "Saving…" : "Mark as paid"}</button> : null}
                       </td>
                     </tr>
                   );
