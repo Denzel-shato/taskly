@@ -7,6 +7,7 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { MoreHorizontal, LogOut, Settings, X } from "lucide-react";
 import { CommandBar, type CommandBarItem } from "./CommandBar";
 import { ThemeToggle } from "./ThemeToggle";
+import { TasklyLogo } from "../brand/TasklyLogo";
 import { SectionTabs, type TasklySectionTab } from "../primitives/SectionTabs";
 
 export interface TasklyNavItem {
@@ -131,7 +132,7 @@ export function AppShell({
     <div className={"taskly-ui" + (workspace ? " taskly-workspace" : "")}>
       <div className="taskly-app-shell">
         <aside className="taskly-sidebar" aria-label="Workspace sidebar">
-          <Link href="/dashboard" className="taskly-brand"><span className="taskly-brand__mark" aria-hidden="true">T</span><span className="taskly-brand__wordmark">Taskly</span></Link>
+          <Link href="/dashboard" className="taskly-brand"><TasklyLogo size={30} /><span className="taskly-brand__wordmark">Taskly</span></Link>
           {workspaceName && <div className="taskly-workspace-identity"><span>Workspace</span><strong>{workspaceName}</strong></div>}
           <nav className="taskly-sidebar-nav" aria-label="Primary navigation">
             {navGroups.map(group => (
