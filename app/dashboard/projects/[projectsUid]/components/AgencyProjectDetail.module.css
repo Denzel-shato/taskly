@@ -243,7 +243,8 @@
   border-radius: var(--taskly-radius);
   background: var(--taskly-paper);
   color: var(--taskly-ink);
-  font: 11px inherit;
+  font-family: inherit;
+  font-size: 11px;
 }
 .rangeField {
   display: grid;
@@ -268,6 +269,17 @@
   accent-color: var(--taskly-ink);
   cursor: pointer;
 }
+.progressTrack {
+  height: 4px;
+  overflow: hidden;
+  background: var(--taskly-rule);
+}
+.progressTrack > span {
+  display: block;
+  height: 100%;
+  background: var(--taskly-ink);
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -386,8 +398,22 @@
   border-radius: var(--taskly-radius);
   background: var(--taskly-paper);
   color: var(--taskly-ink);
-  font: 12px/1.5 inherit;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
   resize: vertical;
+}
+.commentCount {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--taskly-rule);
+  border-radius: 999px;
+  color: var(--taskly-secondary);
+  font: 9px var(--font-plex), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
 }
 .commentComposerFooter {
   display: flex;
@@ -461,7 +487,7 @@
 }
 .invoiceRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 10px;
   padding: 10px 0;
@@ -523,6 +549,9 @@
   text-underline-offset: 3px;
 }
 .clientAddress {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
   margin: 0;
   color: var(--taskly-secondary);
   font-size: 10px;
@@ -678,6 +707,7 @@
   .financialSummary { gap: 11px 12px; }
   .invoiceRow { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 9px; }
   .invoiceBadge { grid-column: 1 / -1; justify-self: start; }
+  .invoiceRow > button { grid-column: 1 / -1; justify-self: start; }
   .addTeamForm { align-items: stretch; }
   .addTeamForm .input { min-width: 0; }
   .skeletonSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

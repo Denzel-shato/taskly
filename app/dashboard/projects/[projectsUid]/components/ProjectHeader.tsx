@@ -39,7 +39,7 @@ export function ProjectHeader({ project, client }: { project: ClientProject; cli
           <h1 className={styles.title}>{project.name}</h1>
           {project.description ? <p className={styles.description}>{project.description}</p> : null}
         </div>
-        <div className={styles.badges} aria-label="Project status and priority">
+        <div className={styles.badges} role="group" aria-label="Project status and priority">
           <span className={styles.badge}><span className={styles.statusDot} aria-hidden="true" />{STATUS_LABEL[project.status]}</span>
           <span className={styles.badge}>{PRIORITY_LABEL[project.priority]}</span>
         </div>
