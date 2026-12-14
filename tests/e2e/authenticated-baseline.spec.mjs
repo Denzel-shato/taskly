@@ -258,7 +258,9 @@ async function captureAgencyClientFile(page, width, height, theme) {
   await expect(page.getByText("$4,230.50", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "INV-1004", exact: true })).toBeVisible();
   await expect(page.getByText(/Overdue by \d+ days?/)).toBeVisible();
-  await expect(page.getByText("The revised dielines are with the printer. Physical proofs are expected before the next review.", { exact: true })).toBeVisible();
+  const noteText = "The revised dielines are with the printer. Physical proofs are expected before the next review.";
+  await expect(page.locator("#notes").getByText(noteText, { exact: true })).toBeVisible();
+  await expect(page.locator("#activity").getByText(noteText, { exact: true })).toBeVisible();
   await expect(page.getByText("No files shared yet", { exact: true })).toBeVisible();
 
   const sectionNav = page.getByRole("navigation", { name: "Client file sections", exact: true });
