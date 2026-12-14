@@ -23,6 +23,7 @@ import type { AgencyBranding } from "../../clients/[clientsUid]/types/agency";
 
 export function SettingsClient() {
   const profile = useAuthstore((state) => state.profile);
+  const setProfile = useAuthstore((state) => state.setProfile);
   const isAgency = profile?.accountType === "agency";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -91,6 +92,9 @@ export function SettingsClient() {
         branding?.logoUrl
       );
       setBranding({ ...updated, email });
+      if (profile) {
+        setProfile({ ...profile, logoUrl: updated.logoUrl ?? branding?.logoUrl });
+      }
       setLogoFile(null);
       setSaved(true);
     } catch (err) {
