@@ -26,6 +26,8 @@ async function assertMobileNavigationAnchored(nav, viewportHeight) {
 async function assertNoWorkspaceNavigation(page) {
   await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Mobile primary navigation", exact: true })).toHaveCount(0);
+  await expect(page.locator(".taskly-topbar")).toHaveCount(0);
+  await expect(page.locator(".taskly-sidebar")).toHaveCount(0);
 }
 
 async function assertClientAccessibility(page, slug) {
@@ -61,6 +63,8 @@ async function captureDashboard(page, role, width, height, theme) {
   await expect(page.getByText(record, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
   await expect(nav).toBeVisible();
+  await expect(page.locator(".taskly-topbar")).toBeVisible();
+  await expect(page.locator(".taskly-sidebar")).toBeVisible();
   await expect(page.getByRole("button", { name: /Quick add/i })).toHaveCount(0);
   if (width === 390) await assertMobileNavigationAnchored(nav, height);
   if (role === "agency" && width === 390) {
