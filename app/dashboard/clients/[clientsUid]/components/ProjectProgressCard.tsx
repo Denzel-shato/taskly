@@ -13,7 +13,7 @@ const ROWS: Array<{
   colorClass: string;
 }> = [
   { key: "completed", label: "Completed", colorClass: "bg-success" },
-  { key: "inProgress", label: "In Progress", colorClass: "bg-primary" },
+  { key: "inProgress", label: "In Progress", colorClass: "bg-[var(--taskly-accent)]" },
   { key: "upcoming", label: "Upcoming", colorClass: "bg-muted-foreground" },
   { key: "cancelled", label: "Cancelled", colorClass: "bg-danger" },
 ];
