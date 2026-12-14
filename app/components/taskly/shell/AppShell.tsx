@@ -39,6 +39,7 @@ export interface AppShellProps {
   children: ReactNode;
   actions?: ReactNode;
   workspace?: boolean;
+  showTopbar?: boolean;
 }
 
 function isActive(href: string, activeHref: string) {
@@ -119,7 +120,7 @@ function MoreNavigation({ items, activeHref }: { items: TasklyNavItem[]; activeH
 export function AppShell({
   title, breadcrumb = [], activeHref, navGroups, mobileItems, sectionTabs,
   activeSectionHref, user, workspaceName, recordSearch, onLogout, children,
-  actions, workspace = false,
+  actions, workspace = false, showTopbar = true,
 }: AppShellProps) {
   const allItems = navGroups.flatMap(group => group.items);
   const commandItems = navGroups.flatMap(group => group.items.map(item => ({
@@ -153,18 +154,20 @@ export function AppShell({
           </nav>
         </aside>
         <div className="taskly-shell-main">
-          <header className="taskly-topbar">
-            <div className="taskly-topbar__title">
-              {breadcrumb.length > 0 && <p className="taskly-breadcrumb">{breadcrumb.join(" / ")}</p>}
-              {workspace ? <p className="taskly-route-title">{title}</p> : <h1>{title}</h1>}
-            </div>
-            <div className="taskly-topbar__actions">
-              <CommandBar items={commandItems} recordSearch={recordSearch} />
-              <ThemeToggle />
-              {actions}
-              {onLogout && <AccountMenu user={user} onLogout={onLogout} />}
-            </div>
-          </header>
+          {showTopbar && (
+            <header className="taskly-topbar">
+              <div className="taskly-topbar__title">
+                {breadcrumb.length > 0 && <p className="taskly-breadcrumb">{breadcrumb.join(" / ")}</p>}
+                {workspace ? <p className="taskly-route-title">{title}</p> : <h1>{title}</h1>}
+              </div>
+              <div className="taskly-topbar__actions">
+                <CommandBar items={commandItems} recordSearch={recordSearch} />
+                <ThemeToggle />
+                {actions}
+                {onLogout && <AccountMenu user={user} onLogout={onLogout} />}
+              </div>
+            </header>
+          )}
           {sectionTabs && sectionTabs.length > 0 && <SectionTabs items={sectionTabs} activeHref={activeSectionHref ?? sectionTabs[0].href} />}
           <main className="taskly-main-content" id="taskly-main" tabIndex={-1}>{children}</main>
           <nav className="taskly-mobile-nav" aria-label="Mobile primary navigation" style={{ gridTemplateColumns: "repeat(" + (primaryItems.length + (moreItems.length ? 1 : 0)) + ", minmax(0, 1fr))" }}>
