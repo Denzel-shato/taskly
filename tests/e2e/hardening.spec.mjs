@@ -121,6 +121,20 @@ test.describe("Taskly Phase 8 hardening", () => {
     }
   });
 
+  test("workspace sidebar stays visible on nested routes while the topbar is limited to the dashboard overview", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard");
+    await expect(page.locator(".taskly-sidebar")).toBeVisible();
+    await expect(page.locator(".taskly-topbar")).toBeVisible();
+
+    await page.goto("/dashboard/clients");
+    await expect(page.locator(".taskly-sidebar")).toBeVisible();
+    await expect(page.locator('.taskly-nav-link[href="/dashboard/clients"]')).toBeVisible();
+    await expect(page.locator('.taskly-nav-link[href="/dashboard/clients"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".taskly-topbar")).toHaveCount(0);
+    await expect(page.locator("#taskly-main")).toBeVisible();
+  });
+
   test("skip links move keyboard focus directly to each page's main content", async ({ page }) => {
     for (const [route, target] of [
       ["/", "#main-content"],
@@ -148,7 +162,7 @@ test.describe("Taskly Phase 8 hardening", () => {
     await expect(page.locator("#taskly-main")).toBeFocused();
 
     await page.goto("/dashboard/clients");
-    await expect(page.locator("#taskly-route-main")).toBeVisible();
+    await expect(page.locator("#taskly-main")).toBeVisible();
     await page.evaluate(() => {
       const active = document.activeElement;
       if (active instanceof HTMLElement) active.blur();
@@ -157,7 +171,7 @@ test.describe("Taskly Phase 8 hardening", () => {
     const routeSkipLink = page.getByRole("link", { name: "Skip to main content", exact: true });
     await expect(routeSkipLink).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#taskly-route-main")).toBeFocused();
+    await expect(page.locator("#taskly-main")).toBeFocused();
   });
 
   test("reduced-motion preference suppresses public motion and shortens workspace transitions", async ({ page }) => {
