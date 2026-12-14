@@ -2703,7 +2703,12 @@ body {
     padding:5px!important;
   }
   .taskly-agency-calendar-day > div {
-    display:none;
+    display:block;
+  }
+  .taskly-agency-calendar-event {
+    padding:2px 3px!important;
+    font-size:8px!important;
+    line-height:1.2;
   }
   .taskly-agency-calendar-controls {
     width:100%;
