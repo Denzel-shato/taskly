@@ -8,7 +8,7 @@ import {
 import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
 import { updateProject } from "../lib/update-project";
 import type { ClientProject } from "../../../clients/[clientsUid]/types/client";
-import type { ProjectPriority, ProjectStatus } from "../../../clients/[clientsUid]/types/project";
+import type { ProjectPriority, ProjectStatus, UpdateProjectInput } from "../../../clients/[clientsUid]/types/project";
 import styles from "./AgencyProjectDetail.module.css";
 
 const STATUS_OPTIONS: ProjectStatus[] = ["upcoming", "in_progress", "completed", "cancelled", "archived"];
@@ -39,7 +39,13 @@ export function ProjectStatusCard({ project, onUpdated, className }: {
     setSaving(true);
     setError(null);
     try {
-      await updateProject(project.uid, { status, priority, progress });
+      const updates: UpdateProjectInput = { priority, progress };
+      // Only send status when it actually changes. updateProject stamps
+      // completedAt on the transition to "completed"; resending an
+      // unchanged "completed" status would try to stamp it a second time,
+      // which the Firestore rules correctly reject.
+      if (status !== project.status) updates.status = status;
+      await updateProject(project.uid, updates);
       onUpdated({ status, priority, progress });
     } catch (err) {
       console.error("[ProjectStatusCard] updateProject failed:", err);
