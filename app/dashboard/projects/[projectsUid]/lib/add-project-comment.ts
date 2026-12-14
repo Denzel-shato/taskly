@@ -32,5 +32,6 @@ export async function addProjectComment(params: {
     content: params.content,
     attachmentCount: 0,
     createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   });
 }
