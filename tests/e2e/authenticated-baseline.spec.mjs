@@ -199,6 +199,7 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   await expect(page.getByRole("heading", { name: "INV-1004", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Bill to", { exact: true })).toBeVisible();
   await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "+44 20 7946 0018", exact: true })).toHaveAttribute("href", "tel:+442079460018");
   await expect(page.getByRole("link", { name: "client@taskly.test", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Packaging refresh", exact: true })).toBeVisible();
   await expect(page.getByText("Art direction, per hour", { exact: true })).toBeVisible();
