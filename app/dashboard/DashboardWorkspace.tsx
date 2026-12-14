@@ -53,24 +53,15 @@ export function DashboardWorkspace({ profile, email, photoURL, pathname, navItem
     }));
   }
 
-  // The workspace navigation is intentionally reserved for the dashboard
-  // overview. Individual routes own their page hierarchy and use the full
-  // content width without a persistent sidebar, topbar or mobile nav.
-  if (pathname !== root) {
-    return (
-      <div className="taskly-ui taskly-workspace taskly-standalone-route">
-        <a className="taskly-skip-link" href="#taskly-route-main">Skip to main content</a>
-        <main id="taskly-route-main" tabIndex={-1}>{children}</main>
-      </div>
-    );
-  }
-
+  // Keep workspace navigation available on every route. The overview alone
+  // shows the top bar with search, theme and account controls; nested pages
+  // retain the sidebar and mobile navigation without that secondary header.
   return (
     <AppShell workspace title={title} breadcrumb={[]} activeHref={pathname}
       navGroups={groups} mobileItems={mobileItems}
       workspaceName={profile?.companyName || profile?.fullName || "Taskly"}
       user={{ name: profile?.fullName || email || "Account", email, imageUrl: profile?.logoUrl?.trim() || photoURL?.trim() || undefined }}
-      recordSearch={recordSearch} onLogout={onLogout}>
+      recordSearch={recordSearch} onLogout={onLogout} showTopbar={pathname === root}>
       {children}
     </AppShell>
   );
