@@ -1,31 +1,17 @@
 "use client";
 
-// app/dashboard/projects/[projectsUid]/components/ProjectDetailClient.tsx
-//
-// Mirrors ProjectsListClient's fetch pattern: wait for profile.uid before
-// querying (the auth-timing guard — Firestore reads that fire before the
-// auth listener resolves silently return empty/permission-denied
-// results), track a `cancelled` flag against unmount, .then/.catch.
-
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { AlertCircle, UserX } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import { getProjectProfile } from "../../lib/get-agency-project-profile";
 import type { ProjectProfileData } from "../../../clients/[clientsUid]/types/project";
-import { Skeleton } from "../../../clients/[clientsUid]/components/ui/Skeleton";
-import {
-  Card,
-  CardContent,
-} from "../../../clients/[clientsUid]/components/ui/Card";
-import { ProjectHeader } from "./ProjectHeader";
-import { ProjectStatusCard } from "./ProjectStatusCard";
-import { ProjectTeamCard } from "./ProjectTeamCard";
-import { ProjectCommentsCard } from "./ProjectCommentsCard";
-import { ProjectFinancialsCard } from "./ProjectFinancialsCard";
 import { ClientProjectDetailView } from "./ClientProjectDetailView";
+import { AgencyProjectDetailView } from "./AgencyProjectDetailView";
 import { computeFinancials } from "../../../clients/[clientsUid]/lib/derive";
 import { sendInvoiceViaChat } from "../../../invoices/[invoicesUid]/lib/send-invoice-via-chat";
-import type { Invoice } from "../../../clients/[clientsUid]/types/client";
+import type { Invoice, ClientNote, ClientProject } from "../../../clients/[clientsUid]/types/client";
+import styles from "./AgencyProjectDetail.module.css";
 
 function ProjectDetailSkeleton({ client }: { client: boolean }) {
   if (client) {
@@ -41,26 +27,15 @@ function ProjectDetailSkeleton({ client }: { client: boolean }) {
       </div>
     );
   }
-
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <Skeleton className="h-8 w-64" />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardContent className="space-y-3 pt-6">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-6 w-full" />
-            ))}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="space-y-3 pt-6">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </CardContent>
-        </Card>
+    <div className={styles.page} aria-busy="true" aria-label="Loading project">
+      <div className={styles.skeletonHeader}>
+        <span className={styles.skeletonLine + " " + styles.skeletonLineShort} />
+        <span className={styles.skeletonLine + " " + styles.skeletonLineTitle} />
+        <span className={styles.skeletonLine + " " + styles.skeletonLineShort} />
       </div>
+      <div className={styles.skeletonSummary}>{Array.from({ length: 4 }).map((_, i) => <span key={i} className={styles.skeletonPanel} />)}</div>
+      <div className={styles.skeletonGrid}><span className={styles.skeletonPanel} /><span className={styles.skeletonPanel} /><span className={styles.skeletonPanel} /></div>
     </div>
   );
 }
@@ -78,17 +53,20 @@ function ProjectDetailMessage({ client, title, message }: { client: boolean; tit
       </div>
     );
   }
-
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
-      <p className="text-sm text-danger">{message}</p>
+    <div className={styles.page}>
+      <div className={styles.statusPage}>
+        <AlertCircle size={22} aria-hidden="true" />
+        <h1>{title}</h1>
+        <p role="alert">{message}</p>
+        <Link href="/dashboard/projects">Back to projects</Link>
+      </div>
     </div>
   );
 }
 
 export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
   const profile = useAuthstore((state) => state.profile);
-
   const [data, setData] = useState<ProjectProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -100,15 +78,11 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
     setLoading(true);
     setError(null);
     setNotFound(false);
-
     getProjectProfile(projectUid)
       .then((result) => {
         if (cancelled) return;
-        if (!result) {
-          setNotFound(true);
-        } else {
-          setData(result);
-        }
+        if (!result) setNotFound(true);
+        else setData(result);
         setLoading(false);
       })
       .catch((err) => {
@@ -117,10 +91,7 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
         setError("Couldn't load this project. Please try again.");
         setLoading(false);
       });
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [profile?.uid, projectUid]);
 
   useEffect(() => {
@@ -128,102 +99,53 @@ export function ProjectDetailClient({ projectUid }: { projectUid: string }) {
     return cleanup;
   }, [load]);
 
-  if (loading) {
-    return <ProjectDetailSkeleton client={profile?.accountType === "client"} />;
-  }
-
+  if (loading) return <ProjectDetailSkeleton client={profile?.accountType === "client"} />;
   if (notFound) {
-    return (
-      <ProjectDetailMessage
-        client={profile?.accountType === "client"}
-        title="This project isn’t available."
-        message="It may have been removed, or your account may no longer have access to it."
-      />
-    );
+    return <ProjectDetailMessage client={profile?.accountType === "client"} title="This project isn’t available." message="It may have been removed, or your account may no longer have access to it." />;
   }
-
   if (error || !data) {
-    return (
-      <ProjectDetailMessage
-        client={profile?.accountType === "client"}
-        title="We couldn’t load this project."
-        message={error ?? "Something went wrong. Please try again."}
-      />
-    );
+    return <ProjectDetailMessage client={profile?.accountType === "client"} title="We couldn’t load this project." message={error ?? "Something went wrong. Please try again."} />;
   }
 
-  if (profile?.accountType === "client") {
-    return <ClientProjectDetailView data={data} />;
-  }
+  if (profile?.accountType === "client") return <ClientProjectDetailView data={data} />;
 
   async function handleSendInvoice(invoice: Invoice) {
     if (!profile || !data) return;
-    const updated = await sendInvoiceViaChat(
-      invoice,
-      data.client,
-      profile.uid,
-      { uid: profile.uid, name: profile.fullName, avatarUrl: null }
-    );
-    setData((prev) => {
-      if (!prev) return prev;
-      const invoices = prev.invoices.map((inv) => (inv.uid === updated.uid ? updated : inv));
-      return { ...prev, invoices, financials: computeFinancials(invoices) };
+    const updated = await sendInvoiceViaChat(invoice, data.client, profile.uid, {
+      uid: profile.uid, name: profile.fullName, avatarUrl: null,
+    });
+    setData((previous) => {
+      if (!previous) return previous;
+      const invoices = previous.invoices.map((item) => item.uid === updated.uid ? updated : item);
+      return { ...previous, invoices, financials: computeFinancials(invoices) };
+    });
+  }
+
+  function handleProjectUpdated(patch: Partial<ClientProject>) {
+    setData((previous) => previous ? { ...previous, project: { ...previous.project, ...patch } } : previous);
+  }
+  function handleTeamUpdated(assignedTeam: ClientProject["assignedTeam"]) {
+    setData((previous) => previous ? { ...previous, project: { ...previous.project, assignedTeam } } : previous);
+  }
+  function handleNoteAdded(note: ClientNote) {
+    setData((previous) => previous ? { ...previous, notes: [note, ...previous.notes] } : previous);
+  }
+  function handleInvoiceCreated(invoice: Invoice) {
+    setData((previous) => {
+      if (!previous) return previous;
+      const invoices = [invoice, ...previous.invoices];
+      return { ...previous, invoices, financials: computeFinancials(invoices) };
     });
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <ProjectHeader project={data.project} client={data.client} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <ProjectStatusCard
-            project={data.project}
-            onUpdated={(patch) =>
-              setData((prev) =>
-                prev ? { ...prev, project: { ...prev.project, ...patch } } : prev
-              )
-            }
-          />
-          <ProjectCommentsCard
-            projectUid={data.project.uid}
-            clientUid={data.client.uid}
-            notes={data.notes}
-            onNoteAdded={(note) =>
-              setData((prev) =>
-                prev ? { ...prev, notes: [note, ...prev.notes] } : prev
-              )
-            }
-          />
-        </div>
-
-        <div className="space-y-6">
-          <ProjectTeamCard
-            project={data.project}
-            onUpdated={(assignedTeam) =>
-              setData((prev) =>
-                prev
-                  ? { ...prev, project: { ...prev.project, assignedTeam } }
-                  : prev
-              )
-            }
-          />
-          <ProjectFinancialsCard
-            clientUid={data.client.uid}
-            projectUid={data.project.uid}
-            financials={data.financials}
-            invoices={data.invoices}
-            onInvoiceCreated={(invoice) =>
-              setData((prev) => {
-                if (!prev) return prev;
-                const invoices = [invoice, ...prev.invoices];
-                return { ...prev, invoices, financials: computeFinancials(invoices) };
-              })
-            }
-            onSendInvoice={handleSendInvoice}
-          />
-        </div>
-      </div>
-    </div>
+    <AgencyProjectDetailView
+      data={data}
+      onProjectUpdated={handleProjectUpdated}
+      onTeamUpdated={handleTeamUpdated}
+      onNoteAdded={handleNoteAdded}
+      onInvoiceCreated={handleInvoiceCreated}
+      onSendInvoice={handleSendInvoice}
+    />
   );
 }

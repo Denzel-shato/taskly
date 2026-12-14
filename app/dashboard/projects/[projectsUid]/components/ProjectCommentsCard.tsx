@@ -1,61 +1,36 @@
 "use client";
 
-// app/dashboard/projects/[projectsUid]/components/ProjectCommentsCard.tsx
-//
-// ASSUMPTION: profile shape from useAuthstore exposes uid/name/avatarUrl —
-// inferred from how `actor`/`author` objects look elsewhere (ClientActivity,
-// ClientNote). Adjust the field names if your auth profile differs.
-//
-// Comment posting is agency-only — clients can view project notes but
-// never create them (matches the notes create rule, which only allows
-// isAgencyOwner). The input is hidden entirely for a client viewer rather
-// than shown and left to fail on submit with an unexplained permissions
-// error.
-
 import { useState } from "react";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
+  Card, CardContent, CardHeader, CardTitle,
 } from "../../../clients/[clientsUid]/components/ui/Card";
 import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
 import { addProjectComment } from "../lib/add-project-comment";
 import type { ClientNote } from "../../../clients/[clientsUid]/types/client";
+import styles from "./AgencyProjectDetail.module.css";
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function ProjectCommentsCard({
-  projectUid,
-  clientUid,
-  notes,
-  onNoteAdded,
-}: {
+export function ProjectCommentsCard({ projectUid, clientUid, notes, onNoteAdded, className }: {
   projectUid: string;
   clientUid: string;
   notes: ClientNote[];
   onNoteAdded: (note: ClientNote) => void;
+  className?: string;
 }) {
   const profile = useAuthstore((state) => state.profile);
   const [content, setContent] = useState("");
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // agencyId === the signed-in agency's own uid, same convention used
-  // throughout (CreateInvoiceDialog, get-projects-list.ts, etc).
   const canPost = profile?.uid && profile.accountType === "agency";
+  const cardClass = [styles.card, className].filter(Boolean).join(" ");
 
   async function handlePost() {
     const trimmed = content.trim();
     if (!trimmed || !profile?.uid || !canPost) return;
-
     setPosting(true);
     setError(null);
     try {
@@ -65,25 +40,14 @@ export function ProjectCommentsCard({
         clientUid,
         authorId: profile.uid,
         authorName: profile.fullName,
-        // Profile has no avatar field at all right now (uid, email,
-        // fullName, accountType, companyName?, teamSize?) — not just a
-        // naming mismatch. Wire this up once one exists.
         authorAvatarUrl: null,
         content: trimmed,
       });
-
-      // Optimistic — the write succeeded, so reflect it immediately rather
-      // than waiting on a refetch. createdAt is a local estimate; a
-      // refresh will replace it with the server timestamp.
       onNoteAdded({
-        uid: `optimistic:${crypto.randomUUID()}`,
+        uid: "optimistic:" + crypto.randomUUID(),
         clientUid,
         projectUid,
-        author: {
-          uid: profile.uid,
-          name: profile.fullName,
-          avatarUrl: undefined,
-        },
+        author: { uid: profile.uid, name: profile.fullName, avatarUrl: undefined },
         content: trimmed,
         createdAt: new Date(),
       });
@@ -97,55 +61,36 @@ export function ProjectCommentsCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Comments</CardTitle>
+    <Card className={cardClass}>
+      <CardHeader className={styles.cardHeader}>
+        <div><p className={styles.cardEyebrow}>Updates</p><CardTitle className={styles.cardTitle}>Project notes</CardTitle></div>
+        <span className={styles.commentCount}>{notes.length}</span>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className={styles.cardContent}>
         {canPost ? (
-          <div className="space-y-2">
-            <textarea
-              className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm"
-              rows={3}
-              placeholder="Add a comment…"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-            />
-            {error ? <p className="text-sm text-danger">{error}</p> : null}
-            <div className="flex justify-end">
-              <Button
-                onClick={handlePost}
-                disabled={!content.trim() || posting}
-              >
-                {posting ? "Posting…" : "Post comment"}
-              </Button>
+          <form className={styles.commentComposer} onSubmit={(event) => { event.preventDefault(); void handlePost(); }}>
+            <label className={styles.srOnly} htmlFor="project-comment">Add a project comment</label>
+            <textarea id="project-comment" className={styles.textarea} aria-label="Add a project comment" rows={3} placeholder="Record a decision, update or next step…" value={content} onChange={(event) => setContent(event.target.value)} />
+            {error ? <p className={styles.error} role="alert">{error}</p> : null}
+            <div className={styles.commentComposerFooter}>
+              <Button type="submit" disabled={!content.trim() || posting}>{posting ? "Posting…" : "Post comment"}</Button>
             </div>
-          </div>
+          </form>
         ) : null}
-
         {notes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No comments yet.</p>
+          <div className={styles.emptyState}><strong>No project notes yet</strong><p>Decisions and updates shared with the project will appear here.</p></div>
         ) : (
-          <ul className="space-y-4">
+          <ol className={styles.commentList} aria-label="Project notes">
             {notes.map((note) => (
-              <li
-                key={note.uid}
-                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
-                    {note.author.name}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatDate(note.createdAt)}
-                  </span>
+              <li key={note.uid} className={styles.commentItem}>
+                <div className={styles.commentMeta}>
+                  <strong className={styles.commentAuthor}>{note.author.name}</strong>
+                  <time className={styles.commentDate} dateTime={note.createdAt.toISOString()}>{formatDate(note.createdAt)}</time>
                 </div>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">
-                  {note.content}
-                </p>
+                <p className={styles.commentBody}>{note.content}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         )}
       </CardContent>
     </Card>

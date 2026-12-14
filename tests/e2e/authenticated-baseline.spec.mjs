@@ -298,6 +298,56 @@ async function captureAgencyClientFile(page, width, height, theme) {
   });
 }
 
+async function captureAgencyProjectDetail(page, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await signIn(page, agency.email);
+  await page.goto("/dashboard/projects/packaging");
+
+  await expect(page.getByRole("heading", { name: "Packaging refresh", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("link", { name: /Rudo Chikore/ })).toBeVisible();
+  await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Project financials", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Status & progress", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Project team", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Project notes", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeVisible();
+  await expect(page.getByText("$10,180.50", { exact: true })).toBeVisible();
+  await expect(page.getByText("$5,950.00", { exact: true })).toBeVisible();
+  await expect(page.getByText("$4,230.50", { exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Project team members" }).getByText("Tariro Moyo", { exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Project notes" }).getByText("The revised dielines are with the printer. Physical proofs are expected before the next review.", { exact: true })).toBeVisible();
+
+  const overflow = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    viewport: window.innerWidth,
+  }));
+  expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
+  expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
+
+  if (width === 390) {
+    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
+    await expect(nav).toBeVisible();
+    await assertMobileNavigationAnchored(nav, height);
+  }
+  if (width === 1440 && theme === "light") {
+    const axe = await new AxeBuilder({ page }).analyze();
+    const blocking = axe.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+    expect(blocking.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
+  }
+
+  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const directory = "artifacts/visual-baselines/agency";
+  mkdirSync(directory, { recursive: true });
+  await page.screenshot({
+    path: join(directory, ["project-detail", width + "x" + height, theme].join("-") + ".png"),
+    fullPage: width > 900,
+    animations: "disabled",
+  });
+}
+
 async function captureClientRoute(page, route, slug, width, height, theme) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -427,6 +477,41 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
       });
     }
   }
+
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    for (const theme of ["light", "dark"]) {
+      test(["agency", "project detail", width + "x" + height, theme].join(" / "), async ({ page }) => {
+        await captureAgencyProjectDetail(page, width, height, theme);
+      });
+    }
+  }
+
+  test("agency can update project controls, team and notes", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard/projects/packaging");
+
+    await page.getByLabel("Status", { exact: true }).selectOption("upcoming");
+    await page.getByLabel("Priority", { exact: true }).selectOption("urgent");
+    await page.getByRole("slider", { name: "Project progress", exact: true }).press("ArrowRight");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+
+    const projectHeader = page.locator("header").filter({ has: page.getByRole("heading", { name: "Packaging refresh", exact: true }) });
+    await expect(projectHeader.getByText("Upcoming", { exact: true })).toBeVisible();
+    await expect(projectHeader.getByText("Urgent", { exact: true })).toBeVisible();
+    await expect(page.getByText("70%", { exact: true })).toBeVisible();
+
+    const teamList = page.getByRole("list", { name: "Project team members", exact: true });
+    await page.getByRole("textbox", { name: "Team member name", exact: true }).fill("Tendai Dube");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(teamList.getByText("Tendai Dube", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Remove Tendai Dube", exact: true }).click();
+    await expect(teamList.getByText("Tendai Dube", { exact: true })).toHaveCount(0);
+
+    const noteText = "The first proof has been approved for print.";
+    await page.getByRole("textbox", { name: "Add a project comment", exact: true }).fill(noteText);
+    await page.getByRole("button", { name: "Post comment", exact: true }).click();
+    await expect(page.getByRole("list", { name: "Project notes", exact: true }).getByText(noteText, { exact: true })).toBeVisible();
+  });
 
   test("agency can add a client note and open client edit and project creation", async ({ page }) => {
     await signIn(page, agency.email);

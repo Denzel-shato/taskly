@@ -1,84 +1,41 @@
 "use client";
 
-// app/dashboard/projects/[projectsUid]/components/ProjectFinancialsCard.tsx
-//
-// Uses getInvoiceDisplayStatus from lib/invoice-helpers.ts rather than
-// trusting invoice.status directly, since "overdue" is a derived display
-// state (sent + past due), never stored.
-//
-// UPDATED: added a "New invoice" button that opens the real
-// CreateInvoiceDialog (from the client page) with projectId set, so
-// invoices created here bill this project specifically rather than the
-// client generally. agencyId is read from the signed-in profile — same
-// "agencyId === the signed-in user's uid" convention used throughout
-// (see get-projects-list.ts).
-//
-// UPDATED AGAIN: added onSendInvoice + a per-row "Send" button on draft
-// invoices, so a draft created for this project can be sent without
-// leaving the project page — same sendInvoiceViaChat() flow as the
-// invoice detail page's InvoiceActionsCard, just triggered from here.
-// The actual PDF-generation/chat-posting/status-flip logic stays owned
-// by the caller (ProjectDetailClient) via this prop, same delegation
-// pattern as onInvoiceCreated — this card only renders the button and
-// tracks its own per-row pending/error state.
-
 import { useState } from "react";
+import { FileText } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
+  Card, CardContent, CardHeader, CardTitle,
 } from "../../../clients/[clientsUid]/components/ui/Card";
 import { Badge } from "../../../clients/[clientsUid]/components/ui/Badge";
 import { Button } from "../../../clients/[clientsUid]/components/ui/Button";
 import { getInvoiceDisplayStatus } from "../../../clients/[clientsUid]/lib/invoice-helpers";
 import { CreateInvoiceDialog } from "../../../clients/[clientsUid]/components/CreateInvoiceDialog";
-import type {
-  FinancialSummary,
-  Invoice,
-} from "../../../clients/[clientsUid]/types/client";
+import type { FinancialSummary, Invoice } from "../../../clients/[clientsUid]/types/client";
 import { describeSendError } from "../../../clients/[clientsUid]/lib/invoice-delivery";
+import styles from "./AgencyProjectDetail.module.css";
 
-const STATUS_VARIANT: Record<
-  ReturnType<typeof getInvoiceDisplayStatus>,
-  "default" | "secondary" | "outline" | "success" | "warning" | "destructive"
-> = {
-  draft: "secondary",
-  sent: "warning",
-  paid: "success",
-  overdue: "destructive",
+const STATUS_VARIANT: Record<ReturnType<typeof getInvoiceDisplayStatus>, "default" | "secondary" | "outline" | "success" | "warning" | "destructive"> = {
+  draft: "secondary", sent: "warning", paid: "success", overdue: "destructive",
 };
-
 function formatCurrency(amount: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency,
-  }).format(amount);
+  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
 }
 
-export function ProjectFinancialsCard({
-  clientUid,
-  projectUid,
-  financials,
-  invoices,
-  onInvoiceCreated,
-  onSendInvoice,
-}: {
+export function ProjectFinancialsCard({ clientUid, projectUid, financials, invoices, onInvoiceCreated, onSendInvoice, className }: {
   clientUid: string;
   projectUid: string;
   financials: FinancialSummary;
   invoices: Invoice[];
   onInvoiceCreated: (invoice: Invoice) => void;
   onSendInvoice: (invoice: Invoice) => Promise<void>;
+  className?: string;
 }) {
   const profile = useAuthstore((state) => state.profile);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sendingUid, setSendingUid] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
-
   const canEdit = profile?.uid && profile.accountType === "agency";
-
+  const cardClass = [styles.card, className].filter(Boolean).join(" ");
 
   async function handleSend(invoice: Invoice) {
     setSendingUid(invoice.uid);
@@ -94,85 +51,40 @@ export function ProjectFinancialsCard({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle>Financials</CardTitle>
-        {canEdit ? (
-          <Button size="sm" onClick={() => setDialogOpen(true)}>
-            New invoice
-          </Button>
-        ) : null}
+    <Card className={cardClass}>
+      <CardHeader className={styles.cardHeader + " " + styles.cardHeaderRow}>
+        <div><p className={styles.cardEyebrow}>Billing</p><CardTitle className={styles.cardTitle}>Project financials</CardTitle></div>
+        {canEdit ? <Button size="sm" onClick={() => setDialogOpen(true)}>New invoice</Button> : null}
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <p className="text-muted-foreground">Invoiced</p>
-            <p className="font-medium">
-              {formatCurrency(financials.totalInvoiced, financials.currency)}
-            </p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">Paid</p>
-            <p className="font-medium">
-              {formatCurrency(financials.totalPaid, financials.currency)}
-            </p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">Outstanding</p>
-            <p className="font-medium">
-              {formatCurrency(financials.outstanding, financials.currency)}
-            </p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">Avg. invoice</p>
-            <p className="font-medium">
-              {formatCurrency(financials.averageInvoice, financials.currency)}
-            </p>
-          </div>
+      <CardContent className={styles.cardContent}>
+        <div className={styles.financialSummary}>
+          <div className={styles.financialItem}><span className={styles.financialLabel}>Invoiced</span><strong className={styles.financialValue}>{formatCurrency(financials.totalInvoiced, financials.currency)}</strong></div>
+          <div className={styles.financialItem}><span className={styles.financialLabel}>Paid</span><strong className={styles.financialValue}>{formatCurrency(financials.totalPaid, financials.currency)}</strong></div>
+          <div className={styles.financialItem}><span className={styles.financialLabel}>Outstanding</span><strong className={styles.financialValue}>{formatCurrency(financials.outstanding, financials.currency)}</strong></div>
+          <div className={styles.financialItem}><span className={styles.financialLabel}>Average invoice</span><strong className={styles.financialValue}>{formatCurrency(financials.averageInvoice, financials.currency)}</strong></div>
         </div>
-
-        {sendError ? <p className="text-sm text-danger">{sendError}</p> : null}
-
+        {sendError ? <p className={styles.error} role="alert">{sendError}</p> : null}
         {invoices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No invoices for this project yet.
-          </p>
+          <div className={styles.emptyState}><strong>No invoices yet</strong><p>Invoices created for this project will appear here.</p></div>
         ) : (
-          <ul className="space-y-2">
+          <ul className={styles.invoiceList} aria-label="Project invoices">
             {invoices.map((invoice) => {
-              const displayStatus = getInvoiceDisplayStatus(invoice);
-              const isSending = sendingUid === invoice.uid;
+              const status = getInvoiceDisplayStatus(invoice);
+              const sending = sendingUid === invoice.uid;
               return (
-                <li
-                  key={invoice.uid}
-                  className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm"
-                >
-                  <span>{invoice.number}</span>
-                  <div className="flex items-center gap-2">
-                    <span>
-                      {formatCurrency(invoice.amount, invoice.currency)}
-                    </span>
-                    <Badge variant={STATUS_VARIANT[displayStatus]}>
-                      {displayStatus}
-                    </Badge>
-                    {canEdit && invoice.status === "draft" ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleSend(invoice)}
-                        disabled={isSending}
-                      >
-                        {isSending ? "Sending…" : "Send"}
-                      </Button>
-                    ) : null}
-                  </div>
+                <li key={invoice.uid} className={styles.invoiceRow}>
+                  <span className={styles.invoiceIdentity}><FileText size={14} aria-hidden="true" />{invoice.number}</span>
+                  <span className={styles.invoiceAmount}>{formatCurrency(invoice.amount, invoice.currency)}</span>
+                  <Badge variant={STATUS_VARIANT[status]} className={styles.invoiceBadge}>{status}</Badge>
+                  {canEdit && invoice.status === "draft" ? (
+                    <Button size="sm" variant="outline" onClick={() => void handleSend(invoice)} disabled={sending}>{sending ? "Sending…" : "Send"}</Button>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
         )}
       </CardContent>
-
       {canEdit ? (
         <CreateInvoiceDialog
           clientId={clientUid}
