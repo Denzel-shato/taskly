@@ -183,7 +183,9 @@
 }
 
 .sectionTitle {
+  display: block;
   margin: 0;
+  padding: 0;
   color: var(--taskly-secondary);
   font-size: 10px;
   font-weight: 650;
