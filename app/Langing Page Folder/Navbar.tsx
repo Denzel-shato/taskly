@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
+import { TasklyLogo } from "../components/taskly/brand/TasklyLogo";
+export { TasklyLogo };
 
 const navLinks = [
   { label: "Features", href: "#features" },
@@ -12,52 +14,6 @@ const navLinks = [
   { label: "Testimonials", href: "#testimonials" },
 ];
 
-/* Premium SVG Logo */
- export function TasklyLogo() {
-  return (
-    <div className="relative w-10 h-10 rounded-2xl overflow-hidden flex-shrink-0">
-      <svg
-        viewBox="0 0 48 48"
-        fill="none"
-        className="w-full h-full"
-      >
-        <defs>
-          <linearGradient
-            id="tasklyGradientNav"
-            x1="0"
-            y1="0"
-            x2="48"
-            y2="48"
-            gradientUnits="userSpaceOnUse"
-          >
-            {/* Clean blue gradient */}
-            <stop stopColor="#38BDF8" />
-            <stop offset="0.55" stopColor="#2563EB" />
-            <stop offset="1" stopColor="#1D4ED8" />
-          </linearGradient>
-        </defs>
-
-        <rect
-          width="48"
-          height="48"
-          rx="14"
-          fill="url(#tasklyGradientNav)"
-        />
-
-        <path
-          d="M14 15H34V20H27V34H21V20H14V15Z"
-          fill="#07111F"
-        />
-
-        <path
-          d="M27 20L34 27V34H27V20Z"
-          fill="#FFFFFF"
-          opacity="0.08"
-        />
-      </svg>
-    </div>
-  );
-}
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
