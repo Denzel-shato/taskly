@@ -1627,6 +1627,8 @@ body {
   --popover: var(--taskly-plate);
   --popover-foreground: var(--taskly-ink);
   --input: var(--taskly-secondary);
+  --primary: var(--taskly-accent);
+  --primary-foreground: var(--taskly-paper);
   --ring: var(--taskly-accent);
 }
 :root[data-theme="light"]:has(.taskly-workspace) { color-scheme: light; }
