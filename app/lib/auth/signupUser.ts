@@ -1,4 +1,3 @@
-import { auth, db } from "@/app/lib/firebase/client";
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
@@ -23,6 +22,9 @@ export async function signup({
   teamSize,
 }: SignupData) {
   try {
+    // Resolve Firebase only when the user submits the signup form. This
+    // keeps the public signup route safe for Next.js static prerendering.
+    const { auth, db } = await import("@/app/lib/firebase/client");
     const cred = await createUserWithEmailAndPassword(auth, email, password);
 
     await setDoc(doc(db, "users", cred.user.uid), {
@@ -30,23 +32,16 @@ export async function signup({
       email,
       fullName,
       accountType,
-
       companyName: accountType === "agency" ? companyName ?? "" : null,
-
       teamSize: accountType === "agency" ? teamSize ?? "" : null,
-
       profileCompleted: false,
       createdAt: serverTimestamp(),
     });
 
     // Fire the verification email. This is a separate network call from
-    // account creation, so failures here shouldn't block signup — the
-    // account already exists and the user can request a resend later.
+    // account creation, so failures here shouldn't block signup.
     try {
       await sendEmailVerification(cred.user, {
-        // Where Firebase's verification link sends the user after they
-        // click it. Update this to wherever you want that landing page
-        // to actually be.
         url: `${window.location.origin}/auth/verify-email`,
         handleCodeInApp: false,
       });
@@ -62,21 +57,14 @@ export async function signup({
     switch (error.code) {
       case "auth/email-already-in-use":
         throw new Error("An account with this email already exists.");
-
       case "auth/invalid-email":
         throw new Error("Please enter a valid email address.");
-
       case "auth/network-request-failed":
-        throw new Error(
-          "Network error. Please check your internet connection."
-        );
-
+        throw new Error("Network error. Please check your internet connection.");
       case "auth/too-many-requests":
         throw new Error("Too many attempts. Please try again later.");
-
       case "auth/operation-not-allowed":
         throw new Error("Email/password sign up is currently unavailable.");
-
       default:
         throw new Error("Something went wrong. Please try again.");
     }
