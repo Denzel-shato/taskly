@@ -3704,3 +3704,10 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
     max-height: calc(100dvh - 24px);
   }
 }
+
+.taskly-dialog__copy {
+  margin: 0;
+  color: var(--taskly-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
