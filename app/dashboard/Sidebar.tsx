@@ -101,14 +101,9 @@ export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
 
   const content = (
     <div className="flex h-full w-[280px] flex-col bg-background border-r border-border">
-      {/* Ambient glow — decorative, stays as-is */}
-      <div className="pointer-events-none absolute -top-24 -left-20 h-64 w-64 rounded-full bg-blue-600/10 blur-[90px]" />
-
       {/* Logo */}
       <div className="relative z-10 flex items-center gap-2.5 px-6 py-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 shadow-lg shadow-blue-500/20">
-          <TasklyLogo />
-        </div>
+        <TasklyLogo size={36} />
         <span className="text-[15px] font-semibold tracking-tight text-foreground">
           Taskly
         </span>
@@ -145,7 +140,7 @@ export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
                   {isActive && (
                     <motion.div
                       layoutId="active-nav-pill"
-                      className="absolute inset-0 rounded-xl border border-blue-500/20 bg-gradient-to-r from-blue-500/15 to-cyan-400/10"
+                      className="absolute inset-0 rounded-sm border border-border bg-muted"
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -157,7 +152,7 @@ export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
                     className={cn(
                       "relative z-10 h-[18px] w-[18px] transition-colors duration-200",
                       isActive
-                        ? "text-cyan-500"
+                        ? "text-foreground"
                         : "text-muted-foreground group-hover:text-foreground",
                     )}
                     strokeWidth={1.9}
@@ -171,9 +166,9 @@ export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       </nav>
 
       {/* User card */}
-      <div className="relative z-10 m-3 rounded-2xl border border-border bg-card p-3 backdrop-blur-xl">
+      <div className="relative z-10 m-3 rounded-sm border border-border bg-card p-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[12px] font-semibold text-white">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--taskly-ink)] text-[12px] font-semibold text-[var(--taskly-paper)]">
             {currentUser.initials}
           </div>
           <div className="min-w-0 flex-1">
