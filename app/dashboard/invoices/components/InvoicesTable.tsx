@@ -1,49 +1,43 @@
 "use client";
 
-// app/dashboard/invoices/components/InvoicesTable.tsx
-//
-// NEW — no reference file existed (same situation as
-// InvoicesSummaryCards.tsx). Built to match the established card/table
-// styling rather than mirroring an unseen ProjectsTable.tsx.
-//
-// UPDATED: added click-to-sort on column headers. Sorting is done
-// client-side against the already-fetched list rather than adding an
-// orderBy to get-invoices-list.ts's Firestore query — the list is
-// already fully fetched for the summary cards' totals, so re-sorting a
-// small in-memory array is simpler than re-querying per sort change.
-// Default: due date, soonest first.
-
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
-import {
-  Card,
-  CardContent,
-} from "../../clients/[clientsUid]/components/ui/Card";
-import { Badge } from "../../clients/[clientsUid]/components/ui/Badge";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { StatusTag } from "@/app/components/taskly/primitives/StatusTag";
 import type {
   InvoiceListItem,
   InvoiceStatus,
 } from "../../clients/[clientsUid]/types/invoice";
+import styles from "./InvoicesList.module.css";
 
 type DisplayStatus = InvoiceStatus | "overdue";
+type SortField = "number" | "clientName" | "amount" | "status" | "dueDate";
+type SortDirection = "asc" | "desc";
 
-function displayStatus(invoice: InvoiceListItem): DisplayStatus {
-  if (invoice.status === "sent" && invoice.dueDate.getTime() < Date.now()) {
+const STATUS_SORT_RANK: Record<DisplayStatus, number> = {
+  draft: 0,
+  sent: 1,
+  overdue: 2,
+  paid: 3,
+};
+
+const COLUMNS: Array<{ field: SortField; label: string }> = [
+  { field: "number", label: "Invoice" },
+  { field: "clientName", label: "Client" },
+];
+
+const COLUMNS_AFTER_PROJECT: Array<{ field: SortField; label: string }> = [
+  { field: "amount", label: "Amount" },
+  { field: "status", label: "Status" },
+  { field: "dueDate", label: "Due date" },
+];
+
+function displayStatus(invoice: InvoiceListItem, asOf: number): DisplayStatus {
+  if (invoice.status === "sent" && invoice.dueDate.getTime() < asOf) {
     return "overdue";
   }
   return invoice.status;
 }
-
-const STATUS_VARIANT: Record<
-  DisplayStatus,
-  "default" | "secondary" | "outline" | "success" | "warning" | "destructive"
-> = {
-  draft: "secondary",
-  sent: "warning",
-  paid: "success",
-  overdue: "destructive",
-};
 
 function formatCurrency(amount: number, currency: string): string {
   return new Intl.NumberFormat(undefined, {
@@ -60,67 +54,68 @@ function formatDate(date: Date): string {
   });
 }
 
-type SortField = "number" | "clientName" | "amount" | "status" | "dueDate";
-type SortDirection = "asc" | "desc";
-
-const STATUS_SORT_RANK: Record<DisplayStatus, number> = {
-  draft: 0,
-  sent: 1,
-  overdue: 2,
-  paid: 3,
-};
-
-const COLUMNS: Array<{ field: SortField; label: string }> = [
-  { field: "number", label: "Number" },
-  { field: "clientName", label: "Client" },
-];
-
-const COLUMNS_AFTER_PROJECT: Array<{ field: SortField; label: string }> = [
-  { field: "amount", label: "Amount" },
-  { field: "status", label: "Status" },
-  { field: "dueDate", label: "Due" },
-];
-
 function SortableHeader({
-  col,
+  field,
+  label,
   sortField,
   sortDirection,
   onSort,
 }: {
-  col: { field: SortField; label: string };
+  field: SortField;
+  label: string;
   sortField: SortField;
   sortDirection: SortDirection;
   onSort: (field: SortField) => void;
 }) {
+  const active = sortField === field;
+
   return (
-    <th className="px-4 py-3 font-medium">
+    <th
+      scope="col"
+      aria-sort={
+        active
+          ? sortDirection === "asc"
+            ? "ascending"
+            : "descending"
+          : "none"
+      }
+    >
       <button
         type="button"
-        onClick={() => onSort(col.field)}
-        className="inline-flex items-center gap-1 hover:text-foreground"
+        onClick={() => onSort(field)}
+        className={styles.sortButton}
+        aria-label={`Sort by ${label}`}
       >
-        {col.label}
-        {sortField === col.field ? (
+        {label}
+        {active ? (
           sortDirection === "asc" ? (
-            <ArrowUp className="h-3.5 w-3.5" />
+            <ArrowUp size={13} aria-hidden="true" />
           ) : (
-            <ArrowDown className="h-3.5 w-3.5" />
+            <ArrowDown size={13} aria-hidden="true" />
           )
         ) : (
-          <ArrowUpDown className="h-3.5 w-3.5 opacity-30" />
+          <ArrowUpDown size={13} aria-hidden="true" />
         )}
       </button>
     </th>
   );
 }
 
-export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
+export function InvoicesTable({
+  invoices,
+  asOf,
+}: {
+  invoices: InvoiceListItem[];
+  asOf: number;
+}) {
   const [sortField, setSortField] = useState<SortField>("dueDate");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   function handleSort(field: SortField) {
     if (field === sortField) {
-      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+      setSortDirection((previous) =>
+        previous === "asc" ? "desc" : "asc"
+      );
     } else {
       setSortField(field);
       setSortDirection("asc");
@@ -138,8 +133,8 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
           return a.amount - b.amount;
         case "status":
           return (
-            STATUS_SORT_RANK[displayStatus(a)] -
-            STATUS_SORT_RANK[displayStatus(b)]
+            STATUS_SORT_RANK[displayStatus(a, asOf)] -
+            STATUS_SORT_RANK[displayStatus(b, asOf)]
           );
         case "dueDate":
           return a.dueDate.getTime() - b.dueDate.getTime();
@@ -147,96 +142,152 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
           return 0;
       }
     });
-    return sortDirection === "asc" ? sorted : sorted.reverse();
-  }, [invoices, sortField, sortDirection]);
 
-  if (invoices.length === 0) {
-    return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <p className="text-sm text-muted-foreground">No invoices yet.</p>
-        </CardContent>
-      </Card>
-    );
-  }
+    return sortDirection === "asc" ? sorted : sorted.reverse();
+  }, [invoices, sortField, sortDirection, asOf]);
 
   return (
-    <Card>
-      <CardContent className="p-0">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-muted-foreground">
-              {COLUMNS.map((col) => (
-                <SortableHeader
-                  key={col.field}
-                  col={col}
-                  sortField={sortField}
-                  sortDirection={sortDirection}
-                  onSort={handleSort}
-                />
-              ))}
-              <th className="px-4 py-3 font-medium">Project</th>
-              {COLUMNS_AFTER_PROJECT.map((col) => (
-                <SortableHeader
-                  key={col.field}
-                  col={col}
-                  sortField={sortField}
-                  sortDirection={sortDirection}
-                  onSort={handleSort}
-                />
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sortedInvoices.map((invoice) => (
-              <tr
-                key={invoice.uid}
-                className="border-b border-border last:border-b-0"
-              >
-                <td className="px-4 py-3">
+    <section className={styles.register} aria-labelledby="invoice-register-title">
+      <header className={styles.registerHeader}>
+        <div>
+          <p className="taskly-eyebrow">Billing records</p>
+          <h2 id="invoice-register-title">All invoices</h2>
+        </div>
+        <p className={styles.recordCount}>
+          {invoices.length} {invoices.length === 1 ? "record" : "records"}
+        </p>
+      </header>
+
+      {invoices.length === 0 ? (
+        <div className={styles.emptyState}>
+          <p>No invoices yet</p>
+          <span>Invoices created for your clients will appear here.</span>
+        </div>
+      ) : (
+        <>
+          <div className={styles.desktopTable}>
+            <div
+              className={styles.tableScroll}
+              role="region"
+              aria-label="Invoice register"
+              tabIndex={0}
+            >
+              <table className={styles.table}>
+                <caption className="taskly-sr-only">
+                  Invoice number, client, project, amount, status and due date.
+                </caption>
+                <thead>
+                  <tr>
+                    {COLUMNS.map((column) => (
+                      <SortableHeader
+                        key={column.field}
+                        field={column.field}
+                        label={column.label}
+                        sortField={sortField}
+                        sortDirection={sortDirection}
+                        onSort={handleSort}
+                      />
+                    ))}
+                    <th scope="col">Project</th>
+                    {COLUMNS_AFTER_PROJECT.map((column) => (
+                      <SortableHeader
+                        key={column.field}
+                        field={column.field}
+                        label={column.label}
+                        sortField={sortField}
+                        sortDirection={sortDirection}
+                        onSort={handleSort}
+                      />
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedInvoices.map((invoice) => {
+                    const status = displayStatus(invoice, asOf);
+
+                    return (
+                      <tr key={invoice.uid}>
+                        <td>
+                          <Link
+                            href={"/dashboard/invoices/" + invoice.uid}
+                            className={styles.invoiceNumber}
+                          >
+                            {invoice.number}
+                          </Link>
+                        </td>
+                        <td>
+                          <Link
+                            href={"/dashboard/clients/" + invoice.clientUid}
+                            className={styles.clientLink}
+                          >
+                            {invoice.clientName}
+                          </Link>
+                        </td>
+                        <td className={styles.projectCell}>
+                          {invoice.projectUid ? (
+                            <Link href={"/dashboard/projects/" + invoice.projectUid}>
+                              {invoice.projectName ?? "Untitled project"}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className={styles.amountCell}>
+                          {formatCurrency(invoice.amount, invoice.currency)}
+                        </td>
+                        <td>
+                          <StatusTag status={status} />
+                        </td>
+                        <td className={styles.dateCell}>
+                          {formatDate(invoice.dueDate)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className={styles.mobileList} aria-label="Invoice register">
+            {sortedInvoices.map((invoice) => {
+              const status = displayStatus(invoice, asOf);
+
+              return (
+                <article className={styles.mobileInvoice} key={invoice.uid}>
+                  <div className={styles.mobileInvoiceTop}>
+                    <Link
+                      href={"/dashboard/invoices/" + invoice.uid}
+                      className={styles.invoiceNumber}
+                    >
+                      {invoice.number}
+                    </Link>
+                    <StatusTag status={status} />
+                  </div>
                   <Link
-                    href={`/dashboard/invoices/${invoice.uid}`}
-                    className="font-medium text-foreground hover:underline"
-                  >
-                    {invoice.number}
-                  </Link>
-                </td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/dashboard/clients/${invoice.clientUid}`}
-                    className="text-muted-foreground hover:text-foreground hover:underline"
+                    href={"/dashboard/clients/" + invoice.clientUid}
+                    className={styles.clientLink}
                   >
                     {invoice.clientName}
                   </Link>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
                   {invoice.projectUid ? (
                     <Link
-                      href={`/dashboard/projects/${invoice.projectUid}`}
-                      className="hover:text-foreground hover:underline"
+                      href={"/dashboard/projects/" + invoice.projectUid}
+                      className={styles.mobileProject}
                     >
                       {invoice.projectName ?? "Untitled project"}
                     </Link>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  {formatCurrency(invoice.amount, invoice.currency)}
-                </td>
-                <td className="px-4 py-3">
-                  <Badge variant={STATUS_VARIANT[displayStatus(invoice)]}>
-                    {displayStatus(invoice)}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {formatDate(invoice.dueDate)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </CardContent>
-    </Card>
+                  ) : null}
+                  <div className={styles.mobileInvoiceBottom}>
+                    <strong>{formatCurrency(invoice.amount, invoice.currency)}</strong>
+                    <span>Due {formatDate(invoice.dueDate)}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
