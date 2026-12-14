@@ -1,0 +1,245 @@
+.form {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.label {
+  color: var(--taskly-secondary);
+  font-family: var(--font-schibsted), sans-serif;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--taskly-rule);
+  border-radius: 2px;
+  outline: none;
+  background: var(--taskly-paper);
+  color: var(--taskly-ink);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 140ms ease, outline-color 140ms ease;
+}
+
+.input::placeholder {
+  color: var(--taskly-secondary);
+  opacity: .72;
+}
+
+.input:focus-visible {
+  border-color: var(--taskly-accent);
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+.textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.hint {
+  margin: 0;
+  color: var(--taskly-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--taskly-alert);
+  background: color-mix(in srgb, var(--taskly-alert) 7%, var(--taskly-plate));
+  color: var(--taskly-alert);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lineItems {
+  display: grid;
+  gap: 10px;
+}
+
+.lineItemsHeader,
+.lineItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 128px 38px;
+  gap: 10px;
+}
+
+.lineItemsHeader {
+  padding: 0 2px;
+  color: var(--taskly-secondary);
+  font-family: var(--font-plex), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.lineItem {
+  align-items: end;
+}
+
+.lineItemDescription {
+  min-width: 0;
+}
+
+.removeButton {
+  display: grid;
+  width: 38px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--taskly-rule);
+  background: transparent;
+  color: var(--taskly-secondary);
+  cursor: pointer;
+}
+
+.removeButton:hover:not(:disabled) {
+  border-color: var(--taskly-alert);
+  color: var(--taskly-alert);
+}
+
+.removeButton:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+}
+
+.addLineItem {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--taskly-rule);
+  background: transparent;
+  color: var(--taskly-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.addLineItem:hover {
+  border-color: var(--taskly-ink);
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--taskly-rule);
+  background: var(--taskly-paper);
+}
+
+.totalLabel {
+  color: var(--taskly-secondary);
+  font-size: 10px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.totalValue {
+  color: var(--taskly-ink);
+  font-family: var(--font-plex), ui-monospace, monospace;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+ .section {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--taskly-rule);
+  gap: 12px;
+}
+
+.sectionTitle {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--taskly-secondary);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.teamList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teamChip {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--taskly-rule);
+  background: var(--taskly-paper);
+  color: var(--taskly-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.teamChip[aria-pressed="true"] {
+  border-color: var(--taskly-ink);
+  background: var(--taskly-ink);
+  color: var(--taskly-paper);
+}
+
+.teamChip:focus-visible,
+.removeButton:focus-visible,
+.addLineItem:focus-visible {
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lineItemsHeader {
+    display: none;
+  }
+
+  .lineItem {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--taskly-rule);
+  }
+
+  .lineItemDescription {
+    grid-column: 1 / -1;
+  }
+}
