@@ -98,7 +98,7 @@ export function ProjectTeamCard({ project, onUpdated, className }: {
             <form className={styles.addTeamForm} onSubmit={(event) => { event.preventDefault(); handleAdd(); }}>
               <label className={styles.srOnly} htmlFor="project-team-member">Team member name</label>
               <input id="project-team-member" className={styles.input} aria-label="Team member name" placeholder="Add team member by name" value={name} onChange={(event) => setName(event.target.value)} disabled={saving} />
-              <Button onClick={handleAdd} disabled={!name.trim() || saving} variant="outline">Add</Button>
+              <Button type="submit" disabled={!name.trim() || saving} variant="outline">Add</Button>
             </form>
             <p className={styles.helper}>Manual entry until employee accounts exist.</p>
           </>
