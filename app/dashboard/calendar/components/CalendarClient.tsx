@@ -128,7 +128,7 @@ export function CalendarClient() {
       ) : loading ? (
         <Skeleton className="h-[600px] w-full rounded-xl" />
       ) : (
-        <div className="taskly-agency-calendar-grid"><CalendarGrid month={month} events={monthEvents} /></div>
+        <div className="taskly-agency-calendar-grid"><div className="taskly-agency-calendar-grid"><CalendarGrid month={month} events={monthEvents} /></div></div>
       )}
     </div>
   );
