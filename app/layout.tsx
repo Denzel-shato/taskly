@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { ThemeInitializer } from "./components/taskly/shell/ThemeInitializer";
 import "./globals.css";
 
 const schibstedGrotesk = localFont({
@@ -53,7 +54,10 @@ export default function RootLayout({
       className={`${schibstedGrotesk.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ThemeInitializer />
+        {children}
+      </body>
     </html>
   );
 }
