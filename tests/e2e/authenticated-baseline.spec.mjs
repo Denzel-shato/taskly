@@ -256,7 +256,7 @@ async function captureAgencyClientFile(page, width, height, theme) {
   await expect(page.getByText("$5,950.00", { exact: true })).toBeVisible();
   await expect(page.getByText("$4,230.50", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "INV-1004", exact: true })).toBeVisible();
-  await expect(page.getByText(/Overdue by \\d+ days?/)).toBeVisible();
+  await expect(page.getByText(/Overdue by \d+ days?/)).toBeVisible();
   await expect(page.getByText("The revised dielines are with the printer. Physical proofs are expected before the next review.", { exact: true })).toBeVisible();
   await expect(page.getByText("No files shared yet", { exact: true })).toBeVisible();
 
@@ -445,7 +445,8 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await page.getByRole("textbox", { name: "New client note" }).fill("The final proof review is booked for Friday afternoon.");
     await page.getByRole("button", { name: "Save note", exact: true }).click();
     await expect(page.getByText("The final proof review is booked for Friday afternoon.", { exact: true })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText("Note added by Tariro Moyo", { exact: true })).toBeVisible();
+    await expect(page.getByText("Note added", { exact: true })).toBeVisible();
+    await expect(page.getByText("by Tariro Moyo", { exact: true })).toBeVisible();
   });
 
   test("client project filters return only the selected records", async ({ page }) => {

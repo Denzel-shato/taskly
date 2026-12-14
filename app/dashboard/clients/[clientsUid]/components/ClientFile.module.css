@@ -58,7 +58,7 @@
 .mobileLabel{display:none}.invoiceActionError{margin:0 0 10px;color:var(--taskly-alert);font-size:11px;line-height:1.5}
 .emptyState{display:grid;justify-items:start;gap:6px;padding:22px 0 14px;color:var(--taskly-secondary)}
 .emptyState strong{color:var(--taskly-ink);font-size:12px;font-weight:600}.emptyState p{max-width:48ch;margin:0;font-size:11px;line-height:1.6}
-.emptyAction{display:inline-flex;min-height:34px;align-items:center;gap:6px;margin-top:5px;padding:0 10px;border:1px solid var(--taskly-ink);border-radius:var(--taskly-radius);background:var(--taskly-ink);color:var(--taskly-paper);cursor:pointer;font:10px inherit}
+.emptyAction{display:inline-flex;min-height:34px;align-items:center;gap:6px;margin-top:5px;padding:0 10px;border:1px solid var(--taskly-ink);border-radius:var(--taskly-radius);background:var(--taskly-ink);color:var(--taskly-paper);cursor:pointer;font-family:inherit;font-size:10px}
 .emptyAction:hover{background:color-mix(in srgb,var(--taskly-ink) 84%,var(--taskly-accent))}
 .notesList{display:grid}.note{max-width:76ch;padding:15px 0 17px;border-bottom:1px solid var(--taskly-rule)}
 .note:first-child{padding-top:3px}.note:last-child{border-bottom:0}
@@ -66,7 +66,7 @@
 .noteMeta time{color:var(--taskly-secondary);font:9px var(--font-plex),ui-monospace,monospace}
 .noteProject{margin:5px 0 0;color:var(--taskly-secondary);font-size:10px}.noteProject a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .noteBody{margin:8px 0 0;color:var(--taskly-ink);font:15px/1.55 var(--font-newsreader),Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
-.noteButton{display:inline-flex;min-height:32px;align-items:center;gap:6px;padding:0 9px;border:1px solid var(--taskly-control-boundary);border-radius:var(--taskly-radius);background:transparent;color:var(--taskly-ink);cursor:pointer;font:10px inherit}
+.noteButton{display:inline-flex;min-height:32px;align-items:center;gap:6px;padding:0 9px;border:1px solid var(--taskly-control-boundary);border-radius:var(--taskly-radius);background:transparent;color:var(--taskly-ink);cursor:pointer;font-family:inherit;font-size:10px}
 .noteButton:hover{background:color-mix(in srgb,var(--taskly-ink) 5%,transparent)}
 .composer{display:grid;gap:9px;margin-top:15px;padding:15px 0 3px;border-top:1px solid var(--taskly-rule)}
 .composer label{color:var(--taskly-secondary);font:9px var(--font-plex),ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}
@@ -74,7 +74,7 @@
 .composer textarea:focus-visible{outline:2px solid var(--taskly-focus-ring);outline-offset:2px}
 .composerFooter{display:flex;align-items:center;justify-content:space-between;gap:12px}.composerError{margin:0;color:var(--taskly-alert);font-size:10px}
 .composerButtons{display:flex;gap:7px;margin-left:auto}
-.composerButton{display:inline-flex;min-height:34px;align-items:center;justify-content:center;padding:0 11px;border:1px solid var(--taskly-control-boundary);border-radius:var(--taskly-radius);background:transparent;color:var(--taskly-ink);cursor:pointer;font:10px inherit}
+.composerButton{display:inline-flex;min-height:34px;align-items:center;justify-content:center;padding:0 11px;border:1px solid var(--taskly-control-boundary);border-radius:var(--taskly-radius);background:transparent;color:var(--taskly-ink);cursor:pointer;font-family:inherit;font-size:10px}
 .composerButtonPrimary{border-color:var(--taskly-ink);background:var(--taskly-ink);color:var(--taskly-paper)}.composerButton:disabled{cursor:wait;opacity:.55}
 .activityList{display:grid;list-style:none;margin:0;padding:0}
 .activityRow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:15px;padding:12px 0;border-bottom:1px solid var(--taskly-rule)}
