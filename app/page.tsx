@@ -206,7 +206,7 @@ export default function Home() {
                 sizes="(max-width: 900px) 100vw, 60vw"
               />
             </div>
-            <p className="taskly-public-caption">A client view that is connected to the same work, without exposing the agency's entire workspace.</p>
+            <p className="taskly-public-caption">A client view that is connected to the same work, without exposing the agency&apos;s entire workspace.</p>
           </div>
           <div className="taskly-public-showcase-copy">
             <p className="taskly-eyebrow">03 / FOR CLIENTS</p>
