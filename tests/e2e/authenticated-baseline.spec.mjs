@@ -619,6 +619,15 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     await expect(page.locator('section[aria-label="Project overview"]').getByText("95%", { exact: true })).toBeVisible();
 
+    // Reopening and completing the same project again must preserve its
+    // original completion timestamp rather than trying to stamp it twice.
+    await page.getByLabel("Status", { exact: true }).selectOption("upcoming");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(projectHeader.getByText("Upcoming", { exact: true })).toBeVisible();
+    await page.getByLabel("Status", { exact: true }).selectOption("completed");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(projectHeader.getByText("Completed", { exact: true })).toBeVisible();
+
     const teamList = page.getByRole("list", { name: "Project team members", exact: true });
     await page.getByRole("textbox", { name: "Team member name", exact: true }).fill("Tendai Dube");
     await page.getByRole("button", { name: "Add", exact: true }).click();
