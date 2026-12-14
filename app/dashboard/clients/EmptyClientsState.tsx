@@ -13,7 +13,7 @@ export default function EmptyClientsState({ onAddClient }: EmptyClientsStateProp
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] py-24 text-center backdrop-blur-xl"
+      className="taskly-agency-empty-clients flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] py-24 text-center backdrop-blur-xl"
     >
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/10 to-cyan-400/10">
         <Users className="h-7 w-7 text-blue-500 dark:text-blue-400" />

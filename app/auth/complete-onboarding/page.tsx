@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { doc, updateDoc } from "firebase/firestore";
 import { auth, db } from "@/app/lib/firebase/client";
+import { Button } from "@/app/components/taskly/primitives/Button";
 
 export default function CompleteOnboardingPage() {
   const router = useRouter();
@@ -56,25 +57,13 @@ export default function CompleteOnboardingPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#07070e] px-6">
-      <div className="max-w-md w-full text-center space-y-6">
-        {error ? (
-          <>
-            <p className="text-sm text-rose-400">{error}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white hover:bg-white/10 transition"
-            >
-              Try again
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="w-4 h-4 mx-auto border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
-            <p className="text-sm text-zinc-400">Setting up your workspace…</p>
-          </>
-        )}
-      </div>
-    </div>
+    <section className="taskly-entry-panel" aria-labelledby="setup-title">
+      <p className="taskly-eyebrow">Account setup</p>
+      <h1 id="setup-title">{error ? "Setup interrupted" : "Setting up your workspace"}</h1>
+      {error ? <>
+        <p role="alert" className="taskly-auth-error taskly-auth-feedback">{error}</p>
+        <Button className="taskly-entry-submit" onClick={() => window.location.reload()}>Try again</Button>
+      </> : <p role="status" className="taskly-entry-intro">Your account is being prepared. You will be taken to your workspace when setup is complete.</p>}
+    </section>
   );
 }

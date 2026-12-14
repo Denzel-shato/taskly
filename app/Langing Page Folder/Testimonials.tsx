@@ -58,7 +58,7 @@ export default function Testimonials() {
           </h2>
 
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto font-body leading-relaxed">
-            Taskly is a working product, built end to end — here's the
+            Taskly is a working product, built end to end — here&apos;s the
             reasoning behind the parts that matter most.
           </p>
         </motion.div>

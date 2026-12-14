@@ -72,13 +72,15 @@ export function CalendarClient() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Calendar
-        </h1>
+    <div className="taskly-agency-route taskly-agency-calendar mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="taskly-agency-list-header">
+        <div>
+          <p className="taskly-eyebrow">Planning</p>
+          <h1>Calendar</h1>
+          <p>Upcoming project deadlines and invoice due dates in one view.</p>
+        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="taskly-agency-calendar-controls flex items-center gap-2">
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
@@ -104,9 +106,9 @@ export function CalendarClient() {
             Today
           </Button>
         </div>
-      </div>
+      </header>
 
-      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+      <div className="taskly-agency-calendar-legend flex items-center gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-primary" />
           Project deadline
@@ -126,7 +128,7 @@ export function CalendarClient() {
       ) : loading ? (
         <Skeleton className="h-[600px] w-full rounded-xl" />
       ) : (
-        <CalendarGrid month={month} events={monthEvents} />
+        <div className="taskly-agency-calendar-grid"><CalendarGrid month={month} events={monthEvents} /></div>
       )}
     </div>
   );

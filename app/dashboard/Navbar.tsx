@@ -229,7 +229,7 @@ export default function Navbar({ pageTitle, breadcrumb }: NavbarProps) {
             >
               {groupedResults.length === 0 ? (
                 <p className="px-3 py-3 text-[13px] text-muted-foreground">
-                  No results for "{searchQuery}"
+                  No results for &quot;{searchQuery}&quot;
                 </p>
               ) : (
                 groupedResults.map((group) => (

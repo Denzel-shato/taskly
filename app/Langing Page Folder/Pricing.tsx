@@ -31,8 +31,8 @@ export default function Pricing() {
             Free during the beta.
           </h2>
           <p className="text-base text-zinc-600 dark:text-zinc-400 max-w-md mx-auto font-body">
-            Paid plans will come later, once there's more to charge for. For
-            now, everything's on the house.
+            Paid plans will come later, once there&apos;s more to charge for. For
+            now, everything&apos;s on the house.
           </p>
         </motion.div>
 

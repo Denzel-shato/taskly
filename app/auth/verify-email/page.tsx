@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, Loader2 } from "lucide-react";
+import { Button } from "@/app/components/taskly/primitives/Button";
 import { sendEmailVerification, signOut } from "firebase/auth";
 
 import { auth } from "@/app/lib/firebase/client";
@@ -80,68 +80,15 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6">
-      <div className="max-w-sm w-full">
-        <div className="rounded-2xl border border-border bg-card p-8 text-center">
-          {/* Icon */}
-          <div className="w-11 h-11 mx-auto rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-5">
-            <Mail className="w-5 h-5 text-cyan-500" strokeWidth={1.9} />
-          </div>
-
-          {/* Title */}
-          <h1 className="text-lg font-semibold text-foreground mb-2">
-            Verify your email
-          </h1>
-
-          {/* Description */}
-          <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-            We sent a verification link to
-            {email ? (
-              <>
-                {" "}
-                <span className="text-foreground font-medium">{email}</span>
-              </>
-            ) : (
-              " your email"
-            )}
-            . Click the link to continue. Check your spam if you can't find it.
-          </p>
-
-          {/* Status */}
-          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mb-6">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            Waiting for verification…
-          </div>
-
-          {/* Resend feedback */}
-          {resendSuccess && (
-            <p className="text-xs text-emerald-500 mb-4">
-              Verification email resent — check your inbox
-            </p>
-          )}
-          {resendError && (
-            <p className="text-xs text-destructive mb-4">{resendError}</p>
-          )}
-
-          {/* Buttons */}
-          <div className="flex flex-col gap-3">
-            <button
-              onClick={resendEmail}
-              disabled={sending}
-              className="px-4 py-2.5 rounded-xl border border-border bg-background text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {sending ? "Sending…" : "Resend email"}
-            </button>
-
-            <button
-              onClick={handleLogout}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-200"
-            >
-              Back to login
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <section className="taskly-entry-panel" aria-labelledby="verify-title">
+      <p className="taskly-eyebrow">Step 3 of 3 · Email verification</p>
+      <h1 id="verify-title">Verify your email</h1>
+      <p className="taskly-entry-intro">We sent a verification link to <strong>{email || "your email address"}</strong>. Open the link to continue. Check your spam folder if you cannot find it.</p>
+      <p className="taskly-auth-feedback" role="status">Waiting for verification. This page checks automatically.</p>
+      {resendSuccess && <p className="taskly-auth-feedback" role="status">Verification email resent. Check your inbox.</p>}
+      {resendError && <p className="taskly-auth-error" role="alert">{resendError}</p>}
+      <Button onClick={resendEmail} disabled={sending} className="taskly-entry-submit">{sending ? "Sending…" : "Resend email"}</Button>
+      <Button onClick={handleLogout} variant="quiet" className="taskly-entry-submit">Back to login</Button>
+    </section>
   );
 }

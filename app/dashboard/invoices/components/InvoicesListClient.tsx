@@ -1,103 +1,94 @@
 "use client";
 
-// app/dashboard/invoices/components/InvoicesListClient.tsx
-//
-// Mirrors ProjectsListClient.tsx: wait for profile.uid before querying
-// (the auth-timing guard), track a `cancelled` flag against unmount,
-// .then/.catch rather than async/await + try/catch.
-
 import { useEffect, useState } from "react";
 import { useAuthstore } from "@/app/lib/store/authStore";
+import { SectionHeading } from "@/app/components/taskly/primitives/SectionHeading";
 import { InvoicesSummaryCards } from "./InvoicesSummaryCards";
 import { InvoicesTable } from "./InvoicesTable";
 import { getInvoicesList } from "../lib/get-invoices-list";
-import { Skeleton } from "../../clients/[clientsUid]/components/ui/Skeleton";
-import {
-  Card,
-  CardContent,
-} from "../../clients/[clientsUid]/components/ui/Card";
 import type { InvoiceListItem } from "../../clients/[clientsUid]/types/invoice";
+import styles from "./InvoicesList.module.css";
+
+type InvoiceListLoadState = {
+  key: string;
+  invoices: InvoiceListItem[];
+  asOf: number;
+  error: string | null;
+};
 
 function InvoicesListSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i}>
-            <CardContent className="space-y-2 pt-6">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-6 w-12" />
-            </CardContent>
-          </Card>
-        ))}
+    <div className={styles.skeleton} role="status">
+      <span className="taskly-sr-only">Loading invoices</span>
+      <div className={styles.skeletonMetrics}>
+        {Array.from({ length: 4 }).map((_, index) => <span key={index} />)}
       </div>
-      <Card>
-        <CardContent className="space-y-3 pt-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
-          ))}
-        </CardContent>
-      </Card>
+      <div className={styles.skeletonRows}>
+        {Array.from({ length: 6 }).map((_, index) => <span key={index} />)}
+      </div>
     </div>
   );
 }
 
 export function InvoicesListClient() {
   const profile = useAuthstore((state) => state.profile);
-
-  const [invoices, setInvoices] = useState<InvoiceListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<InvoiceListLoadState | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const requestKey = `${profile?.uid ?? "pending"}:${retryCount}`;
 
   useEffect(() => {
     if (!profile?.uid) return;
     let cancelled = false;
-    setLoading(true);
 
     getInvoicesList(profile.uid)
-      .then((result) => {
+      .then((invoices) => {
         if (cancelled) return;
-        setInvoices(result);
-        setLoading(false);
+        setLoadState({ key: requestKey, invoices, asOf: Date.now(), error: null });
       })
       .catch((err) => {
         console.error("[InvoicesListClient] getInvoicesList failed:", err);
         if (cancelled) return;
-        setError("Couldn't load invoices. Please try again.");
-        setLoading(false);
+        setLoadState({
+          key: requestKey,
+          invoices: [],
+          asOf: 0,
+          error: "Couldn't load invoices. Please try again.",
+        });
       });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [profile?.uid]);
+    return () => { cancelled = true; };
+  }, [profile?.uid, retryCount, requestKey]);
 
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Invoices
-        </h1>
-        <InvoicesListSkeleton />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
-        <p className="text-sm text-danger">{error}</p>
-      </div>
-    );
-  }
+  const current = loadState?.key === requestKey ? loadState : null;
+  const loading = current === null;
+  const error = current?.error ?? null;
+  const invoices = current?.invoices ?? [];
+  const asOf = current?.asOf ?? 0;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-        Invoices
-      </h1>
-      <InvoicesSummaryCards invoices={invoices} />
-      <InvoicesTable invoices={invoices} />
+    <div className={styles.page}>
+      <SectionHeading
+        title="Invoices"
+        eyebrow="Finance"
+        description="A clear view of what has been billed, collected and is still due."
+        as="h1"
+      />
+
+      {loading ? (
+        <InvoicesListSkeleton />
+      ) : error ? (
+        <div className={styles.error} role="alert">
+          <p>{error}</p>
+          <button type="button" className={styles.retryButton} onClick={() => setRetryCount((count) => count + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : (
+        <>
+          <InvoicesSummaryCards invoices={invoices} asOf={asOf} />
+          <InvoicesTable invoices={invoices} asOf={asOf} />
+        </>
+      )}
     </div>
   );
 }

@@ -1,0 +1,439 @@
+/* Invoice overview: a restrained, responsive financial register. */
+
+.page {
+  width: min(100%, 1400px);
+  margin-inline: auto;
+  padding: 32px clamp(16px, 2.4vw, 36px) 48px;
+  color: var(--taskly-ink);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 4px 0 38px;
+  padding: 0;
+  border-top: 1px solid var(--taskly-rule);
+  border-bottom: 1px solid var(--taskly-rule);
+}
+
+.metric {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 19px 20px 20px;
+  border-right: 1px solid var(--taskly-rule);
+}
+
+.metric:first-child {
+  padding-left: 0;
+}
+
+.metric:last-child {
+  border-right: 0;
+}
+
+.metricLabel {
+  color: var(--taskly-secondary);
+  font-size: 12px;
+}
+
+.metricValue {
+  margin: 0;
+  color: var(--taskly-ink);
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variant-numeric: lining-nums;
+}
+
+.register {
+  min-width: 0;
+}
+
+.registerHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.registerHeader h2 {
+  margin: 0;
+  color: var(--taskly-ink);
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+
+.recordCount {
+  margin: 0 0 2px;
+  color: var(--taskly-secondary);
+  font-family: var(--font-plex), ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.registerTools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobileSort {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--taskly-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mobileSort select {
+  min-height: 40px;
+  max-width: 150px;
+  padding: 0 10px;
+  border: 1px solid var(--taskly-control-boundary);
+  background: var(--taskly-plate);
+  color: var(--taskly-ink);
+  font: inherit;
+}
+
+.mobileSort select:focus-visible {
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: 3px;
+}
+
+.desktopTable {
+  display: block;
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--taskly-rule);
+  border-bottom: 1px solid var(--taskly-rule);
+  overscroll-behavior-inline: contain;
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--taskly-rule);
+  color: var(--taskly-secondary);
+  font-family: var(--font-plex), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 17px 14px;
+  border-bottom: 1px solid var(--taskly-rule);
+  color: var(--taskly-ink);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.table tbody tr:hover {
+  background: color-mix(in srgb, var(--taskly-ink) 3%, transparent);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.sortButton:hover {
+  color: var(--taskly-ink);
+}
+
+.sortButton:focus-visible,
+.tableScroll:focus-visible,
+.retryButton:focus-visible {
+  outline: 2px solid var(--taskly-focus-ring);
+  outline-offset: 3px;
+}
+
+.invoiceNumber {
+  color: var(--taskly-ink);
+  font-weight: 650;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.invoiceNumber:hover {
+  text-decoration: underline;
+}
+
+.clientLink,
+.projectCell a {
+  color: var(--taskly-secondary);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.clientLink:hover,
+.projectCell a:hover {
+  color: var(--taskly-ink);
+  text-decoration: underline;
+}
+
+.projectCell {
+  max-width: 220px;
+}
+
+.amountCell {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+
+.dateCell {
+  color: var(--taskly-secondary) !important;
+  white-space: nowrap;
+}
+
+.mobileList {
+  display: none;
+}
+
+.emptyState {
+  display: grid;
+  min-height: 156px;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  border-top: 1px solid var(--taskly-rule);
+  border-bottom: 1px solid var(--taskly-rule);
+  text-align: center;
+}
+
+.emptyState p {
+  margin: 0;
+  color: var(--taskly-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.emptyState span {
+  color: var(--taskly-secondary);
+  font-size: 12px;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--taskly-rule);
+  border-bottom: 1px solid var(--taskly-rule);
+}
+
+.error p {
+  margin: 0;
+  color: var(--taskly-alert);
+  font-size: 13px;
+}
+
+.retryButton {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--taskly-control-boundary);
+  background: var(--taskly-plate);
+  color: var(--taskly-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skeleton {
+  display: grid;
+  gap: 34px;
+}
+
+.skeletonMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--taskly-rule);
+}
+
+.skeletonMetrics span {
+  height: 58px;
+  margin: 16px;
+  background: color-mix(in srgb, var(--taskly-ink) 7%, transparent);
+  animation: invoice-pulse 1.5s ease-in-out infinite;
+}
+
+.skeletonRows {
+  display: grid;
+}
+
+.skeletonRows span {
+  height: 49px;
+  border-bottom: 1px solid var(--taskly-rule);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--taskly-ink) 5%, transparent),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: invoice-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes invoice-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes invoice-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-top: 24px;
+    padding-bottom: 36px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 32px;
+  }
+
+  .metric {
+    padding: 15px 12px;
+  }
+
+  .metric:first-child {
+    padding-left: 0;
+  }
+
+  .metric:nth-child(2) {
+    border-right: 0;
+  }
+
+  .metric:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--taskly-rule);
+  }
+
+  .metric:nth-child(even) {
+    padding-right: 0;
+  }
+
+  .metricValue {
+    font-size: 19px;
+  }
+
+  .registerHeader {
+    align-items: flex-start;
+  }
+
+  .registerTools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .mobileSort {
+    display: flex;
+  }
+
+  .desktopTable {
+    display: none;
+  }
+
+  .mobileList {
+    display: grid;
+    border-top: 1px solid var(--taskly-rule);
+  }
+
+  .mobileInvoice {
+    display: grid;
+    gap: 9px;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--taskly-rule);
+  }
+
+  .mobileInvoiceTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mobileProject {
+    color: var(--taskly-secondary);
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .mobileInvoiceBottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 3px;
+  }
+
+  .mobileInvoiceBottom strong {
+    color: var(--taskly-ink);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    font-variant-numeric: lining-nums;
+  }
+
+  .mobileInvoiceBottom span {
+    color: var(--taskly-secondary);
+    font-size: 12px;
+  }
+
+  .skeletonMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skeletonMetrics span:nth-child(2) {
+    border-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table tbody tr,
+  .skeletonMetrics span,
+  .skeletonRows span {
+    animation: none;
+    transition: none;
+  }
+}

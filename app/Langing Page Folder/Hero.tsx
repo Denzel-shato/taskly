@@ -1,10 +1,8 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Users, Receipt, MessageSquare } from "lucide-react";
-import DashboardShowcase from "./DashboardShowcase";
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -25,16 +23,8 @@ const featureChips = [
 ];
 
 export default function Hero() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-
   return (
     <section
-      ref={ref}
       className="relative min-h-screen flex flex-col items-center justify-center pt-28 pb-20 px-5 overflow-hidden"
       aria-label="Hero"
     >

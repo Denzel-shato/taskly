@@ -70,10 +70,8 @@ export function ProjectsListClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Projects
-        </h1>
+      <div className="taskly-agency-list-page taskly-agency-projects mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="taskly-agency-list-header"><div><p className="taskly-eyebrow">Delivery</p><h1>Projects</h1><p>See what is moving, what is complete and what needs attention.</p></div></header>
         <ProjectsListSkeleton />
       </div>
     );
@@ -81,17 +79,15 @@ export function ProjectsListClient() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-list-page taskly-agency-projects mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-danger">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-        Projects
-      </h1>
+    <div className="taskly-agency-list-page taskly-agency-projects mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="taskly-agency-list-header"><div><p className="taskly-eyebrow">Delivery</p><h1>Projects</h1><p>See what is moving, what is complete and what needs attention.</p></div></header>
       <ProjectsSummaryCards projects={projects} />
       <ProjectsTable projects={projects} />
     </div>

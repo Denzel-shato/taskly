@@ -7,8 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:baseline": "node scripts/check-lint-baseline.mjs",
     "test": "vitest run",
     "test:rules": "npx --yes firebase-tools@latest emulators:exec --config tests/rules/firebase.test.json --only firestore --project demo-taskly \"npx vitest run --config vitest.rules.config.ts\"",
+    "test:e2e": "playwright test",
+    "emulators": "npx --yes firebase-tools@latest emulators:start --config tests/rules/firebase.test.json --only auth,firestore,storage --project demo-taskly",
     "samples:pdf": "vitest run --config vitest.samples.config.ts",
     "rules:diff": "node scripts/rules-diff.mjs"
   },

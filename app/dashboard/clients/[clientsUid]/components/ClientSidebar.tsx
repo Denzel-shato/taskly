@@ -7,7 +7,7 @@
 // via flex-col/lg:flex-row — this component just renders its sections).
 
 import { useRouter } from "next/navigation";
-import { CalendarClock, FileText, Mail, Phone, User } from "lucide-react";
+import { CalendarClock, FileText, Mail, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/Card";
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";

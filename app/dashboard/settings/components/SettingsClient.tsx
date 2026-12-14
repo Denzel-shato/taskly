@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { useAuthstore } from "@/app/lib/store/authStore";
-import { Card, CardContent, CardHeader, CardTitle } from "../../clients/[clientsUid]/components/ui/Card";
+import { Card, CardContent, CardHeader } from "../../clients/[clientsUid]/components/ui/Card";
 import { Button } from "../../clients/[clientsUid]/components/ui/Button";
 import { Input } from "../../clients/[clientsUid]/components/ui/Input";
 import { Label } from "../../clients/[clientsUid]/components/ui/Label";
@@ -23,6 +23,7 @@ import type { AgencyBranding } from "../../clients/[clientsUid]/types/agency";
 
 export function SettingsClient() {
   const profile = useAuthstore((state) => state.profile);
+  const setProfile = useAuthstore((state) => state.setProfile);
   const isAgency = profile?.accountType === "agency";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -91,6 +92,9 @@ export function SettingsClient() {
         branding?.logoUrl
       );
       setBranding({ ...updated, email });
+      if (profile) {
+        setProfile({ ...profile, logoUrl: updated.logoUrl ?? branding?.logoUrl });
+      }
       setLogoFile(null);
       setSaved(true);
     } catch (err) {
@@ -103,7 +107,7 @@ export function SettingsClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className={"mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 " + (isAgency ? "taskly-agency-route taskly-agency-settings" : "taskly-client-settings")}>
         <Skeleton className="h-8 w-48" />
         <Card>
           <CardContent className="space-y-4 pt-6">
@@ -117,19 +121,25 @@ export function SettingsClient() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          {isAgency
-            ? "This information appears on invoices and other client-facing documents."
-            : "This information is visible to your agency."}
-        </p>
-      </div>
+    <div className={"mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 " + (isAgency ? "taskly-agency-route taskly-agency-settings" : "taskly-client-settings")}>
+      {isAgency ? (
+        <header className="taskly-agency-list-header">
+          <div>
+            <p className="taskly-eyebrow">Workspace administration</p>
+            <h1>Settings</h1>
+            <p>Manage the agency details and branding shown to clients.</p>
+          </div>
+        </header>
+      ) : (
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+          <p className="text-sm text-muted-foreground">This information is visible to your agency.</p>
+        </div>
+      )}
 
-      <Card>
+      <Card className={isAgency ? "taskly-agency-settings-card" : undefined}>
         <CardHeader>
-          <CardTitle className="text-base">{isAgency ? "Agency Profile" : "Profile"}</CardTitle>
+          <h2 className="text-base font-semibold leading-none tracking-tight">{isAgency ? "Agency Profile" : "Profile"}</h2>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center gap-4">
@@ -138,7 +148,7 @@ export function SettingsClient() {
               <AvatarFallback className="text-lg">{getInitials(name || "A")}</AvatarFallback>
             </Avatar>
             <div>
-              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+              <Button type="button" variant="outline" size="sm" className="taskly-client-settings__upload" onClick={() => fileInputRef.current?.click()}>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 {logoPreview ? `Change ${isAgency ? "logo" : "photo"}` : `Upload ${isAgency ? "logo" : "photo"}`}
               </Button>
@@ -195,7 +205,7 @@ export function SettingsClient() {
           {saved && !error && <p className="text-sm text-success">Saved.</p>}
 
           <div className="flex justify-end">
-            <Button onClick={handleSave} disabled={isSaving}>
+            <Button className="taskly-client-settings__save" onClick={handleSave} disabled={isSaving}>
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Save Changes
             </Button>

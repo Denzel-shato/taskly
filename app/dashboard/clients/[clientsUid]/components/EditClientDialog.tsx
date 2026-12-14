@@ -24,6 +24,7 @@ import { Textarea } from "./ui/TextArea";
 import { Label } from "./ui/Label";
 import { updateClient } from "../lib/client-mutations";
 import type { Client, UpdateClientInput } from "../types/client";
+import styles from "./ClientFile.module.css";
 
 interface EditClientDialogProps {
   client: Client;
@@ -98,11 +99,11 @@ export function EditClientDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <form onSubmit={handleSubmit}>
+      <DialogContent className={"max-h-[85vh] overflow-y-auto " + styles.editDialog}>
+        <form onSubmit={handleSubmit} className={styles.editForm}>
           <DialogHeader>
-            <DialogTitle>Edit Client</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className={styles.editDialogTitle}>Edit Client</DialogTitle>
+            <DialogDescription className={styles.editDialogDescription}>
               Update {client.name}&apos;s profile information.
             </DialogDescription>
           </DialogHeader>
@@ -209,7 +210,7 @@ export function EditClientDialog({
             {error && <p className="text-sm text-danger">{error}</p>}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className={styles.editDialogFooter}>
             <Button
               type="button"
               variant="outline"
