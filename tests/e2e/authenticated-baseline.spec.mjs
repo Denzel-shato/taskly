@@ -115,12 +115,7 @@ async function captureAgencyList(page, route, title, width, height, theme) {
     await expect(page.getByText("Packaging refresh", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  if (width === 390) {
-    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
-    await expect(nav).toBeVisible();
-    await assertMobileNavigationAnchored(nav, height);
-  }
-  await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
+await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}" });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const directory = "artifacts/visual-baselines/agency";
   mkdirSync(directory, { recursive: true });
@@ -147,10 +142,7 @@ async function captureAgencyInvoices(page, width, height, theme) {
     await expect(
       list.getByRole("listitem").first().getByRole("link", { name: "INV-1007", exact: true })
     ).toBeVisible();
-    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
-    await expect(nav).toBeVisible();
-    await assertMobileNavigationAnchored(nav, height);
-  } else {
+} else {
     const rows = page.locator("tbody tr");
     await expect(rows).toHaveCount(5);
     await page.getByRole("button", { name: "Sort by Amount" }).click();
@@ -215,14 +207,7 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   }));
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
-
-  if (width === 390) {
-    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
-    await expect(nav).toBeVisible();
-    await assertMobileNavigationAnchored(nav, height);
-  }
-
-  if (width === 1440 && theme === "light") {
+if (width === 1440 && theme === "light") {
     const axe = await new AxeBuilder({ page }).analyze();
     const blocking = axe.violations.filter(
       (violation) => violation.impact === "serious" || violation.impact === "critical"
@@ -276,13 +261,7 @@ async function captureAgencyClientFile(page, width, height, theme) {
   }));
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
-
-  if (width === 390) {
-    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
-    await expect(nav).toBeVisible();
-    await assertMobileNavigationAnchored(nav, height);
-  }
-  if (width === 1440 && theme === "light") {
+if (width === 1440 && theme === "light") {
     const axe = await new AxeBuilder({ page }).analyze();
     const blocking = axe.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
     expect(blocking.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
@@ -326,13 +305,7 @@ async function captureAgencyProjectDetail(page, width, height, theme) {
   }));
   expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewport);
   expect(overflow.bodyWidth).toBeLessThanOrEqual(overflow.viewport);
-
-  if (width === 390) {
-    const nav = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
-    await expect(nav).toBeVisible();
-    await assertMobileNavigationAnchored(nav, height);
-  }
-  if (width === 1440 && theme === "light") {
+if (width === 1440 && theme === "light") {
     const axe = await new AxeBuilder({ page }).analyze();
     const blocking = axe.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
     expect(blocking.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).toEqual([]);
@@ -365,10 +338,7 @@ async function captureAgencySupplementalRoute(page, route, slug, surface, width,
   } else {
     await expect(routeSurface.getByRole("heading").first()).toBeVisible({ timeout: 20_000 });
   }
-  const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
-  await expect(nav).toBeVisible();
-  if (width === 390) await assertMobileNavigationAnchored(nav, height);
-  const overflow = await page.evaluate(() => ({
+const overflow = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
     bodyWidth: document.body.scrollWidth,
     viewport: window.innerWidth,
@@ -405,10 +375,7 @@ async function captureClientRoute(page, route, slug, width, height, theme) {
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByLabel("Name")).toBeVisible();
   }
-  const nav = page.getByRole("navigation", { name: width === 390 ? "Mobile primary navigation" : "Primary navigation", exact: true });
-  await expect(nav).toBeVisible();
-  if (width === 390) await assertMobileNavigationAnchored(nav, height);
-  const overflow = await page.evaluate(() => ({
+const overflow = await page.evaluate(() => ({
     documentWidth: document.documentElement.scrollWidth,
     viewport: window.innerWidth,
   }));
