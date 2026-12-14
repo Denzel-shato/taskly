@@ -55,7 +55,7 @@ type KindFilter = (typeof KIND_FILTERS)[number]["value"];
 
 function DocumentsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="taskly-agency-document-grid grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
         <Skeleton key={i} className="h-40 w-full rounded-lg" />
       ))}
@@ -116,8 +116,8 @@ export function DocumentsClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <h1 className="text-xl font-semibold">Documents</h1>
+      <div className="taskly-agency-route taskly-agency-documents mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="taskly-agency-list-header"><div><p className="taskly-eyebrow">Shared workspace</p><h1>Documents</h1><p>Files shared across client conversations, kept close to the work.</p></div></header>
         <DocumentsSkeleton />
       </div>
     );
@@ -125,18 +125,21 @@ export function DocumentsClient() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-documents mx-auto max-w-[1400px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-danger">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold">Documents</h1>
-
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="taskly-agency-route taskly-agency-documents mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="taskly-agency-list-header">
+        <div>
+          <p className="taskly-eyebrow">Shared workspace</p>
+          <h1>Documents</h1>
+          <p>Files shared across client conversations, kept close to the work.</p>
+        </div>
+        <div className="taskly-agency-document-filters flex flex-wrap items-center gap-2">
           {KIND_FILTERS.map((f) => (
             <button
               key={f.value}
@@ -167,7 +170,7 @@ export function DocumentsClient() {
             </select>
           ) : null}
         </div>
-      </div>
+      </header>
 
       {filtered.length === 0 ? (
         <p className="py-24 text-center text-sm text-muted-foreground">
@@ -187,9 +190,9 @@ export function DocumentsClient() {
                 rel="noopener noreferrer"
                 className="block"
               >
-                <Card className="h-full transition-colors hover:border-foreground/30">
+                <Card className="taskly-agency-document-card h-full transition-colors hover:border-foreground/30">
                   <CardContent className="flex h-full flex-col gap-3 p-4">
-                    <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-md bg-muted">
+                    <div className="taskly-agency-document-preview flex h-24 w-full items-center justify-center overflow-hidden rounded-md bg-muted">
                       {kind === "image" ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
