@@ -219,7 +219,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
         {loading ? (
           <div className="flex h-full items-center justify-center">
             <Loader2
-              className="h-5 w-5 animate-spin text-muted-foreground"
+              className="h-5 w-5 animate-spin text-[var(--taskly-secondary)]"
               aria-hidden="true"
             />
           </div>
@@ -284,7 +284,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                               href={attachment.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block overflow-hidden rounded-xl border border-border"
+                              className="block overflow-hidden rounded-sm border border-[var(--taskly-rule)]"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
@@ -299,7 +299,7 @@ export function ChatView({ clientId, agencyId }: ChatViewProps) {
                               href={attachment.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-muted"
+                              className="flex items-center gap-2 rounded-sm border border-[var(--taskly-rule)] bg-[var(--taskly-paper)] px-3 py-2 text-sm text-[var(--taskly-ink)] hover:bg-[var(--taskly-plate)]"
                             >
                               <FileIcon
                                 className="h-4 w-4 shrink-0 text-muted-foreground"
