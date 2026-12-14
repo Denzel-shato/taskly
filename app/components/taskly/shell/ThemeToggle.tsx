@@ -4,11 +4,11 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
-const STORAGE_KEY = "taskly-theme";
-const CHANGE_EVENT = "taskly-theme-change";
+export const THEME_THEME_STORAGE_KEY = "taskly-theme";
+export const THEME_THEME_CHANGE_EVENT = "taskly-theme-change";
 let sessionTheme: Theme | undefined;
 
-function getTheme(): Theme {
+export function getTheme(): Theme {
   let saved: string | null = null;
   try { saved = window.localStorage.getItem(STORAGE_KEY); } catch {}
   return sessionTheme ?? (saved === "light" || saved === "dark" ? saved :
@@ -19,7 +19,7 @@ function subscribe(onChange: () => void) {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY || event.key === null) {
-      sessionTheme = undefined;
+      resetSessionTheme();
       onChange();
     }
   };
@@ -32,6 +32,8 @@ function subscribe(onChange: () => void) {
     media.removeEventListener("change", onChange);
   };
 }
+
+export function resetSessionTheme() { sessionTheme = undefined; }
 
 function getServerTheme(): Theme { return "light"; }
 
