@@ -1,0 +1,298 @@
+// TEST FIXTURE ONLY. Copied verbatim from README.md (commit 31a3a89).
+// It is NOT confirmed to match the rules deployed in the taskly0 project, and
+// it must never be deployed from this path. Replace it with the real export
+// (Firebase console > Firestore > Rules) and re-run `npm run test:rules` and
+// `npm run rules:diff` before drawing any conclusion about production.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions 
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+   
+    function isAgencyOwner(agencyId) {
+      return isSignedIn() && request.auth.uid == agencyId;
+    }
+
+    function isLinkedClient(clientId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/agencyClients/$(clientId)).data.clientUserId == request.auth.uid;
+    }
+
+    function agencyOwnsClient(clientId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/agencyClients/$(clientId)).data.agencyId == request.auth.uid;
+    }
+
+    function agencyOwnsProject(projectId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/projects/$(projectId)).data.agencyId == request.auth.uid;
+    }
+
+    function isLinkedClientOfProject(projectId) {
+      return isSignedIn() &&
+        isLinkedClient(get(/databases/$(database)/documents/projects/$(projectId)).data.clientId);
+    }
+
+function isValidAttachment(a) {
+  return a.name is string
+    && a.url is string
+    && a.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
+    && a.contentType is string
+    && a.sizeBytes is number
+    && a.sizeBytes > 0
+    && a.sizeBytes < 26214400;
+}
+
+function attachmentsValid(attachments) {
+  return attachments.size() <= 5 &&
+    (attachments.size() < 1 || isValidAttachment(attachments[0])) &&
+    (attachments.size() < 2 || isValidAttachment(attachments[1])) &&
+    (attachments.size() < 3 || isValidAttachment(attachments[2])) &&
+    (attachments.size() < 4 || isValidAttachment(attachments[3])) &&
+    (attachments.size() < 5 || isValidAttachment(attachments[4]));
+  
+}
+                           // Actual collections
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(uid)
+  && request.resource.data.uid == request.auth.uid
+  && request.resource.data.accountType in ["agency", "client"]
+  && request.resource.data.email is string
+  && request.resource.data.fullName is string
+  && request.resource.data.profileCompleted == false
+  && request.resource.data.createdAt is timestamp
+  && (
+       (request.resource.data.accountType == "agency"
+         && request.resource.data.companyName is string
+         && request.resource.data.teamSize is string)
+       ||
+       (request.resource.data.accountType == "client"
+         && request.resource.data.companyName == null
+         && request.resource.data.teamSize == null)
+     );
+      allow update: if isOwner(uid)
+  && request.resource.data.uid == resource.data.uid
+  && request.resource.data.accountType == resource.data.accountType
+  && request.resource.data.email == resource.data.email
+  && request.resource.data.createdAt == resource.data.createdAt
+  && request.resource.data.fullName is string
+  && request.resource.data.profileCompleted is bool
+  && (!('emailVerified' in request.resource.data.diff(resource.data).affectedKeys()))
+  && (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.updatedAt is timestamp)
+  && (!('address' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.address is string)
+  && (!('phone' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.phone is string)
+  && (!('website' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.website is string)
+  && (!('logoUrl' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.logoUrl is string);
+      allow delete: if false;
+    }
+
+    match /agencyClients/{clientId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        (isSignedIn() && resource.data.clientUserId == request.auth.uid) ||
+        (isSignedIn() && resource.data.clientEmail == request.auth.token.email);
+
+      allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && request.resource.data.clientName is string
+  && request.resource.data.clientEmail is string
+  && request.resource.data.company is string
+  && request.resource.data.phone is string
+  && request.resource.data.notes is string
+  && request.resource.data.revenue is number
+  && request.resource.data.activeProjects is number
+  && request.resource.data.status in ["pending", "active"]
+  && request.resource.data.createdAt is timestamp
+  && request.resource.data.updatedAt is timestamp
+  && (request.resource.data.clientUserId == null || request.resource.data.clientUserId is string)
+  && (request.resource.data.activatedAt == null || request.resource.data.activatedAt is timestamp)
+  && (!('address' in request.resource.data) || request.resource.data.address is string);
+
+     allow update: if
+    (isAgencyOwner(resource.data.agencyId) &&
+      request.resource.data.agencyId == resource.data.agencyId &&
+      request.resource.data.clientName is string &&
+      request.resource.data.company is string &&
+      request.resource.data.phone is string &&
+      request.resource.data.notes is string &&
+      request.resource.data.address is string &&
+      request.resource.data.website is string &&
+      request.resource.data.timezone is string &&
+      request.resource.data.industry is string &&
+      request.resource.data.tags is list &&
+      request.resource.data.updatedAt is timestamp) ||
+
+    (isSignedIn() &&
+      request.auth.token.email == resource.data.clientEmail &&
+      request.auth.token.email_verified == true &&
+      resource.data.clientUserId == null &&
+      request.resource.data.clientUserId == request.auth.uid &&
+      request.resource.data.status == "active" &&
+      request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["clientUserId", "status", "activatedAt", "updatedAt"]));
+      allow delete: if isAgencyOwner(resource.data.agencyId);
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        isLinkedClient(resource.data.clientId);
+      allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && agencyOwnsClient(request.resource.data.clientId)
+  && request.resource.data.name is string
+  && request.resource.data.description is string
+  && request.resource.data.status == "upcoming"
+  && request.resource.data.priority in ["low", "medium", "high", "urgent"]
+  && request.resource.data.progress == 0
+  && request.resource.data.assignedTeam is list
+  && request.resource.data.archived == false
+  && (request.resource.data.dueDate == null || request.resource.data.dueDate is timestamp)
+  && request.resource.data.createdAt is timestamp
+  && request.resource.data.updatedAt is timestamp
+  && request.resource.data.completedAt == null;
+
+
+  
+      allow update: if isAgencyOwner(resource.data.agencyId)
+  && request.resource.data.agencyId == resource.data.agencyId
+  && request.resource.data.clientId == resource.data.clientId
+  && request.resource.data.updatedAt is timestamp
+  && (!('name' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.name is string)
+  && (!('description' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.description is string)
+  && (!('status' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.status in ["upcoming", "in_progress", "completed", "cancelled", "archived"])
+  && (!('priority' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.priority in ["low", "medium", "high", "urgent"])
+  && (!('progress' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.progress is number)
+  && (!('dueDate' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.dueDate == null || request.resource.data.dueDate is timestamp)
+  && (!('assignedTeam' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.assignedTeam is list)
+  && (!('archived' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.archived is bool)
+  && (!('completedAt' in request.resource.data.diff(resource.data).affectedKeys()) || (resource.data.completedAt == null && request.resource.data.completedAt is timestamp));
+    allow delete: if false;
+    
+    }
+
+
+    match /invoices/{invoiceId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        (resource.data.projectId != null && agencyOwnsProject(resource.data.projectId)) ||
+        isLinkedClient(resource.data.clientId) ||
+        (resource.data.projectId != null && isLinkedClientOfProject(resource.data.projectId));
+     allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && agencyOwnsClient(request.resource.data.clientId)
+  && (request.resource.data.projectId == null || agencyOwnsProject(request.resource.data.projectId))
+  && request.resource.data.number is string
+  && request.resource.data.lineItems is list
+  && request.resource.data.amount is number
+  && request.resource.data.currency is string
+  && request.resource.data.status == "draft"
+  && request.resource.data.notes is string
+  && request.resource.data.issuedDate == null
+  && request.resource.data.dueDate is timestamp
+  && request.resource.data.paidDate == null
+  && request.resource.data.createdAt is timestamp
+  && request.resource.data.updatedAt is timestamp;
+
+
+     allow update: if isAgencyOwner(resource.data.agencyId)
+  && request.resource.data.agencyId == resource.data.agencyId
+  && request.resource.data.clientId == resource.data.clientId
+  && request.resource.data.projectId == resource.data.projectId
+  && request.resource.data.number == resource.data.number
+  && request.resource.data.updatedAt is timestamp
+  && (
+    // Branch A: edit a draft (updateDraftInvoice)
+    (resource.data.status == "draft"
+      && request.resource.data.status == "draft"
+      && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["lineItems", "amount", "dueDate", "notes", "updatedAt"])
+      && request.resource.data.lineItems is list
+      && request.resource.data.amount is number
+      && request.resource.data.dueDate is timestamp
+      && request.resource.data.notes is string)
+    ||
+    // Branch B: send (sendInvoice)
+    (resource.data.status == "draft"
+      && request.resource.data.status == "sent"
+      && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["status", "issuedDate", "updatedAt"])
+      && request.resource.data.issuedDate is timestamp)
+    ||
+    // Branch C: mark paid (markInvoiceAsPaid)
+    (resource.data.status == "sent"
+      && request.resource.data.status == "paid"
+      && request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(["status", "paidDate", "updatedAt"])
+      && request.resource.data.paidDate is timestamp)
+  );
+    allow delete : if false ;
+    }
+
+    match /notes/{noteId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        (resource.data.projectId != null && agencyOwnsProject(resource.data.projectId)) ||
+        (resource.data.projectId != null && isLinkedClientOfProject(resource.data.projectId));
+      allow create: if isAgencyOwner(request.resource.data.agencyId)
+  && agencyOwnsClient(request.resource.data.clientId)
+  && (request.resource.data.projectId == null || agencyOwnsProject(request.resource.data.projectId))
+  && request.resource.data.authorId == request.auth.uid
+  && request.resource.data.authorName is string
+  && (request.resource.data.authorAvatarUrl == null || request.resource.data.authorAvatarUrl is string)
+  && request.resource.data.content is string
+  && request.resource.data.attachmentCount == 0
+  && request.resource.data.createdAt is timestamp
+  && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+      allow update: if false;
+      allow delete : if false;
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAgencyOwner(resource.data.agencyId) ||
+        agencyOwnsClient(resource.data.clientId) ||
+        isLinkedClient(resource.data.clientId);
+
+      allow create: if request.resource.data.senderId == request.auth.uid
+  && (
+    (isAgencyOwner(request.resource.data.agencyId)
+      && agencyOwnsClient(request.resource.data.clientId)
+      && request.resource.data.senderType == "agency")
+    ||
+    (isLinkedClient(request.resource.data.clientId)
+      && get(/databases/$(database)/documents/agencyClients/$(request.resource.data.clientId)).data.agencyId == request.resource.data.agencyId
+      && request.resource.data.senderType == "client")
+  )
+  && request.resource.data.senderName is string
+  && (request.resource.data.senderAvatarUrl == null || request.resource.data.senderAvatarUrl is string)
+  && request.resource.data.content is string
+  && request.resource.data.attachments is list
+  && attachmentsValid(request.resource.data.attachments)
+  && request.resource.data.createdAt is timestamp;
+      allow update, delete: if false;
+    }
+
+   
+match /agencies/{agencyId}/counters/{counterId} {
+  allow read: if isAgencyOwner(agencyId);
+
+  allow create: if isAgencyOwner(agencyId)
+    && request.resource.data.keys().hasOnly(["current"])
+    && request.resource.data.current is number
+    && request.resource.data.current == 1001;
+
+  allow update: if isAgencyOwner(agencyId)
+    && request.resource.data.keys().hasOnly(["current"])
+    && request.resource.data.current is number
+    && request.resource.data.current == resource.data.current + 1;
+}
+
+  }
+}

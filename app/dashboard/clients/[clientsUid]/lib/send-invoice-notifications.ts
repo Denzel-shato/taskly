@@ -1,32 +1,23 @@
 // lib/send-invoice-notification.ts
 //
-// Ties together sendInvoice (status flip), generateInvoicePdf, and
-// sendMessage (existing attachment pipeline) into one call. Shared
-// between the client profile page and project profile page so both call
-// identical logic instead of two copies drifting apart — same reasoning
-// as derive.ts.
+// Client-profile entry point for sending an invoice. Delegates to
+// deliverInvoice() (lib/invoice-delivery.ts) so it shares one
+// implementation with the invoice and project pages. All three build the
+// PDF's "Bill to" block the same way (lib/billing-details.ts), so the same
+// invoice shows the same billing details whichever screen sent it.
 
-import { sendInvoice } from "./invoice-mutations";
-import { generateInvoicePdf } from "./invoice-pdf";
-import { getAgencyBranding } from "./get-agency-branding";
-import { sendMessage, type MessageSender } from "./message-mutations";
-import { formatCurrency, formatDate } from "./format";
+import { toBillingDetails, type BillingSource } from "./billing-details";
+import { deliverInvoice } from "./invoice-delivery";
+import { createInvoiceDeliveryDeps } from "./invoice-delivery-deps";
+import type { MessageSender } from "./message-mutations";
 import type { Invoice } from "../types/client";
 
-interface InvoiceRecipientClient {
-  uid: string;
-  name: string;
-  company?: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-}
+type InvoiceRecipientClient = { uid: string } & BillingSource;
 
 /**
- * Sends a draft invoice: flips it to "sent", generates a PDF, and posts
- * it to the client's message thread with the PDF attached. Returns the
- * updated invoice (same shape sendInvoice alone would return) so the
- * caller's existing state-update code doesn't need to change.
+ * Sends a draft invoice. Returns the updated invoice (same shape as before)
+ * so the caller's state-update code is unchanged. Throws
+ * InvoiceDeliveryError; see invoice-delivery.ts for the failure contract.
  */
 export async function sendInvoiceNotification(
   invoice: Invoice,
@@ -34,22 +25,9 @@ export async function sendInvoiceNotification(
   agencyId: string,
   sender: MessageSender
 ): Promise<Invoice> {
-  const updatedInvoice = await sendInvoice(invoice);
-
-  const agency = await getAgencyBranding(agencyId);
-  const pdfFile = await generateInvoicePdf(updatedInvoice, client, agency);
-
-  const messageText = `Invoice ${updatedInvoice.number} — ${formatCurrency(
-    updatedInvoice.amount,
-    updatedInvoice.currency
-  )}, due ${formatDate(updatedInvoice.dueDate)}`;
-
-  await sendMessage(
-    { clientId: client.uid, content: messageText },
-    agencyId,
+  return deliverInvoice(createInvoiceDeliveryDeps(agencyId, client.uid), {
+    invoice,
+    client: toBillingDetails(client),
     sender,
-    [pdfFile]
-  );
-
-  return updatedInvoice;
+  });
 }

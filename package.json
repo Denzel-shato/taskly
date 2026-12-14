@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:rules": "npx --yes firebase-tools@latest emulators:exec --config tests/rules/firebase.test.json --only firestore --project demo-taskly \"npx vitest run --config vitest.rules.config.ts\"",
+    "samples:pdf": "vitest run --config vitest.samples.config.ts",
+    "rules:diff": "node scripts/rules-diff.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -38,14 +42,17 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "pdfjs-dist": "^4.10.38",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   }
 }

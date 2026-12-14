@@ -38,6 +38,7 @@ import type {
   FinancialSummary,
   Invoice,
 } from "../../../clients/[clientsUid]/types/client";
+import { describeSendError } from "../../../clients/[clientsUid]/lib/invoice-delivery";
 
 const STATUS_VARIANT: Record<
   ReturnType<typeof getInvoiceDisplayStatus>,
@@ -86,7 +87,7 @@ export function ProjectFinancialsCard({
       await onSendInvoice(invoice);
     } catch (err) {
       console.error("[ProjectFinancialsCard] onSendInvoice failed:", err);
-      setSendError("Couldn't send this invoice. Please try again.");
+      setSendError(describeSendError(err));
     } finally {
       setSendingUid(null);
     }
