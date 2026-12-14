@@ -64,7 +64,7 @@ export function InvoicesListClient() {
   }, [profile?.uid, retryCount]);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <SectionHeading
         title="Invoices"
         eyebrow="Finance"
@@ -91,6 +91,6 @@ export function InvoicesListClient() {
           <InvoicesTable invoices={invoices} asOf={asOf ?? 0} />
         </>
       )}
-    </main>
+    </div>
   );
 }
