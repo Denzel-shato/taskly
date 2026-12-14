@@ -179,7 +179,7 @@ export function DocumentsClient() {
             : "No files match this filter."}
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="taskly-agency-document-grid grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {filtered.map((a) => {
             const kind = getKind(a.contentType);
             return (
