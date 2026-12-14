@@ -53,9 +53,9 @@ export function InvoicesSummaryCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="taskly-agency-invoice-stats grid grid-cols-2 gap-4 sm:grid-cols-4">
       {cards.map((card) => (
-        <Card key={card.label}>
+        <Card key={card.label} className="taskly-agency-invoice-stat">
           <CardContent className="space-y-1 pt-6">
             <p className="text-sm text-muted-foreground">{card.label}</p>
             <p className="text-2xl font-semibold tracking-tight">
