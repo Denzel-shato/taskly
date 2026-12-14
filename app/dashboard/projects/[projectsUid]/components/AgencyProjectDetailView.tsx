@@ -70,7 +70,7 @@ export function AgencyProjectDetailView({
   const invoiceCount = data.invoices.length;
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <ProjectHeader project={data.project} client={data.client} />
 
       <section className={styles.summary} aria-label="Project overview">
@@ -125,6 +125,6 @@ export function AgencyProjectDetailView({
         />
         <ClientDetailsCard data={data} />
       </div>
-    </main>
+    </div>
   );
 }
