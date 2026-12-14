@@ -155,7 +155,7 @@ export function ClientProfileClient({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className={"mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 " + (profile?.accountType === "agency" ? "taskly-agency-route taskly-agency-client-detail" : "")}>
         <ClientProfileSkeleton />
       </div>
     );
@@ -163,7 +163,7 @@ export function ClientProfileClient({
 
   if (notFound || !client || !data) {
     return (
-      <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-center gap-4 px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className={"mx-auto flex max-w-[1400px] flex-col items-center justify-center gap-4 px-4 py-24 text-center sm:px-6 lg:px-8 " + (profile?.accountType === "agency" ? "taskly-agency-route taskly-agency-client-detail" : "")}>
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
           <UserX className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
         </div>
@@ -194,7 +194,7 @@ export function ClientProfileClient({
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className={"mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 " + (profile?.accountType === "agency" ? "taskly-agency-route taskly-agency-client-detail" : "")}>
       <ClientHeader
         client={client}
         permissions={permissions}
