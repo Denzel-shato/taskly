@@ -137,7 +137,7 @@ export function SettingsClient() {
         </div>
       )}
 
-      <Card>
+      <Card className={isAgency ? "taskly-agency-settings-card" : undefined}>
         <CardHeader>
           <CardTitle className="text-base">{isAgency ? "Agency Profile" : "Profile"}</CardTitle>
         </CardHeader>
