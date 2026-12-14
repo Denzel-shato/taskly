@@ -20,7 +20,7 @@ import { InvoiceActionsCard } from "./InvoiceActionsCard";
 
 function InvoiceDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-[1000px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-agency-route taskly-agency-invoice-detail mx-auto max-w-[1000px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <Skeleton className="h-8 w-64" />
       <Card>
         <CardContent className="space-y-3 pt-6">
@@ -81,7 +81,7 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
 
   if (notFound) {
     return (
-      <div className="mx-auto max-w-[1000px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-invoice-detail mx-auto max-w-[1000px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-muted-foreground">
           This invoice doesn&apos;t exist, or you don&apos;t have access to it.
         </p>
@@ -91,7 +91,7 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
 
   if (error || !data) {
     return (
-      <div className="mx-auto max-w-[1000px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-invoice-detail mx-auto max-w-[1000px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-danger">
           {error ?? "Something went wrong."}
         </p>
@@ -100,7 +100,7 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1000px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-agency-route taskly-agency-invoice-detail mx-auto max-w-[1000px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <InvoiceHeader
         invoice={data.invoice}
         client={data.client}
