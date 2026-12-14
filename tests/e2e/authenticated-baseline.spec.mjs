@@ -23,11 +23,23 @@ async function assertMobileNavigationAnchored(nav, viewportHeight) {
   expect(bounds.height, "mobile navigation should retain its touch area").toBeGreaterThanOrEqual(60);
 }
 
-async function assertNoWorkspaceNavigation(page) {
-  await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Mobile primary navigation", exact: true })).toHaveCount(0);
+async function assertNestedWorkspaceNavigation(page) {
   await expect(page.locator(".taskly-topbar")).toHaveCount(0);
-  await expect(page.locator(".taskly-sidebar")).toHaveCount(0);
+
+  const viewport = page.viewportSize();
+  const isMobile = (viewport?.width ?? 1280) <= 900;
+
+  if (isMobile) {
+    await expect(page.locator(".taskly-sidebar")).toBeHidden();
+    const mobileNavigation = page.getByRole("navigation", { name: "Mobile primary navigation", exact: true });
+    await expect(mobileNavigation).toBeVisible();
+    if (viewport) await assertMobileNavigationAnchored(mobileNavigation, viewport.height);
+    return;
+  }
+
+  await expect(page.locator(".taskly-sidebar")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Mobile primary navigation", exact: true })).toBeHidden();
 }
 
 async function assertClientAccessibility(page, slug) {
@@ -118,7 +130,7 @@ async function captureAgencyList(page, route, title, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto(route);
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({ timeout: 20_000 });
   if (route.endsWith("/clients")) {
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
@@ -143,7 +155,7 @@ async function captureAgencyInvoices(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/invoices");
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "Invoices", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "All invoices", exact: true })).toBeVisible();
@@ -203,7 +215,7 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/invoices/demo_invoice_1004");
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "INV-1004", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Bill to", { exact: true })).toBeVisible();
@@ -252,7 +264,7 @@ async function captureAgencyClientFile(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/clients/demo_relationship_01");
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "Rudo Chikore", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
@@ -300,7 +312,7 @@ async function captureAgencyProjectDetail(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/projects/packaging");
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "Packaging refresh", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("link", { name: /Rudo Chikore/ })).toBeVisible();
@@ -345,7 +357,7 @@ async function captureAgencySupplementalRoute(page, route, slug, surface, width,
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto(route);
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
   const routeSurface = page.locator(surface).first();
   await expect(routeSurface).toBeVisible({ timeout: 20_000 });
   if (slug === "calendar") {
@@ -379,7 +391,7 @@ async function captureClientRoute(page, route, slug, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, client.email);
   await page.goto(route);
-  await assertNoWorkspaceNavigation(page);
+  await assertNestedWorkspaceNavigation(page);
   if (slug === "projects") {
     await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("link", { name: /Packaging refresh/ })).toBeVisible();
@@ -420,7 +432,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency client list filters and opens the add-client dialog", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients");
-    await assertNoWorkspaceNavigation(page);
+    await assertNestedWorkspaceNavigation(page);
     await expect(page.getByRole("heading", { name: "Clients", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
     const active = page.getByRole("button", { name: "Active", exact: true });
@@ -442,7 +454,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency project filters retain responsive project cards", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/projects");
-    await assertNoWorkspaceNavigation(page);
+    await assertNestedWorkspaceNavigation(page);
     await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Search projects or clients" })).toBeVisible();
     await page.getByRole("textbox", { name: "Search projects or clients" }).fill("Packaging");
@@ -511,7 +523,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency can open and use the redesigned invoice draft dialog", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/clients/demo_relationship_01");
-    await assertNoWorkspaceNavigation(page);
+    await assertNestedWorkspaceNavigation(page);
 
     await page.getByRole("button", { name: "Create invoice", exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: "Create invoice" });
@@ -529,7 +541,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("agency can open the redesigned invoice draft dialog from a project", async ({ page }) => {
     await signIn(page, agency.email);
     await page.goto("/dashboard/projects/packaging");
-    await assertNoWorkspaceNavigation(page);
+    await assertNestedWorkspaceNavigation(page);
 
     await page.getByRole("button", { name: "New invoice", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Create invoice" });
@@ -570,7 +582,7 @@ test.describe("Taskly authenticated visual baseline (fictional emulator data)", 
   test("client project filters return only the selected records", async ({ page }) => {
     await signIn(page, client.email);
     await page.goto("/dashboard/projects");
-    await assertNoWorkspaceNavigation(page);
+    await assertNestedWorkspaceNavigation(page);
     const search = page.getByRole("textbox", { name: "Search your projects" });
     await search.fill("Wholesale");
     await expect(page.getByRole("link", { name: /Wholesale catalogue/ })).toBeVisible();
