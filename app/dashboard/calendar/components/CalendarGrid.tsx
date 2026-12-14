@@ -38,11 +38,11 @@ function buildMonthGrid(month: Date): Date[] {
 
 function eventChipClasses(event: CalendarEvent): string {
   if (event.isOverdue) {
-    return "bg-danger/15 text-danger";
+    return "taskly-agency-calendar-event--overdue";
   }
   return event.type === "project_deadline"
-    ? "bg-primary/10 text-primary"
-    : "bg-warning/15 text-warning";
+    ? "taskly-agency-calendar-event--project"
+    : "taskly-agency-calendar-event--invoice";
 }
 
 export function CalendarGrid({ month, events }: CalendarGridProps) {

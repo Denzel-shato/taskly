@@ -176,6 +176,10 @@ async function captureAgencySupplementalRoute(page, route, slug, surface, width,
   await page.goto(route);
   const routeSurface = page.locator(surface).first();
   await expect(routeSurface).toBeVisible({ timeout: 20_000 });
+  if (slug === "calendar") {
+    await expect(page.locator(".taskly-agency-calendar-event--invoice")).toHaveCount(2);
+    await expect(page.locator(".taskly-agency-calendar-event--overdue")).toHaveCount(1);
+  }
   if (slug === "chat") {
     await expect(page.locator(".taskly-chat-view")).toBeVisible({ timeout: 20_000 });
   } else {

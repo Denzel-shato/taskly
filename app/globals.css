@@ -3396,6 +3396,18 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   white-space:normal;
   line-height:1.35;
 }
+.taskly-agency-calendar-event--project {
+  border-left-color:var(--taskly-accent);
+  background:color-mix(in srgb,var(--taskly-accent) 9%,var(--taskly-paper))!important;
+}
+.taskly-agency-calendar-event--invoice {
+  border-left-color:var(--warning);
+  background:color-mix(in srgb,var(--warning) 13%,var(--taskly-paper))!important;
+}
+.taskly-agency-calendar-event--overdue {
+  border-left-color:var(--taskly-alert);
+  background:color-mix(in srgb,var(--taskly-alert) 10%,var(--taskly-paper))!important;
+}
 .taskly-agency-calendar-legend {
   flex-wrap:wrap;
   color:var(--taskly-secondary)!important;
