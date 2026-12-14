@@ -1,31 +1,10 @@
 "use client";
 
-// components/clients/CreateProjectDialog.tsx
-//
-// Create Project dialog. clientId is fixed to the client whose profile
-// page this was opened from — the user never picks a client here.
-
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "./ui/Dialog";
-import { Button } from "./ui/Button";
-import { Input } from "./ui/Input";
-import { Textarea } from "./ui/TextArea";
-import { Label } from "./ui/Label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/Select";
+import { Dialog } from "@/app/components/taskly/primitives/Dialog";
+import { Button } from "@/app/components/taskly/primitives/Button";
+import styles from "@/app/components/taskly/primitives/WorkspaceDialog.module.css";
 import { createProject } from "../lib/project-mutations";
 import { MOCK_TEAM_DIRECTORY } from "../lib/team-directory";
 import type { CreateProjectInput, ProjectPriority } from "../types/project";
@@ -62,9 +41,9 @@ export function CreateProjectDialog({
   const [error, setError] = useState<string | null>(null);
 
   function toggleTeamMember(uid: string) {
-    setSelectedTeam((prev) =>
-      prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]
-    );
+    setSelectedTeam(previous => previous.includes(uid)
+      ? previous.filter(id => id !== uid)
+      : [...previous, uid]);
   }
 
   function resetForm() {
@@ -76,8 +55,8 @@ export function CreateProjectDialog({
     setError(null);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!name.trim()) {
       setError("Project name is required.");
       return;
@@ -105,115 +84,92 @@ export function CreateProjectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Create Project</DialogTitle>
-            <DialogDescription>
-              Start a new project for this client.
-            </DialogDescription>
-          </DialogHeader>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Create Project"
+      description="Set up the work, agree on a priority and keep the next milestone visible."
+      className="taskly-dialog--roomy"
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSaving}>Cancel</Button>
+          <Button type="submit" form="create-project-form" disabled={isSaving}>
+            {isSaving ? <><Loader2 size={15} className="animate-spin" aria-hidden="true" />Creating…</> : "Create project"}
+          </Button>
+        </>
+      }
+    >
+      <form id="create-project-form" className={styles.form} onSubmit={handleSubmit}>
+        <label className={styles.field}>
+          <span className={styles.label}>Project name</span>
+          <input
+            className={styles.input}
+            id="create-project-name"
+            value={name}
+            onChange={event => setName(event.target.value)}
+            placeholder="Brand refresh"
+            required
+            autoFocus
+          />
+        </label>
 
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-1.5">
-              <Label htmlFor="create-project-name">Project name</Label>
-              <Input
-                id="create-project-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Brand Refresh 2026"
-                required
-                autoFocus
-              />
-            </div>
+        <label className={styles.field}>
+          <span className={styles.label}>Description</span>
+          <textarea
+            className={`${styles.input} ${styles.textarea}`}
+            id="create-project-description"
+            value={description}
+            onChange={event => setDescription(event.target.value)}
+            placeholder="What needs to be delivered?"
+          />
+        </label>
 
-            <div className="grid gap-1.5">
-              <Label htmlFor="create-project-description">Description</Label>
-              <Textarea
-                id="create-project-description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="What is this project about?"
-                className="min-h-20 resize-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-1.5">
-                <Label>Priority</Label>
-                <Select
-                  value={priority}
-                  onValueChange={(v) => setPriority(v as ProjectPriority)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITY_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="create-project-due">Due date</Label>
-                <Input
-                  id="create-project-due"
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-1.5">
-              <Label>Assigned team</Label>
-              <div className="flex flex-wrap gap-2">
-                {MOCK_TEAM_DIRECTORY.map((member) => {
-                  const selected = selectedTeam.includes(member.uid);
-                  return (
-                    <button
-                      key={member.uid}
-                      type="button"
-                      onClick={() => toggleTeamMember(member.uid)}
-                      className={
-                        "rounded-full px-3 py-1.5 text-xs font-medium transition-colors " +
-                        (selected
-                          ? "bg-gradient-to-r from-blue-500 to-cyan-400 text-white shadow-sm"
-                          : "bg-muted/60 text-muted-foreground hover:bg-muted")
-                      }
-                    >
-                      {member.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {error && <p className="text-sm text-danger">{error}</p>}
-          </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isSaving}
+        <div className={styles.fieldGrid}>
+          <label className={styles.field} htmlFor="create-project-priority">
+            <span className={styles.label}>Priority</span>
+            <select
+              className={styles.input}
+              id="create-project-priority"
+              value={priority}
+              onChange={event => setPriority(event.target.value as ProjectPriority)}
             >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving && (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              )}
-              Create Project
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+              {PRIORITY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+          <label className={styles.field} htmlFor="create-project-due">
+            <span className={styles.label}>Due date <span>(optional)</span></span>
+            <input
+              className={styles.input}
+              id="create-project-due"
+              type="date"
+              value={dueDate}
+              onChange={event => setDueDate(event.target.value)}
+            />
+          </label>
+        </div>
+
+        <fieldset className={styles.section}>
+          <legend className={styles.sectionTitle}>Assigned team</legend>
+          <div className={styles.teamList}>
+            {MOCK_TEAM_DIRECTORY.map(member => {
+              const selected = selectedTeam.includes(member.uid);
+              return (
+                <button
+                  key={member.uid}
+                  type="button"
+                  className={styles.teamChip}
+                  aria-pressed={selected}
+                  onClick={() => toggleTeamMember(member.uid)}
+                >
+                  {member.name}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        {error && <p className={styles.error} role="alert">{error}</p>}
+      </form>
     </Dialog>
   );
 }
