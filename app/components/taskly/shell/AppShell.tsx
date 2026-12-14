@@ -57,7 +57,7 @@ function AccountMenu({ user, onLogout }: { user: ShellUser; onLogout: () => void
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger asChild>
-        <button type="button" className="taskly-account-trigger">
+        <button type="button" className="taskly-account-trigger" aria-label={user.name + " account"}>
           <span className="taskly-account-avatar" aria-hidden="true">
             {imageUrl && !imageFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
