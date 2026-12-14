@@ -1,102 +1,253 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  FileText,
+  FolderKanban,
+  MessageSquareText,
+  Users,
+} from "lucide-react";
 import { ThemeToggle } from "./components/taskly/shell/ThemeToggle";
-import { MoneyValue } from "./components/taskly/primitives/MoneyValue";
-import { ClientAccountSpecimen, InvoiceSpecimen } from "./components/taskly/gallery/RecordSpecimens";
 
-const features = [
-  { number: "01", title: "Keep the client record together.", text: "Projects, account details, notes and invoices belong to the same client relationship." },
-  { number: "02", title: "Know what is owed.", text: "Create invoices, send them as PDF attachments and track payment status in your workspace." },
-  { number: "03", title: "Keep the conversation with the work.", text: "Share project updates, messages and attachments without losing the context of the client relationship." },
+const agencyHighlights = [
+  "Keep client details and account history together.",
+  "See project status, progress and deadlines at a glance.",
+  "Prepare PDF invoices and follow payment status.",
+  "Keep conversations and shared files close to the work.",
+];
+
+const clientHighlights = [
+  "See the projects your agency has shared with you.",
+  "Follow progress, priorities and upcoming deadlines.",
+  "Message your agency in the same workspace.",
+];
+
+const capabilities = [
+  {
+    number: "01",
+    icon: Users,
+    title: "Client relationships",
+    text: "Keep the people, contact details and account history behind each engagement together.",
+  },
+  {
+    number: "02",
+    icon: FolderKanban,
+    title: "Project delivery",
+    text: "Make status, priority, progress and due dates easy to understand for everyone involved.",
+  },
+  {
+    number: "03",
+    icon: FileText,
+    title: "Invoicing",
+    text: "Create clear PDF invoices, keep line items accurate and follow what has been paid or is still due.",
+  },
+  {
+    number: "04",
+    icon: MessageSquareText,
+    title: "Conversations",
+    text: "Keep messages and shared attachments connected to the client relationship, not scattered across tools.",
+  },
 ];
 
 export default function Home() {
   return (
     <div className="taskly-ui taskly-public">
       <header className="taskly-public-header">
-        <Link href="/" className="taskly-wordmark">Taskly</Link>
-        <nav aria-label="Website navigation">
+        <Link href="/" className="taskly-wordmark" aria-label="Taskly home">
+          <span className="taskly-public-mark" aria-hidden="true">T</span>
+          <span>Taskly</span>
+        </Link>
+
+        <nav aria-label="Main navigation">
           <a href="#product">Product</a>
-          <a href="#pricing">Pricing</a>
+          <a href="#agency">For agencies</a>
+          <a href="#clients">For clients</a>
+          <a href="#access">Beta access</a>
         </nav>
+
         <div className="taskly-public-header-actions">
           <Link href="/auth/login" className="taskly-public-link">Sign in</Link>
           <ThemeToggle />
+          <Link href="/auth/signup" className="taskly-button taskly-button--primary taskly-public-header-cta">
+            Get started <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </div>
       </header>
+
       <main id="main-content" className="taskly-public-content">
         <section className="taskly-public-hero" aria-labelledby="hero-title">
-          <div>
-            <p className="taskly-eyebrow">The client workspace · Public beta</p>
-            <h1 id="hero-title">Client work,<br /><em>in order.</em></h1>
-          </div>
           <div className="taskly-public-hero-copy">
-            <p>Manage client relationships, projects, invoices and conversations in one considered workspace. Give your clients a place to follow the work.</p>
-            <Link href="/auth/signup" className="taskly-button taskly-button--primary">Create an account <ArrowRight size={16} aria-hidden="true" /></Link>
+            <p className="taskly-eyebrow">A shared workspace for client work</p>
+            <h1 id="hero-title">Good work deserves<br /><em>a clearer workspace.</em></h1>
+            <p className="taskly-public-hero-description">
+              Taskly brings client relationships, projects, invoices and conversations into one considered workspace — with a dedicated view for the people you work with.
+            </p>
+            <div className="taskly-public-hero-actions">
+              <Link href="#agency" className="taskly-button taskly-button--primary">
+                Explore the workspace <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/auth/signup" className="taskly-public-secondary-link">
+                Create an account <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="taskly-public-hero-note">For independent teams, studios and the clients they serve.</p>
+          </div>
+
+          <div className="taskly-public-hero-visual">
+            <div className="taskly-public-image-meta">
+              <span>01 / AGENCY WORKSPACE</span>
+              <span>Dashboard · Sample records</span>
+            </div>
+            <div className="taskly-public-screen-frame taskly-public-screen-frame--hero">
+              <div className="taskly-public-window-bar" aria-hidden="true">
+                <span className="taskly-public-window-dots"><i /><i /><i /></span>
+                <span>Taskly / Agency workspace</span>
+                <span className="taskly-public-window-status">LIVE PRODUCT VIEW</span>
+              </div>
+              <Image
+                src="/images/taskly-agency-workspace.webp"
+                alt="Agency workspace dashboard showing client relationships, project activity, invoice activity and recent conversations."
+                width={720}
+                height={450}
+                priority
+                sizes="(max-width: 900px) 100vw, 54vw"
+              />
+            </div>
+            <div className="taskly-public-hero-annotation">
+              <span className="taskly-public-annotation-number">01</span>
+              <p>Everything behind a client relationship, in one place.</p>
+            </div>
           </div>
         </section>
-        <section id="product" className="taskly-public-product" aria-labelledby="product-title">
-          <div className="taskly-public-section-label">
-            <h2 id="product-title">A closer look</h2>
-            <span>Interface preview · Fictional records</span>
+
+        <section id="product" className="taskly-public-intro" aria-labelledby="product-title">
+          <div className="taskly-public-section-kicker">
+            <p className="taskly-eyebrow">THE PRODUCT</p>
+            <span>One relationship. A clearer view of the work.</span>
           </div>
-          <div className="taskly-public-plates">
-            <ClientAccountSpecimen />
-            <InvoiceSpecimen />
+          <div className="taskly-public-intro-grid">
+            <h2 id="product-title">The details stay connected. The work keeps moving.</h2>
+            <p>
+              Client work rarely lives in one place. The relationship, delivery, billing and everyday conversations all matter. Taskly gives them a shared home, without making the workspace feel complicated.
+            </p>
           </div>
-          <p className="taskly-public-caption">The new visual language, shown with sample client and invoice records. The full record screens are being redesigned.</p>
         </section>
-        <section className="taskly-public-section" aria-labelledby="work-title">
-          <div className="taskly-public-section-label"><p className="taskly-eyebrow">01 / The work</p></div>
-          <h2 id="work-title" className="taskly-public-display">Less searching. More context.</h2>
-          <div className="taskly-public-features">
-            {features.map(feature => (
-              <article key={feature.number} className="taskly-public-feature">
-                <span className="taskly-mono">{feature.number}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
+
+        <section id="agency" className="taskly-public-showcase taskly-public-showcase--agency" aria-labelledby="agency-title">
+          <div className="taskly-public-showcase-copy">
+            <p className="taskly-eyebrow">02 / FOR AGENCIES</p>
+            <h2 id="agency-title">Run the relationship.<br /><em>Not after it.</em></h2>
+            <p>
+              See the health of your client work from one place. Move between client records, projects and invoices with the context you need already close by.
+            </p>
+            <ul className="taskly-public-check-list">
+              {agencyHighlights.map((item) => (
+                <li key={item}><Check size={15} aria-hidden="true" /><span>{item}</span></li>
+              ))}
+            </ul>
+            <Link href="/auth/signup" className="taskly-public-text-link">
+              Explore the agency workspace <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="taskly-public-showcase-visual">
+            <div className="taskly-public-image-meta">
+              <span>AGENCY OVERVIEW</span>
+              <span>Field &amp; Margin Studio · Demo data</span>
+            </div>
+            <div className="taskly-public-screen-frame">
+              <Image
+                src="/images/taskly-agency-workspace.webp"
+                alt="Taskly agency dashboard with client totals, active projects, monthly revenue and recent workspace activity."
+                width={720}
+                height={450}
+                loading="eager"
+                sizes="(max-width: 900px) 100vw, 60vw"
+              />
+            </div>
+            <p className="taskly-public-caption">A real screen from the redesigned agency workspace, shown with fictional records.</p>
+          </div>
+        </section>
+
+        <section className="taskly-public-capabilities" aria-labelledby="capabilities-title">
+          <div className="taskly-public-capabilities-heading">
+            <p className="taskly-eyebrow">THE EVERYDAY WORK</p>
+            <h2 id="capabilities-title">The moving parts,<br /><em>working together.</em></h2>
+          </div>
+          <div className="taskly-public-capability-list">
+            {capabilities.map(({ number, icon: Icon, title, text }) => (
+              <article className="taskly-public-capability" key={number}>
+                <span className="taskly-public-capability-number">{number}</span>
+                <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </article>
             ))}
           </div>
         </section>
-        <section className="taskly-public-section" aria-labelledby="people-title">
-          <div className="taskly-public-section-label"><p className="taskly-eyebrow">02 / Two perspectives</p></div>
-          <h2 id="people-title" className="taskly-public-display">One relationship. Two workspaces.</h2>
-          <div className="taskly-public-perspectives">
-            <article><h3>For agencies</h3><p>Manage clients, projects and invoices. Share updates and keep track of work as it moves forward.</p></article>
-            <article><h3>For clients</h3><p>Follow projects and speak with your agency in a workspace connected to your relationship.</p></article>
+
+        <section id="clients" className="taskly-public-showcase taskly-public-showcase--client" aria-labelledby="client-title">
+          <div className="taskly-public-showcase-visual">
+            <div className="taskly-public-image-meta">
+              <span>03 / CLIENT WORKSPACE</span>
+              <span>Projects · Sample records</span>
+            </div>
+            <div className="taskly-public-screen-frame">
+              <Image
+                src="/images/taskly-client-workspace.webp"
+                alt="Client workspace dashboard showing shared projects, recent activity, project deadlines, conversations and agency contact details."
+                width={720}
+                height={450}
+                loading="eager"
+                sizes="(max-width: 900px) 100vw, 60vw"
+              />
+            </div>
+            <p className="taskly-public-caption">A client view that is connected to the same work, without exposing the agency's entire workspace.</p>
           </div>
-        </section>
-        <section id="pricing" className="taskly-public-section taskly-public-pricing" aria-labelledby="pricing-title">
-          <div>
-            <p className="taskly-eyebrow">03 / Pricing</p>
-            <h2 id="pricing-title" className="taskly-public-display">Free during the beta.</h2>
-            <p>Taskly is available without a subscription charge during its current beta. Online payment processing is not part of the current product.</p>
-          </div>
-          <div className="taskly-beta-invoice">
-            <p className="taskly-eyebrow">Access statement</p>
-            <h3 className="taskly-display">Taskly Beta</h3>
-            <dl>
-              {["Client and project management", "Invoicing", "Messaging and file sharing"].map(item => (
-                <div key={item}><dt>{item}</dt><dd><MoneyValue amount={0} /></dd></div>
+          <div className="taskly-public-showcase-copy">
+            <p className="taskly-eyebrow">03 / FOR CLIENTS</p>
+            <h2 id="client-title">A better experience<br /><em>on both sides.</em></h2>
+            <p>
+              Give clients a calm, useful place to follow the work. They can see the projects shared with them, keep up with progress and speak with your team without needing to ask where things stand.
+            </p>
+            <ul className="taskly-public-check-list">
+              {clientHighlights.map((item) => (
+                <li key={item}><Check size={15} aria-hidden="true" /><span>{item}</span></li>
               ))}
-            </dl>
-            <div className="taskly-beta-total"><span>Total due, USD</span><strong><MoneyValue amount={0} /></strong></div>
+            </ul>
           </div>
         </section>
-        <section className="taskly-public-section taskly-public-closing">
+
+        <section id="access" className="taskly-public-access" aria-labelledby="access-title">
           <div>
-            <p className="taskly-eyebrow">A product in progress</p>
-            <h2 className="taskly-public-display">A clearer way to work.</h2>
-            <p>Client management, project tracking, invoicing and messaging are available today. The interface is being refined, and subscription billing is not yet available.</p>
+            <p className="taskly-eyebrow">PUBLIC BETA</p>
+            <h2 id="access-title">Make room for<br /><em>better client work.</em></h2>
+            <p>
+              Taskly is currently available in public beta, with no subscription charge during this period. Create an account and explore a more connected way to manage the work.
+            </p>
           </div>
-          <Link href="/auth/signup" className="taskly-button taskly-button--primary">Create an account <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="taskly-public-access-action">
+            <Link href="/auth/signup" className="taskly-button taskly-button--secondary">
+              Create your account <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <span>No subscription charge during the beta.</span>
+          </div>
         </section>
       </main>
+
       <footer className="taskly-public-footer">
-        <Link href="/" className="taskly-wordmark">Taskly</Link>
-        <span>Client work, in order.</span>
-        <Link href="/auth/login" className="taskly-public-link">Sign in</Link>
+        <Link href="/" className="taskly-wordmark" aria-label="Taskly home">
+          <span className="taskly-public-mark" aria-hidden="true">T</span>
+          <span>Taskly</span>
+        </Link>
+        <span>Client work, in good order.</span>
+        <div>
+          <Link href="/auth/login" className="taskly-public-link">Sign in</Link>
+          <Link href="/auth/signup" className="taskly-public-link">Create an account</Link>
+        </div>
       </footer>
     </div>
   );

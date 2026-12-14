@@ -31,8 +31,15 @@ for (const route of routes) {
         });
         await page.emulateMedia({ colorScheme: theme });
         await page.goto(route.path);
-        const heading = route.name === "landing" ? /Client work,\s*in order\./i : route.name === "login" ? /Welcome back to Taskly/i : /How will you use Taskly/i;
+        const heading = route.name === "landing" ? /Good work deserves\s+a clearer workspace\./i : route.name === "login" ? /Welcome back to Taskly/i : /How will you use Taskly/i;
         await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+        if (route.name === "landing") {
+          await expect(page.getByRole("img", { name: /Agency workspace dashboard showing client relationships/i })).toBeVisible();
+          await expect(page.getByRole("img", { name: /Client workspace dashboard showing shared projects/i })).toBeVisible();
+          await expect(page.getByRole("link", { name: /Get started/i })).toBeVisible();
+          await expect(page.getByRole("heading", { name: /Run the relationship/i })).toBeVisible();
+          await expect(page.getByRole("heading", { name: /A better experience/i })).toBeVisible();
+        }
         await page.evaluate(() => document.fonts.ready.then(() => true));
         await page.addStyleTag({
           content:
