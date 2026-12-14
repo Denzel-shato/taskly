@@ -13,12 +13,12 @@ import {
 } from "firebase/storage";
 
 const requiredFirebaseValues = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyA96eRCmUEdN4wDrNh-xlOIEmq5W4Dg8j8",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "taskly0.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "taskly0",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "taskly0.firebasestorage.app",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "834246235558",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:834246235558:web:1ff21e6e888c54b054ab67",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 const missingFirebaseValues = Object.entries(requiredFirebaseValues)
@@ -31,8 +31,8 @@ if (missingFirebaseValues.length > 0) {
   );
 }
 
-const appEnvironment = process.env.NEXT_PUBLIC_APP_ENV || "production";
-const hostEnvironment = process.env.NEXT_PUBLIC_HOST_ENV || "production";
+const appEnvironment = process.env.NEXT_PUBLIC_APP_ENV;
+const hostEnvironment = process.env.NEXT_PUBLIC_HOST_ENV ?? "unknown";
 const allowedAppEnvironments = [
   "development",
   "test",
