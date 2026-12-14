@@ -2377,10 +2377,18 @@ body {
 .taskly-agency-mobile-client-list .taskly-agency-client-status {
   border-color:var(--taskly-rule)!important;
   background:var(--taskly-paper)!important;
-  color:var(--taskly-secondary)!important;
+  color:var(--taskly-ink)!important;
 }
 .taskly-agency-mobile-client-list .taskly-agency-client-status > span {
-  background:var(--taskly-secondary)!important;
+  background:var(--taskly-ink)!important;
+}
+
+.taskly-agency-client-avatar {
+  border:1px solid var(--taskly-rule)!important;
+  border-radius:2px!important;
+  background:var(--taskly-paper)!important;
+  color:var(--taskly-ink)!important;
+  box-shadow:none!important;
 }
 .taskly-agency-empty-clients,.taskly-agency-empty {
   border:1px solid var(--taskly-rule)!important; border-radius:2px!important;
@@ -3166,4 +3174,11 @@ a.taskly-client-project-row:focus-visible { outline:2px solid var(--taskly-focus
   .taskly-client-settings { padding-inline:0!important; }
   .taskly-client-settings > div:last-child > div:last-child { padding:14px!important; }
   .taskly-client-settings .grid-cols-2 { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Keep small agency-client labels and filters comfortably readable in both themes. */
+.taskly-agency-client-stat__label,
+.taskly-agency-client-stat > div:first-child > span:last-child,
+.taskly-agency-filter-pill {
+  color:var(--taskly-ink)!important;
 }

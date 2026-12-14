@@ -108,8 +108,8 @@ export async function seedFictionalWorkspace({ reset = false } = {}) {
         address: "", website: "", timezone: "", industry: "Food", tags: [],
       }),
       ...projectRows.map(([id, name, status, priority, progress, due]) => setDoc(doc(db, "projects", id), {
-        ...common, name, description: "Fictional project for visual testing.", status, priority, progress,
-        assignedTeam: [], archived: false, dueDate: date(due), completedAt: status === "completed" ? date(due) : null,
+        ...common, name, description: "Refresh the primary packaging system and prepare print-ready artwork for the next production run.", status, priority, progress,
+        assignedTeam: [{ userId: agencyUid, name: agency.fullName, avatarUrl: null }], archived: false, dueDate: date(due), completedAt: status === "completed" ? date(due) : null,
       })),
       ...invoiceRows.map(([number, status, amount, due, issued, paid]) => setDoc(doc(db, "invoices", "demo_invoice_" + number), {
         ...common, projectId: "packaging", number: "INV-" + number, status, amount, currency: "USD",

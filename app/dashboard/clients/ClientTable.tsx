@@ -140,7 +140,7 @@ export default function ClientTable({ clients }: ClientTableProps) {
                     href={`/dashboard/clients/${client.id}`}
                     className="flex items-center gap-3"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[12px] font-semibold text-white shadow-sm">
+                    <div className="taskly-agency-client-avatar flex h-9 w-9 shrink-0 items-center justify-center text-[12px] font-semibold">
                       {client.initials}
                     </div>
                     <div className="min-w-0">
@@ -207,7 +207,7 @@ export default function ClientTable({ clients }: ClientTableProps) {
             className="p-4"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[12px] font-semibold text-white">
+              <div className="taskly-agency-client-avatar flex h-10 w-10 shrink-0 items-center justify-center text-[12px] font-semibold">
                 {client.initials}
               </div>
               <div className="min-w-0 flex-1">
