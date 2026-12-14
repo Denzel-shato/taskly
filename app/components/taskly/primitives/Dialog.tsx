@@ -11,6 +11,7 @@ export interface DialogProps {
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string;
 }
 
 export function Dialog({
@@ -20,12 +21,13 @@ export function Dialog({
   description,
   children,
   footer,
+  className = "",
 }: DialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="taskly-dialog-overlay" />
-        <DialogPrimitive.Content className="taskly-dialog">
+        <DialogPrimitive.Content className={("taskly-dialog " + className).trim()}>
           <div className="taskly-dialog__header">
             <div>
               <DialogPrimitive.Title className="taskly-dialog__title">
