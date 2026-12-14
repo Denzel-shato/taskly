@@ -39,6 +39,7 @@ const ibmPlexMono = localFont({
 export const metadata: Metadata = {
   title: "Taskly",
   description: "A considered client workspace for agencies and the people they work with. Keep relationships, projects, invoices and conversations connected.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({
