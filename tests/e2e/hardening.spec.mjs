@@ -55,12 +55,20 @@ async function assertNoHorizontalOverflow(page, route, width, theme) {
 }
 
 async function scanAccessibility(page, route, width, theme) {
+  // Wait for the route's staggered entrance animations before measuring
+  // contrast; semi-transparent text during an entrance is not its final UI.
+  await page.waitForFunction(() => {
+    const animated = [...document.querySelectorAll(".taskly-agency-list-page [style]")]
+      .filter(element => element.style.opacity !== "");
+    return animated.every(element => Number.parseFloat(getComputedStyle(element).opacity) >= 0.999);
+  });
+
   const results = await new AxeBuilder({ page }).analyze();
   const summary = results.violations.map(violation => ({
     id: violation.id,
     impact: violation.impact,
     help: violation.help,
-    nodes: violation.nodes.map(node => node.target),
+    nodes: violation.nodes.map(node => ({ target: node.target, failureSummary: node.failureSummary })),
   }));
   expect(
     summary,
