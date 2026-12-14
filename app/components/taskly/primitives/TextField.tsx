@@ -1,15 +1,17 @@
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type Ref } from "react";
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;
   error?: string;
+  ref?: Ref<HTMLInputElement>;
 }
 
 export function TextField({
   label,
   hint,
   error,
+  ref: inputRef,
   id,
   className = "",
   "aria-describedby": ariaDescribedBy,
@@ -29,6 +31,7 @@ export function TextField({
       </label>
       <input
         {...inputProps}
+        ref={inputRef}
         id={inputId}
         className={`taskly-field__input ${error ? "taskly-field__input--error" : ""} ${className}`.trim()}
         aria-invalid={error ? true : inputProps["aria-invalid"]}
