@@ -112,7 +112,7 @@ export default function AddClientModal({ isOpen, onClose, onSubmit }: AddClientM
             placeholder="Any additional context about this client…"
             className={`${styles.input} ${styles.textarea}`}
           />
-          {errors.notes?.message && <span className={styles.error} role="alert">{errors.notes.message}</span>}
+          {errors.notes?.message && <p className={styles.error} role="alert">{errors.notes.message}</p>}
         </label>
       </form>
     </Dialog>
