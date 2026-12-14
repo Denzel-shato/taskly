@@ -73,10 +73,14 @@ export function MessagesListClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[800px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Messages
-        </h1>
+      <div className="taskly-agency-route taskly-agency-messages mx-auto max-w-[800px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="taskly-agency-list-header">
+          <div>
+            <p className="taskly-eyebrow">Client relationships</p>
+            <h1>Messages</h1>
+            <p>Keep every client conversation close to the work.</p>
+          </div>
+        </header>
         <MessagesListSkeleton />
       </div>
     );
@@ -84,14 +88,14 @@ export function MessagesListClient() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[800px] px-4 py-24 text-center sm:px-6 lg:px-8">
+      <div className="taskly-agency-route taskly-agency-messages mx-auto max-w-[800px] px-4 py-24 text-center sm:px-6 lg:px-8">
         <p className="text-sm text-danger">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[800px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="taskly-agency-route taskly-agency-messages mx-auto max-w-[800px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">
         Messages
       </h1>
