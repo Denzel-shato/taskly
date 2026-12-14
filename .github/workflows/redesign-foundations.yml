@@ -76,9 +76,13 @@ jobs:
         run: npm run samples:pdf
 
       - name: Production build
+        env:
+          NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "false"
         run: npm run build
 
       - name: Production mobile performance budget
+        env:
+          NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "false"
         shell: bash
         run: |
           set -euo pipefail
