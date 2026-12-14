@@ -158,7 +158,7 @@ export function CreateInvoiceDialog({
                 <input
                   className={styles.input}
                   type="number"
-                  min="0"
+                  min="1"
                   step="1"
                   inputMode="numeric"
                   value={item.quantity}
