@@ -38,7 +38,11 @@ export function InvoiceLineItemsCard({
   const [dueDate, setDueDate] = useState(() => dateInputValue(invoice.dueDate));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const total = calculateInvoiceTotal(items, invoice.currency);
+  const amountsValid = items.every((item) =>
+    Number.isFinite(item.quantity) && item.quantity > 0 &&
+    Number.isFinite(item.unitPrice) && item.unitPrice >= 0
+  );
+  const total = amountsValid ? calculateInvoiceTotal(items, invoice.currency) : null;
   const clientCompany = clean(client.company);
   const clientAddress = clean(client.address);
   const clientEmail = clean(client.email);
@@ -136,7 +140,7 @@ export function InvoiceLineItemsCard({
                   </td>
                   <td><span className={styles.mobileCellLabel}>Quantity</span>{isDraft ? <input type="number" min="0.01" step="any" aria-label={`Quantity for line item ${index + 1}`} className={styles.numberInput} value={item.quantity} onChange={(event) => updateItem(index, { quantity: Number(event.target.value) })} /> : <span>{item.quantity}</span>}</td>
                   <td><span className={styles.mobileCellLabel}>Unit price</span>{isDraft ? <input type="number" min="0" step="0.01" aria-label={`Unit price for line item ${index + 1}`} className={styles.numberInput} value={item.unitPrice} onChange={(event) => updateItem(index, { unitPrice: Number(event.target.value) })} /> : <span>{formatMoney(item.unitPrice, invoice.currency)}</span>}</td>
-                  <td className={styles.amountCell}><span className={styles.mobileCellLabel}>Amount</span><strong>{formatMoney(lineTotal(item.quantity, item.unitPrice, invoice.currency), invoice.currency)}</strong></td>
+                  <td className={styles.amountCell}><span className={styles.mobileCellLabel}>Amount</span><strong>{Number.isFinite(item.quantity) && item.quantity > 0 && Number.isFinite(item.unitPrice) && item.unitPrice >= 0 ? formatMoney(lineTotal(item.quantity, item.unitPrice, invoice.currency), invoice.currency) : "—"}</strong></td>
                 </tr>
               ))}
               {items.length === 0 ? <tr><td colSpan={4} className={styles.noItems}>No line items yet. Add one to build this invoice.</td></tr> : null}
@@ -146,7 +150,7 @@ export function InvoiceLineItemsCard({
 
         {isDraft ? <button type="button" className={styles.addItemButton} onClick={addItem}><Plus size={15} aria-hidden="true" />Add line item</button> : null}
         <div className={styles.totalBlock}>
-          <div className={styles.totalRow}><span>{isDraft ? "Updated total" : "Total due"}</span><strong>{formatMoney(total, invoice.currency)}</strong></div>
+          <div className={styles.totalRow}><span>{isDraft ? "Updated total" : invoice.status === "paid" ? "Total paid" : "Total due"}</span><strong>{total === null ? "—" : formatMoney(total, invoice.currency)}</strong></div>
         </div>
         {isDraft ? (
           <div className={styles.notesEditor}>

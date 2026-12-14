@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthstore } from "@/app/lib/store/authStore";
 import { getInvoiceProfile } from "../lib/get-invoice-profile";
@@ -10,9 +10,16 @@ import { InvoiceLineItemsCard } from "./InvoiceLineItemsCard";
 import { InvoiceActionsCard } from "./InvoiceActionsCard";
 import styles from "./InvoiceDetail.module.css";
 
+type InvoiceDetailLoadState = {
+  key: string;
+  data: InvoiceProfileData | null;
+  error: string | null;
+  notFound: boolean;
+};
+
 function InvoiceDetailSkeleton() {
   return (
-    <div className={styles.page} aria-busy="true" aria-label="Loading invoice">
+    <div className={styles.page} role="status" aria-busy="true" aria-label="Loading invoice">
       <div className={styles.skeletonBreadcrumb} />
       <div className={styles.skeletonHeading}><span /><span /></div>
       <div className={styles.skeletonMeta}><span /><span /><span /></div>
@@ -24,39 +31,37 @@ function InvoiceDetailSkeleton() {
 
 export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
   const profile = useAuthstore((state) => state.profile);
-  const [data, setData] = useState<InvoiceProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const [loadState, setLoadState] = useState<InvoiceDetailLoadState | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const requestKey = `${profile?.uid ?? "pending"}:${invoiceUid}:${retryCount}`;
 
-  const load = useCallback(() => {
-    if (!profile?.uid) return () => undefined;
+  useEffect(() => {
+    if (!profile?.uid) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setNotFound(false);
-    setData(null);
+
     getInvoiceProfile(invoiceUid)
-      .then((result) => {
+      .then((data) => {
         if (cancelled) return;
-        if (!result) setNotFound(true);
-        else setData(result);
-        setLoading(false);
+        setLoadState({ key: requestKey, data, error: null, notFound: !data });
       })
       .catch((err) => {
         console.error("[InvoiceDetailClient] getInvoiceProfile failed:", err);
         if (cancelled) return;
-        setError("Couldn't load this invoice. Please try again.");
-        setLoading(false);
+        setLoadState({
+          key: requestKey,
+          data: null,
+          error: "Couldn't load this invoice. Please try again.",
+          notFound: false,
+        });
       });
+
     return () => { cancelled = true; };
-  }, [profile?.uid, invoiceUid, retryCount]);
+  }, [profile?.uid, invoiceUid, retryCount, requestKey]);
 
-  useEffect(() => load(), [load]);
+  const current = loadState?.key === requestKey ? loadState : null;
+  if (!current) return <InvoiceDetailSkeleton />;
 
-  if (loading) return <InvoiceDetailSkeleton />;
-  if (notFound) {
+  if (current.notFound) {
     return (
       <div className={styles.page}>
         <div className={styles.emptyState}>
@@ -68,17 +73,19 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
       </div>
     );
   }
-  if (error || !data) {
+
+  if (current.error || !current.data) {
     return (
       <div className={styles.page}>
-        <div className={styles.errorState} role="alert">
-          <p>{error ?? "Something went wrong while loading this invoice."}</p>
+        <div className={styles.errorState}>
+          <p role="alert">{current.error ?? "Something went wrong while loading this invoice."}</p>
           <button type="button" className={styles.secondaryButton} onClick={() => setRetryCount((count) => count + 1)}>Try again</button>
         </div>
       </div>
     );
   }
 
+  const data = current.data;
   return (
     <div className={styles.page}>
       <InvoiceHeader invoice={data.invoice} client={data.client} />
@@ -86,8 +93,10 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
         invoice={data.invoice}
         client={data.client}
         agencyId={profile?.uid ?? ""}
-        onUpdated={(patch) => setData((previous) =>
-          previous ? { ...previous, invoice: { ...previous.invoice, ...patch } } : previous
+        onUpdated={(patch) => setLoadState((previous) =>
+          previous?.key === requestKey && previous.data
+            ? { ...previous, data: { ...previous.data, invoice: { ...previous.data.invoice, ...patch } } }
+            : previous
         )}
       />
       <InvoiceLineItemsCard
@@ -95,8 +104,10 @@ export function InvoiceDetailClient({ invoiceUid }: { invoiceUid: string }) {
         invoice={data.invoice}
         client={data.client}
         project={data.project}
-        onUpdated={(patch) => setData((previous) =>
-          previous ? { ...previous, invoice: { ...previous.invoice, ...patch } } : previous
+        onUpdated={(patch) => setLoadState((previous) =>
+          previous?.key === requestKey && previous.data
+            ? { ...previous, data: { ...previous.data, invoice: { ...previous.data.invoice, ...patch } } }
+            : previous
         )}
       />
     </div>
