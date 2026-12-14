@@ -23,6 +23,11 @@ async function assertMobileNavigationAnchored(nav, viewportHeight) {
   expect(bounds.height, "mobile navigation should retain its touch area").toBeGreaterThanOrEqual(60);
 }
 
+async function assertNoWorkspaceNavigation(page) {
+  await expect(page.getByRole("navigation", { name: "Primary navigation", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Mobile primary navigation", exact: true })).toHaveCount(0);
+}
+
 async function assertClientAccessibility(page, slug) {
   const results = await new AxeBuilder({ page }).analyze();
   const severe = results.violations.filter(violation => violation.impact === "critical" || violation.impact === "serious");
@@ -105,6 +110,7 @@ async function captureAgencyList(page, route, title, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto(route);
+  await assertNoWorkspaceNavigation(page);
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({ timeout: 20_000 });
   if (route.endsWith("/clients")) {
     await expect(page.getByRole("textbox", { name: "Search clients" })).toBeVisible();
@@ -129,6 +135,7 @@ async function captureAgencyInvoices(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/invoices");
+  await assertNoWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "Invoices", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "All invoices", exact: true })).toBeVisible();
@@ -188,6 +195,7 @@ async function captureAgencyInvoiceDetail(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/invoices/demo_invoice_1004");
+  await assertNoWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "INV-1004", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Bill to", { exact: true })).toBeVisible();
@@ -236,6 +244,7 @@ async function captureAgencyClientFile(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/clients/demo_relationship_01");
+  await assertNoWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "Rudo Chikore", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Harbourline Foods", { exact: true })).toBeVisible();
@@ -283,6 +292,7 @@ async function captureAgencyProjectDetail(page, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto("/dashboard/projects/packaging");
+  await assertNoWorkspaceNavigation(page);
 
   await expect(page.getByRole("heading", { name: "Packaging refresh", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("link", { name: /Rudo Chikore/ })).toBeVisible();
@@ -327,6 +337,7 @@ async function captureAgencySupplementalRoute(page, route, slug, surface, width,
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, agency.email);
   await page.goto(route);
+  await assertNoWorkspaceNavigation(page);
   const routeSurface = page.locator(surface).first();
   await expect(routeSurface).toBeVisible({ timeout: 20_000 });
   if (slug === "calendar") {
@@ -360,6 +371,7 @@ async function captureClientRoute(page, route, slug, width, height, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await signIn(page, client.email);
   await page.goto(route);
+  await assertNoWorkspaceNavigation(page);
   if (slug === "projects") {
     await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("link", { name: /Packaging refresh/ })).toBeVisible();
