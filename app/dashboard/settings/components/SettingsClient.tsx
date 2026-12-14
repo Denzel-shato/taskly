@@ -107,7 +107,7 @@ export function SettingsClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className={"mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 " + (isAgency ? "taskly-agency-route taskly-agency-settings" : "taskly-client-settings")}>
         <Skeleton className="h-8 w-48" />
         <Card>
           <CardContent className="space-y-4 pt-6">
@@ -121,15 +121,21 @@ export function SettingsClient() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          {isAgency
-            ? "This information appears on invoices and other client-facing documents."
-            : "This information is visible to your agency."}
-        </p>
-      </div>
+    <div className={"mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 " + (isAgency ? "taskly-agency-route taskly-agency-settings" : "taskly-client-settings")}>
+      {isAgency ? (
+        <header className="taskly-agency-list-header">
+          <div>
+            <p className="taskly-eyebrow">Workspace administration</p>
+            <h1>Settings</h1>
+            <p>Manage the agency details and branding shown to clients.</p>
+          </div>
+        </header>
+      ) : (
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+          <p className="text-sm text-muted-foreground">This information is visible to your agency.</p>
+        </div>
+      )}
 
       <Card>
         <CardHeader>
