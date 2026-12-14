@@ -24,7 +24,7 @@ test("landing page meets mobile LCP and CLS budgets on a throttled production bu
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
   await page.addInitScript(() => {
-    const state = { lcp: 0, lcpElement: "", cls: 0 };
+    const state = { lcp: 0, lcpElement: "", cls: 0, shifts: [] };
     Object.defineProperty(window, "__tasklyPerformance", { value: state });
 
     new PerformanceObserver(list => {
@@ -48,6 +48,18 @@ test("landing page meets mobile LCP and CLS budgets on a throttled production bu
         }
         lastShift = entry.startTime;
         state.cls = Math.max(state.cls, sessionValue);
+        state.shifts.push({
+          value: entry.value,
+          startTime: entry.startTime,
+          sources: (entry.sources ?? []).map(source => ({
+            tag: source.node?.tagName?.toLowerCase() ?? "",
+            id: source.node?.id ?? "",
+            className: typeof source.node?.className === "string" ? source.node.className : "",
+            text: source.node?.textContent?.trim().slice(0, 70) ?? "",
+            previousRect: source.previousRect,
+            currentRect: source.currentRect,
+          })),
+        });
       }
     }).observe({ type: "layout-shift", buffered: true });
   });

@@ -7,7 +7,7 @@ const schibstedGrotesk = localFont({
   variable: "--font-schibsted",
   weight: "400 900",
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 const newsreader = localFont({
@@ -25,7 +25,7 @@ const newsreader = localFont({
   ],
   variable: "--font-newsreader",
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 const ibmPlexMono = localFont({
