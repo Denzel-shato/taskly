@@ -1627,7 +1627,7 @@ body {
   --popover: var(--taskly-plate);
   --popover-foreground: var(--taskly-ink);
   --input: var(--taskly-secondary);
-  --primary: var(--taskly-accent);
+  --primary: var(--taskly-ink);
   --primary-foreground: var(--taskly-paper);
   --ring: var(--taskly-accent);
 }
