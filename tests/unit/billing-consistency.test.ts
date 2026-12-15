@@ -144,9 +144,9 @@ const send = {
 type EntryPoint = keyof typeof send;
 const entryPoints = Object.keys(send) as EntryPoint[];
 
-/** The Bill To block: "BILL TO" and the lines under it in the left column. */
+/** The Bill To block: "Bill to" and the lines under it in the left column. */
 function billingSection(items: PdfTextItem[]): string[] {
-  const head = items.find((i) => i.str === "BILL TO")!;
+  const head = items.find((i) => i.str === "Bill to")!;
   return items
     .filter((i) => Math.abs(i.x - head.x) < 1 && i.y <= head.y && i.y > head.y - 90)
     .sort((a, b) => b.y - a.y)
@@ -177,7 +177,7 @@ describe("billing details are identical from all three entry points", () => {
   it("prints the client's company, address, email and phone when they exist", async () => {
     const r = await generate(clientDoc());
     const expected = [
-      "BILL TO",
+      "Bill to",
       "Rudo Chikore",
       "Harbourline Foods",
       "12 Quayside, Bristol BS1 4XX",
@@ -197,10 +197,10 @@ describe("billing details are identical from all three entry points", () => {
   });
 
   it.each([
-    ["no company, phone or address", { company: "", phone: "", address: undefined }, ["BILL TO", "Rudo Chikore", "rudo@harbourline.example"]],
-    ["only an address missing", { address: undefined }, ["BILL TO", "Rudo Chikore", "Harbourline Foods", "rudo@harbourline.example", "+44 20 7946 0018"]],
-    ["whitespace-only optional fields", { company: "  ", phone: "   ", address: " \n " }, ["BILL TO", "Rudo Chikore", "rudo@harbourline.example"]],
-    ["nothing but a name", { clientEmail: "", company: "", phone: "", address: "" }, ["BILL TO", "Rudo Chikore"]],
+    ["no company, phone or address", { company: "", phone: "", address: undefined }, ["Bill to", "Rudo Chikore", "rudo@harbourline.example"]],
+    ["only an address missing", { address: undefined }, ["Bill to", "Rudo Chikore", "Harbourline Foods", "rudo@harbourline.example", "+44 20 7946 0018"]],
+    ["whitespace-only optional fields", { company: "  ", phone: "   ", address: " \n " }, ["Bill to", "Rudo Chikore", "rudo@harbourline.example"]],
+    ["nothing but a name", { clientEmail: "", company: "", phone: "", address: "" }, ["Bill to", "Rudo Chikore"]],
   ] as const)("handles missing optional details the same way everywhere: %s", async (_label, patch, expected) => {
     const r = await generate(clientDoc(patch));
     for (const name of entryPoints) {
