@@ -54,8 +54,8 @@ describe("invoice PDF: approved client-facing document", () => {
     expect(text).not.toContain("Draft");
     expect(text).not.toContain("Subtotal");
     expect(text).not.toContain("Tax");
-    expect(text).not.toMatch(/\\$2,431(?!\\.)/);
-    expect(text).not.toMatch(/\\$99(?!\\.)/);
+    expect(text).not.toContain("$2,431");
+    expect(text).not.toContain("$99");
   });
 
   it("stacks the Bill to, Issued and Due details in three clear ruled columns", async () => {
