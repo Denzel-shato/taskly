@@ -144,7 +144,7 @@ const send = {
 type EntryPoint = keyof typeof send;
 const entryPoints = Object.keys(send) as EntryPoint[];
 
-/** The Bill To block: "Bill to" and the lines under it in the left column. */
+/** The Bill to block and the lines under it in the left column. */
 function billingSection(items: PdfTextItem[]): string[] {
   const head = items.find((i) => i.str === "Bill to")!;
   return items
