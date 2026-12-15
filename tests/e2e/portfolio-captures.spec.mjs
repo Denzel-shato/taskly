@@ -34,8 +34,8 @@ for(const [role,email,routes] of [["agency",agency.email,views],["client",client
       for(const [name,path,label] of routes){
         await page.goto(path);
         await expect(page.locator("main#taskly-main")).toBeVisible({timeout:20000});
-        await expect(page.getByText(label,{exact:true}).first()).toBeVisible({timeout:20000});
-        await expect(page.locator("[aria-busy=true]")).toHaveCount(0,{timeout:20000});
+        await expect(page.locator("main#taskly-main").getByText(label,{exact:true}).filter({visible:true}).first()).toBeVisible({timeout:20000});
+        await expect(page.locator("main#taskly-main [aria-busy=true]")).toHaveCount(0,{timeout:20000});
         await page.evaluate(()=>document.fonts.ready);
         await page.waitForTimeout(900);
         await page.screenshot({path:output+"/"+name+"-"+device+".png",animations:"disabled"});
