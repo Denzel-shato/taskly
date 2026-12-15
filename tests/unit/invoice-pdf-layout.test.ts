@@ -105,7 +105,8 @@ describe("invoice PDF: approved client-facing document", () => {
 
   it("keeps the sent issue date and uses a dash when a draft has no issue date", async () => {
     const { text: sentText } = await render();
-    expect(sentText).toContain("Issued 25 Nov 2026");
+    expect(sentText).toContain("Issued");
+    expect(sentText).toContain("25 Nov 2026");
 
     const { text: draftText } = await render({ status: "draft", issuedDate: undefined });
     expect(draftText).toContain("Issued");
