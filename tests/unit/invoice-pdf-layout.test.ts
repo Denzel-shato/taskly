@@ -1,18 +1,11 @@
-// Layout regression: the Issue Date / Due Date / Status block must be two
-// separate, consistently aligned columns. Asserts on real text coordinates
-// extracted from the generated PDF, so a label can never again be drawn
-// over its value (the original defect: "Issue Date" overprinted "Dec 13").
+// The generated PDF is the document clients receive, so its structure and
+// text must follow the approved "The Client File" invoice plate.
 import { describe, expect, it } from "vitest";
-import { generateInvoicePdf, META_BLOCK_WIDTH } from "@/app/dashboard/clients/[clientsUid]/lib/invoice-pdf";
+import { generateInvoicePdf } from "@/app/dashboard/clients/[clientsUid]/lib/invoice-pdf";
 import { agency, clientFull, draftInvoice } from "./helpers/fixtures";
-import { pdfItems, type PdfTextItem } from "./helpers/pdf-text";
+import { pdfItems, pdfText, type PdfTextItem } from "./helpers/pdf-text";
 
-const MARGIN = 48;
-const MIN_GAP = 12; // pt of clear space required between a label and its value
 const TOL = 0.75;
-
-// Dates chosen for width: the widest month/day/year glyph runs, plus a short one.
-const DATES = ["2026-11-25", "2026-05-28", "2026-09-30", "2026-01-01"];
 
 async function render(overrides: Parameters<typeof draftInvoice>[0] = {}) {
   const pdf = await generateInvoicePdf(
@@ -20,84 +13,102 @@ async function render(overrides: Parameters<typeof draftInvoice>[0] = {}) {
     clientFull,
     agency
   );
-  return pdfItems(pdf);
+  return { pdf, positioned: await pdfItems(pdf), text: await pdfText(pdf) };
 }
 
-const find = (items: PdfTextItem[], s: string) => {
-  const hit = items.find((i) => i.str === s);
-  if (!hit) throw new Error(`"${s}" not found in PDF text: ${items.map((i) => i.str).join(" | ")}`);
+const find = (items: PdfTextItem[], value: string) => {
+  const hit = items.find((item) => item.str === value);
+  if (!hit) throw new Error(`"${value}" not found in PDF text: ${items.map((item) => item.str).join(" | ")}`);
   return hit;
 };
 
-describe("invoice PDF: Issue Date / Due Date / Status block", () => {
-  it("puts every label and value in separate columns with clear space between them", async () => {
-    const { items } = await render();
-    const rows = [
-      ["Issue Date", "Nov 25, 2026"],
-      ["Due Date", "Dec 9, 2026"],
-      ["Status", "Sent"],
-    ];
-    for (const [label, value] of rows) {
-      const l = find(items, label);
-      const v = find(items, value);
-      expect(Math.abs(l.y - v.y), `${label}/${value} share a baseline`).toBeLessThan(TOL);
-      expect(v.x - l.right, `gap between "${label}" and "${value}"`).toBeGreaterThanOrEqual(MIN_GAP);
+describe("invoice PDF: approved client-facing document", () => {
+  it("uses the agreed document hierarchy and preserves the exact invoice figures", async () => {
+    const { text } = await render();
+    for (const value of [
+      "Invoice",
+      "INV-1004",
+      "Bill to",
+      "Rudo Chikore",
+      "Harbourline Foods",
+      "Issued",
+      "25 Nov 2026",
+      "Due",
+      "9 Dec 2026",
+      "Description",
+      "Qty",
+      "Unit price",
+      "Amount",
+      "Total due, USD",
+      "$1,600.00",
+      "$145.50",
+      "$436.50",
+      "$98.50",
+      "$394.00",
+      "$2,430.50",
+      "Notes",
+    ]) {
+      expect(text).toContain(value);
     }
+    expect(text).not.toContain("Status");
+    expect(text).not.toContain("Draft");
+    expect(text).not.toContain("Subtotal");
+    expect(text).not.toContain("Tax");
+    expect(text).not.toMatch(/\\$2,431(?!\\.)/);
+    expect(text).not.toMatch(/\\$99(?!\\.)/);
   });
 
-  it("aligns labels on one left edge and values on one right edge (the page margin)", async () => {
-    const { items, pageWidth } = await render();
-    const labels = ["Issue Date", "Due Date", "Status"].map((s) => find(items, s));
-    const values = ["Nov 25, 2026", "Dec 9, 2026", "Sent"].map((s) => find(items, s));
+  it("stacks the Bill to, Issued and Due details in three clear ruled columns", async () => {
+    const { positioned: items } = await render();
+    const bill = find(items, "Bill to");
+    const clientName = find(items, "Rudo Chikore");
+    const issued = find(items, "Issued");
+    const issuedDate = find(items, "25 Nov 2026");
+    const due = find(items, "Due");
+    const dueDate = find(items, "9 Dec 2026");
 
-    for (const l of labels) expect(l.x).toBeCloseTo(labels[0].x, 0);
-    for (const v of values) expect(v.right).toBeCloseTo(pageWidth - MARGIN, 0);
-    expect(labels[0].x).toBeCloseTo(pageWidth - MARGIN - META_BLOCK_WIDTH, 0);
+    expect(clientName.x).toBeCloseTo(bill.x, 0);
+    expect(clientName.y).toBeLessThan(bill.y);
+    expect(issued.x).toBeGreaterThan(bill.x);
+    expect(issuedDate.x).toBeCloseTo(issued.x, 0);
+    expect(issuedDate.y).toBeLessThan(issued.y);
+    expect(due.x).toBeGreaterThan(issued.x);
+    expect(dueDate.x).toBeCloseTo(due.x, 0);
+    expect(dueDate.y).toBeLessThan(due.y);
   });
 
-  it("keeps the rows evenly spaced and stacked in order", async () => {
-    const { items } = await render();
-    const ys = ["Issue Date", "Due Date", "Status"].map((s) => find(items, s).y);
-    expect(ys[0]).toBeGreaterThan(ys[1]);
-    expect(ys[1]).toBeGreaterThan(ys[2]);
-    expect(ys[0] - ys[1]).toBeCloseTo(ys[1] - ys[2], 0);
-  });
-
-  it.each(DATES)("never overlaps for a wide date (%s)", async (iso) => {
-    const date = new Date(`${iso}T12:00:00Z`);
-    const { items } = await render({ issuedDate: date, dueDate: date });
-    const l = find(items, "Issue Date");
-    const values = items.filter((i) => Math.abs(i.y - l.y) < TOL && i !== l);
-    expect(values.length).toBeGreaterThan(0);
-    for (const v of values.filter((i) => i.x > l.x)) {
-      expect(v.x - l.right).toBeGreaterThanOrEqual(MIN_GAP);
-    }
-  });
-
-  it("has no overlapping text runs anywhere on the page", async () => {
-    const { items } = await render({
+  it("keeps every text run on page one from overlapping another", async () => {
+    const { positioned: result } = await render({
       lineItems: [
-        { uid: "a", description: "Retainer, December (includes two rounds of revisions on the wholesale catalogue spreads)", quantity: 1, unitPrice: 12480.05 },
+        {
+          uid: "a",
+          description: "Retainer, December (includes two rounds of revisions on the wholesale catalogue spreads)",
+          quantity: 1,
+          unitPrice: 12480.05,
+        },
         { uid: "b", description: "Photography, half-day rate", quantity: 1.5, unitPrice: 98.5 },
       ],
       amount: 12627.8,
     });
-    for (let i = 0; i < items.length; i += 1) {
-      for (let j = i + 1; j < items.length; j += 1) {
-        const a = items[i];
-        const b = items[j];
-        if (Math.abs(a.y - b.y) >= TOL) continue; // different lines
+
+    for (let i = 0; i < result.items.length; i += 1) {
+      for (let j = i + 1; j < result.items.length; j += 1) {
+        const a = result.items[i];
+        const b = result.items[j];
+        if (Math.abs(a.y - b.y) >= TOL) continue;
         const overlap = Math.min(a.right, b.right) - Math.max(a.x, b.x);
         expect(overlap, `"${a.str}" overlaps "${b.str}"`).toBeLessThanOrEqual(0.5);
       }
     }
   });
 
-  it("renders a dash for a missing issue date without disturbing the columns", async () => {
-    const { items, pageWidth } = await render({ status: "draft", issuedDate: undefined });
-    const l = find(items, "Issue Date");
-    const dash = find(items, "—");
-    expect(Math.abs(l.y - dash.y)).toBeLessThan(TOL);
-    expect(dash.right).toBeCloseTo(pageWidth - MARGIN, 0);
+  it("keeps the sent issue date and uses a dash when a draft has no issue date", async () => {
+    const { text: sentText } = await render();
+    expect(sentText).toContain("Issued 25 Nov 2026");
+
+    const { text: draftText } = await render({ status: "draft", issuedDate: undefined });
+    expect(draftText).toContain("Issued");
+    expect(draftText).toContain("—");
+    expect(draftText).not.toContain("Status");
   });
 });
