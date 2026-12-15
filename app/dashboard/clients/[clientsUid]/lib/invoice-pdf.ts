@@ -204,7 +204,6 @@ export async function generateInvoicePdf(
   doc.text(invoice.number, right, cursorY + 22, { align: "right" });
 
   const headerRuleY = Math.max(agencyY + 3, cursorY + 43) + 12;
-  drawRule(doc, MARGIN_X, headerRuleY, right, headerRuleY, 0.8);
 
   // -----------------------------------------------------------------------
   // Ruled billing row: Bill to / Issued / Due. The client block is allowed
@@ -319,15 +318,15 @@ export async function generateInvoicePdf(
   doc.setFont(mono, "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  doc.text(`Total due, ${invoice.currency.toUpperCase()}`, totalX, contentY + 22);
+  doc.text(`Total due, ${invoice.currency.toUpperCase()}`, totalX, contentY + 24);
 
-  doc.setFont(mono, "normal");
-  doc.setFontSize(16);
+  doc.setFont(grotesk, "normal");
+  doc.setFontSize(18);
   doc.setTextColor(...INK);
   doc.text(
     formatCurrency(invoiceTotal(invoice.lineItems, invoice.currency), invoice.currency),
     right,
-    contentY + 25,
+    contentY + 24,
     { align: "right" }
   );
 
