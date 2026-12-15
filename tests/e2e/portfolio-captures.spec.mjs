@@ -24,7 +24,7 @@ const clientViews=[
 for(const [role,email,routes] of [["agency",agency.email,views],["client",client.email,clientViews]]){
   for(const [device,width,height,theme] of [["desktop",1440,900,"light"],["mobile",390,844,"light"],["dark",1440,900,"dark"]]){
     test(role+" "+device,async({browser})=>{
-      const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,colorScheme:theme,reducedMotion:"reduce",locale:"en-US",timezoneId:"Africa/Harare"});
+      const context=await browser.newContext({baseURL:"http://127.0.0.1:3000",viewport:{width,height},deviceScaleFactor:2,colorScheme:theme,reducedMotion:"reduce",locale:"en-US",timezoneId:"Africa/Harare"});
       const page=await context.newPage();
       await page.goto("/auth/login");
       await page.getByPlaceholder("you@company.com").fill(email);
