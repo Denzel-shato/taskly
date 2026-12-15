@@ -1,0 +1,375 @@
+{
+  "files": [
+    {
+      "file": "TK-00-agency-overview-dark.webp",
+      "project": "taskly",
+      "source": "TK-00-agency-overview-dark.png",
+      "sourceSha256": "9025c7cddbd448d3b6c4dc5440dcc315087fc6d473fe038cc8c736c79288b249",
+      "sha256": "f0410f93bb70db6d74047f9e31bb07cff7254e01f2dd37f8a2680c540c129d3c",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 149372,
+      "crop": null
+    },
+    {
+      "file": "TK-00-agency-overview-desktop.webp",
+      "project": "taskly",
+      "source": "TK-00-agency-overview-desktop.png",
+      "sourceSha256": "b5fc6a24800ce6eeb5958b4d6ec78185aecd29c55988eaf8d6ae642a1147cf42",
+      "sha256": "710ed7d2b8753ad358fc36e433b916b4338ccfcd0720456bfe1dee9fc83d8c1d",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 161182,
+      "crop": null
+    },
+    {
+      "file": "TK-00-agency-overview-mobile.webp",
+      "project": "taskly",
+      "source": "TK-00-agency-overview-mobile.png",
+      "sourceSha256": "9450cf1d349db53bace44da7bbda6c3fd59b4f3cc09259385224ec73f53a1523",
+      "sha256": "8220813ad8608f964df9d3f67c86490bf604ce987eb6f7821709b25727767913",
+      "width": 780,
+      "height": 1688,
+      "bytes": 74478,
+      "crop": null
+    },
+    {
+      "file": "TK-01-project-dark.webp",
+      "project": "taskly",
+      "source": "TK-01-project-dark.png",
+      "sourceSha256": "40932b44aa26d3da271422dbac17b5a6bdba7dffc6383978b3c5142a1b435a14",
+      "sha256": "baab22368ad6cad6fecef6d1fb7751d81e1410281f4401527bd8f73003bcfa67",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 146308,
+      "crop": null
+    },
+    {
+      "file": "TK-01-project-desktop.webp",
+      "project": "taskly",
+      "source": "TK-01-project-desktop.png",
+      "sourceSha256": "f865a6d6624b1ed50054c167964d96d70e67a64b6730e2f819b57bcd92df3134",
+      "sha256": "7f68dfc05ef8d278eac7f7ad7bed8f0670ffd536e67b24a2ea364964e68adf8b",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 151834,
+      "crop": null
+    },
+    {
+      "file": "TK-01-project-mobile.webp",
+      "project": "taskly",
+      "source": "TK-01-project-mobile.png",
+      "sourceSha256": "3a50e387ee020344eea3ac0ce4254abae23136f36fca375999fc0f3cb8c98441",
+      "sha256": "2f76035ad46c505af2c1f2b300d572d0f078710ceb7466bbf72afad4826e2953",
+      "width": 780,
+      "height": 1688,
+      "bytes": 78980,
+      "crop": null
+    },
+    {
+      "file": "TK-02-invoice-dark.webp",
+      "project": "taskly",
+      "source": "TK-02-invoice-dark.png",
+      "sourceSha256": "d2237af68bef4ee544e3bf44a67da5e45f32ebce7816250a9e5035792aa65ed1",
+      "sha256": "4f05a0c8bc3bd2e0120a48c8b834cf19493bff6e01fd20f339ed2f1ab19d8f93",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 99730,
+      "crop": null
+    },
+    {
+      "file": "TK-02-invoice-desktop.webp",
+      "project": "taskly",
+      "source": "TK-02-invoice-desktop.png",
+      "sourceSha256": "d16631ca0b6a7c46b3bb318184401eecc720ddc318783c31114b97e69a7c4b0c",
+      "sha256": "78971affc81ae316e7f6d8e182421d11f0551347e4de948634a005daea074071",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 103728,
+      "crop": null
+    },
+    {
+      "file": "TK-02-invoice-mobile.webp",
+      "project": "taskly",
+      "source": "TK-02-invoice-mobile.png",
+      "sourceSha256": "23067f0ea1727aa5195b97a4aa6595773757e408386f279dd390e767567d153d",
+      "sha256": "0fd975fc27419974c49c313578a90279ea129ea4dd2717da6b1385e4551f94a9",
+      "width": 780,
+      "height": 1688,
+      "bytes": 62426,
+      "crop": null
+    },
+    {
+      "file": "TK-03-client-portal-dark.webp",
+      "project": "taskly",
+      "source": "TK-03-client-portal-dark.png",
+      "sourceSha256": "f5c458f2ec62eb555f4bb4bb4df3e4f088b8e6f54711c983e811ac0c28edf471",
+      "sha256": "57d15d82683f200d3da40a30fbd4a70035e79f813e32fe71affcca652767a72a",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 119872,
+      "crop": null
+    },
+    {
+      "file": "TK-03-client-portal-desktop.webp",
+      "project": "taskly",
+      "source": "TK-03-client-portal-desktop.png",
+      "sourceSha256": "189324952d25e938d105f19b139eca48da859d671a33902ee9c4fcafa8000b2c",
+      "sha256": "382820f7729756a48cc65586311badfd94b46628b4b5dbaf0adc78937e16c482",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 125834,
+      "crop": null
+    },
+    {
+      "file": "TK-03-client-portal-mobile.webp",
+      "project": "taskly",
+      "source": "TK-03-client-portal-mobile.png",
+      "sourceSha256": "73b5c31131a3a674cb101838c5466d9385a21cc6da0479ee1609513990f373bc",
+      "sha256": "2394cbc6fecce5506bbfb920e3cbbcc3c639cbaa12b29e2968939f70b72779c7",
+      "width": 780,
+      "height": 1688,
+      "bytes": 65512,
+      "crop": null
+    },
+    {
+      "file": "TK-04-clients-dark.webp",
+      "project": "taskly",
+      "source": "TK-04-clients-dark.png",
+      "sourceSha256": "7aef9200d8f249a2906bce73adba1a18f6bc1aa9ce3909a5e9c011862a581ae1",
+      "sha256": "34c63de5c865fe2f8e5d7cc6506ff985348158ae076986830a93a933bdf12fbe",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 124692,
+      "crop": null
+    },
+    {
+      "file": "TK-04-clients-desktop.webp",
+      "project": "taskly",
+      "source": "TK-04-clients-desktop.png",
+      "sourceSha256": "2a9bed2ab571f4fdba0aada78b8f095ef88547e45239a81960031427ef4bd0a1",
+      "sha256": "8fa8874b14104cd9967502051715d7a4195a40e49de4e19fe1004a11ff82915c",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 131038,
+      "crop": null
+    },
+    {
+      "file": "TK-04-clients-mobile.webp",
+      "project": "taskly",
+      "source": "TK-04-clients-mobile.png",
+      "sourceSha256": "813c0adf803ce1419679eca32e406d153f34688f337f540731c47cc3d1c69f40",
+      "sha256": "951bc9395bcbff964f42c9e2c0a33ba66febae076f141c33ab9093b86a3257ec",
+      "width": 780,
+      "height": 1688,
+      "bytes": 56010,
+      "crop": null
+    },
+    {
+      "file": "TK-05-invoices-dark.webp",
+      "project": "taskly",
+      "source": "TK-05-invoices-dark.png",
+      "sourceSha256": "9b2801582f15a1f0ac710ebd19f0e0c7e90efaf33e41cdbc76127b92275808d8",
+      "sha256": "cf2df91af824376f2af9e5eb4a9000196c486afa4398edf21abd03cb4d0eb34d",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 113518,
+      "crop": null
+    },
+    {
+      "file": "TK-05-invoices-desktop.webp",
+      "project": "taskly",
+      "source": "TK-05-invoices-desktop.png",
+      "sourceSha256": "f5581898bd5c26395f4f8d7b966dd03bd8cb473ce117d57bada3024f2ffb1d43",
+      "sha256": "cc504c65670e44407b5a0f28efead9b3082273d9e1f4aebdf212112f570ece5c",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 116298,
+      "crop": null
+    },
+    {
+      "file": "TK-05-invoices-mobile.webp",
+      "project": "taskly",
+      "source": "TK-05-invoices-mobile.png",
+      "sourceSha256": "d61495ed3006b3dbf561031165f9e350a241c76da7e893fb8932abae6dd6ec66",
+      "sha256": "f85798f579adc1cdcb76ed3dd68958dd9629d9921959a66e3a36019b565cda9d",
+      "width": 780,
+      "height": 1688,
+      "bytes": 59516,
+      "crop": null
+    },
+    {
+      "file": "TK-06-client-file-dark.webp",
+      "project": "taskly",
+      "source": "TK-06-client-file-dark.png",
+      "sourceSha256": "72ab43eab4a0bd0afd0ce60d496eddfed0a1efb789ad2f85249ef3a9e2bf33bc",
+      "sha256": "66ecfa34b41f62b6442f771a3c0cda9622853dc205ce223072b444f65e5ee3a7",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 136218,
+      "crop": null
+    },
+    {
+      "file": "TK-06-client-file-desktop.webp",
+      "project": "taskly",
+      "source": "TK-06-client-file-desktop.png",
+      "sourceSha256": "dbd68f8c4994dd75220c9299f8aa01b01a0e199b6b8eafbe22154b87eaa36b92",
+      "sha256": "226b608b5001d281787e1b5eb16c8e6424ce59d9ea116026fb059e2f26df0630",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 141808,
+      "crop": null
+    },
+    {
+      "file": "TK-06-client-file-mobile.webp",
+      "project": "taskly",
+      "source": "TK-06-client-file-mobile.png",
+      "sourceSha256": "52c5b6bbd040ebeffeed954c9c6ddf25b60e28df9c9b95e40f5bc483b7ebdc0e",
+      "sha256": "9da9e4c8703848aaafc39a4db225a05efe2edbb7b74af3e26b921fe1a2343c64",
+      "width": 780,
+      "height": 1688,
+      "bytes": 68358,
+      "crop": null
+    },
+    {
+      "file": "TK-07-client-projects-dark.webp",
+      "project": "taskly",
+      "source": "TK-07-client-projects-dark.png",
+      "sourceSha256": "e1cb48b6377268fe965c3cc2044f22fb8134e1f7e93fb6005cb62a7dcd936ac1",
+      "sha256": "0ff640f258abff115562be9944d00fe0e285acad566f4b806bbf6e753f5a0802",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 105744,
+      "crop": null
+    },
+    {
+      "file": "TK-07-client-projects-desktop.webp",
+      "project": "taskly",
+      "source": "TK-07-client-projects-desktop.png",
+      "sourceSha256": "817db9d7ec8900ba952c9246173a1de034af282d065d010b34d32f0285abb82a",
+      "sha256": "4cf8718f1bface7e859f8a5dfd36df2b2ccb74c0c25c42c447884395ef5ad8e6",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 113232,
+      "crop": null
+    },
+    {
+      "file": "TK-07-client-projects-mobile.webp",
+      "project": "taskly",
+      "source": "TK-07-client-projects-mobile.png",
+      "sourceSha256": "72bef30749ef1de6984ad8c314e9e300b4320274792fdb702c8f7fee67523406",
+      "sha256": "941768b91f30695dc789c343cfab0c5d4cdea97369fa1db19ee5d11176d65cf9",
+      "width": 780,
+      "height": 1688,
+      "bytes": 59824,
+      "crop": null
+    },
+    {
+      "file": "TK-08-client-messages-dark.webp",
+      "project": "taskly",
+      "source": "TK-08-client-messages-dark.png",
+      "sourceSha256": "b3374dc9f293e717929487833cc17bdcd6a515d3901219e214fe143ffddde997",
+      "sha256": "e77658fa80a2f1158e46e843113182f4590262bd149b348c673655a7b5b291a2",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 79864,
+      "crop": null
+    },
+    {
+      "file": "TK-08-client-messages-desktop.webp",
+      "project": "taskly",
+      "source": "TK-08-client-messages-desktop.png",
+      "sourceSha256": "2f863c02c8e0bc3e94e927efb4b85cd8e9bc0838f2535bb7060b146c344499c7",
+      "sha256": "79140d840b959fb42462c48b0e2a490d7034777301aae5a13f85d4eced1e827e",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 82754,
+      "crop": null
+    },
+    {
+      "file": "TK-08-client-messages-mobile.webp",
+      "project": "taskly",
+      "source": "TK-08-client-messages-mobile.png",
+      "sourceSha256": "351fb037d903687d1747221b670d84ec375df34b64bf41435377c7b0cd168f1a",
+      "sha256": "fa7269223ce53111c79ea6618d5a9cb753663216b55da77fdc0cdf5bcabb87fd",
+      "width": 780,
+      "height": 1688,
+      "bytes": 49156,
+      "crop": null
+    }
+  ],
+  "displays": [
+    {
+      "original": "TK-00-agency-overview-desktop.webp",
+      "file": "TK-00-agency-overview-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 56686,
+      "sha256": "743a24f42032d4e31a0ca8cd9b9af4cee91d6e4eebb399a9ddfc753422c4a4ab"
+    },
+    {
+      "original": "TK-01-project-desktop.webp",
+      "file": "TK-01-project-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 55502,
+      "sha256": "8eb7970f6a69b0024adae3445b733deaf281bf4f849780f410f858907178eac2"
+    },
+    {
+      "original": "TK-02-invoice-desktop.webp",
+      "file": "TK-02-invoice-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 37062,
+      "sha256": "979421046df069ae467bc0de3498d294fa3200832d9df32cc2f894e1aa5a8678"
+    },
+    {
+      "original": "TK-03-client-portal-desktop.webp",
+      "file": "TK-03-client-portal-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 44560,
+      "sha256": "64594ee2a2eba510124326f6f2f39fc37a338d2f12c8ce76dad82bdd12e74b39"
+    },
+    {
+      "original": "TK-04-clients-desktop.webp",
+      "file": "TK-04-clients-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 47650,
+      "sha256": "f6372708a310357f7fca5a9ea3e9a00459778850f761257127725dc9d35c44dc"
+    },
+    {
+      "original": "TK-05-invoices-desktop.webp",
+      "file": "TK-05-invoices-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 45986,
+      "sha256": "83d12679c88d312d6a43b00583fa625696412e06319166b3a969fe56ee119d15"
+    },
+    {
+      "original": "TK-06-client-file-desktop.webp",
+      "file": "TK-06-client-file-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 51338,
+      "sha256": "3df6cc03e46b736f5e279358fc946edc2f1c2eb31c6aca1fc13a7e82b4214a0f"
+    },
+    {
+      "original": "TK-07-client-projects-desktop.webp",
+      "file": "TK-07-client-projects-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 38482,
+      "sha256": "d3ef0fdd4a6ae5c93d38a584e012f79a7659413d7b6f3d38ee597abaf00eb841"
+    },
+    {
+      "original": "TK-08-client-messages-desktop.webp",
+      "file": "TK-08-client-messages-desktop-display-1440.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 32974,
+      "sha256": "cbd0f33e43a6248a27477b7e5fbb3bef659af0411627cae431f79fee8c798c6a"
+    }
+  ]
+}
