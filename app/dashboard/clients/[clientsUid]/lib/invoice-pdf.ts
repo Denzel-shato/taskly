@@ -1,35 +1,97 @@
-// lib/invoice-pdf.ts
-//
-// Generates a professional invoice PDF client-side. Returns a File
-// (not a Blob) so it can be passed directly into sendMessage's `files`
-// array without any wrapping at the call site.
-//
-// Only `client.name` is required — every other field (company, email,
-// phone, address, agency logo/address/etc.) is optional and simply
-// omitted from the layout if missing, so an incomplete client/agency
-// record never breaks PDF generation.
+// Generates the client-facing invoice document used by every send path.
+// The PDF intentionally mirrors the approved "The Client File" document plate:
+// paper and ink, ruled sections, restrained typography, tabular money and no
+// dashboard chrome, status chips, gradients or decorative cards.
 
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { BillingDetails } from "./billing-details";
-import { formatCurrency, formatDate } from "./format";
+import { formatCurrency } from "./format";
 import { lineTotal, total as invoiceTotal } from "./money";
 import type { Invoice } from "../types/client";
 import type { AgencyBranding } from "../types/agency";
 
 type InvoicePdfClient = BillingDetails;
+type PdfFontAssets = {
+  newsreader?: string;
+  grotesk?: string;
+  mono?: string;
+};
 
-const INK = "#18181b";
-const MUTED = "#71717a";
-const BRAND = "#3b82f6";
-const LINE = "#e4e4e7";
-/** Width (pt) of the Issue Date / Due Date / Status block, label column
- *  plus value column. Exported so the layout test can state its intent. */
-export const META_BLOCK_WIDTH = 160;
+const INK: [number, number, number] = [18, 20, 21];
+const MUTED: [number, number, number] = [79, 85, 87];
+const RULE: [number, number, number] = [213, 216, 213];
+const PAPER: [number, number, number] = [255, 255, 255];
+const MARGIN_X = 48;
+const FOOTER_RESERVE = 64;
+
+let fontAssetsPromise: Promise<PdfFontAssets> | undefined;
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function fetchFont(path: string): Promise<string | undefined> {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) return undefined;
+    return arrayBufferToBase64(await response.arrayBuffer());
+  } catch {
+    // PDF generation still works with jsPDF's built-in fonts if a font asset
+    // cannot be loaded (for example, in an offline browser session).
+    return undefined;
+  }
+}
+
+async function loadPdfFontAssets(): Promise<PdfFontAssets> {
+  // The app's PDF generator is client-side. Avoid relative fetches in Node
+  // tests, where jsPDF's built-in fonts provide a deterministic fallback.
+  if (typeof window === "undefined") return {};
+  if (!fontAssetsPromise) {
+    fontAssetsPromise = Promise.all([
+      fetchFont("/fonts/pdf-newsreader.ttf"),
+      fetchFont("/fonts/pdf-schibsted-grotesk.ttf"),
+      fetchFont("/fonts/pdf-ibm-plex-mono.ttf"),
+    ]).then(([newsreader, grotesk, mono]) => ({ newsreader, grotesk, mono }));
+  }
+  return fontAssetsPromise;
+}
+
+function registerFont(
+  doc: jsPDF,
+  fileName: string,
+  family: string,
+  base64: string | undefined
+): boolean {
+  if (!base64) return false;
+  try {
+    doc.addFileToVFS(fileName, base64);
+    doc.addFont(fileName, family, "normal");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function formatDocumentDate(date?: Date): string {
+  if (!date || Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
 
 async function loadImageAsDataUrl(url: string): Promise<string | null> {
   try {
     const res = await fetch(url);
+    if (!res.ok) return null;
     const blob = await res.blob();
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -42,123 +104,168 @@ async function loadImageAsDataUrl(url: string): Promise<string | null> {
   }
 }
 
+function drawRule(
+  doc: jsPDF,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  width = 0.6
+): void {
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(width);
+  doc.line(x1, y1, x2, y2);
+}
+
 export async function generateInvoicePdf(
   invoice: Invoice,
   client: InvoicePdfClient,
   agency: AgencyBranding
 ): Promise<File> {
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const marginX = 48;
-  let cursorY = 56;
+  const [fontAssets, logoDataUrl] = await Promise.all([
+    loadPdfFontAssets(),
+    agency.logoUrl ? loadImageAsDataUrl(agency.logoUrl) : Promise.resolve(null),
+  ]);
 
-  // --- Letterhead ---
-  let logoDataUrl: string | null = null;
-  if (agency.logoUrl) {
-    logoDataUrl = await loadImageAsDataUrl(agency.logoUrl);
-  }
+  const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
+  const hasNewsreader = registerFont(doc, "pdf-newsreader.ttf", "TasklyNewsreader", fontAssets.newsreader);
+  const hasGrotesk = registerFont(doc, "pdf-schibsted-grotesk.ttf", "TasklyGrotesk", fontAssets.grotesk);
+  const hasMono = registerFont(doc, "pdf-ibm-plex-mono.ttf", "TasklyMono", fontAssets.mono);
+
+  const newsreader = hasNewsreader ? "TasklyNewsreader" : "times";
+  const grotesk = hasGrotesk ? "TasklyGrotesk" : "helvetica";
+  const mono = hasMono ? "TasklyMono" : "courier";
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const right = pageWidth - MARGIN_X;
+  const contentWidth = pageWidth - MARGIN_X * 2;
+
+  doc.setProperties({
+    title: `${invoice.number} — Invoice`,
+    subject: `Invoice ${invoice.number}`,
+    author: agency.name,
+    creator: "Taskly",
+  });
+
+  // -----------------------------------------------------------------------
+  // Letterhead: agency identity on the left, document identity on the right.
+  // -----------------------------------------------------------------------
+  let cursorY = 56;
+  let agencyX = MARGIN_X;
   if (logoDataUrl) {
     try {
-      doc.addImage(logoDataUrl, "PNG", marginX, cursorY - 12, 36, 36);
+      const image = doc.getImageProperties(logoDataUrl);
+      const scale = Math.min(32 / image.width, 32 / image.height);
+      const imageWidth = image.width * scale;
+      const imageHeight = image.height * scale;
+      doc.addImage(
+        logoDataUrl,
+        image.fileType,
+        MARGIN_X,
+        cursorY - imageHeight + 5,
+        imageWidth,
+        imageHeight
+      );
+      agencyX += 42;
     } catch {
-      logoDataUrl = null;
+      // A missing or unsupported logo must never prevent invoice delivery.
     }
   }
 
-  const nameX = logoDataUrl ? marginX + 48 : marginX;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(15);
-  doc.setTextColor(INK);
-  doc.text(agency.name, nameX, cursorY);
+  doc.setFont(grotesk, "normal");
+  doc.setFontSize(12);
+  doc.setTextColor(...INK);
+  doc.text(agency.name, agencyX, cursorY);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(MUTED);
   const agencyLines = [
     agency.address,
     [agency.email, agency.phone].filter(Boolean).join("  ·  "),
     agency.website,
-  ].filter(Boolean) as string[];
+  ].filter((value): value is string => Boolean(value?.trim()));
+
   let agencyY = cursorY + 14;
-  agencyLines.forEach((line) => {
-    doc.text(line, nameX, agencyY);
-    agencyY += 12;
-  });
+  doc.setFont(grotesk, "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...MUTED);
+  for (const line of agencyLines) {
+    const wrapped = doc.splitTextToSize(line, 230);
+    doc.text(wrapped, agencyX, agencyY);
+    agencyY += wrapped.length * 11;
+  }
 
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.setTextColor(BRAND);
-  doc.text("INVOICE", pageWidth - marginX, cursorY, { align: "right" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(MUTED);
-  doc.text(invoice.number, pageWidth - marginX, cursorY + 16, {
-    align: "right",
-  });
+  doc.setFont(newsreader, "normal");
+  doc.setFontSize(34);
+  doc.setTextColor(...INK);
+  doc.text("Invoice", right, cursorY + 2, { align: "right" });
 
-  cursorY = Math.max(agencyY, cursorY + 40) + 20;
-  doc.setDrawColor(LINE);
-  doc.line(marginX, cursorY, pageWidth - marginX, cursorY);
-  cursorY += 28;
+  doc.setFont(mono, "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...MUTED);
+  doc.text(invoice.number, right, cursorY + 22, { align: "right" });
 
-  // --- Bill To + meta ---
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  doc.setTextColor(MUTED);
-  doc.text("BILL TO", marginX, cursorY);
+  const headerRuleY = Math.max(agencyY + 3, cursorY + 43) + 12;
+  drawRule(doc, MARGIN_X, headerRuleY, right, headerRuleY, 0.8);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(INK);
-  let billY = cursorY + 16;
-  doc.setFont("helvetica", "bold");
-  doc.text(client.name, marginX, billY);
-  doc.setFont("helvetica", "normal");
-  const clientLines = [
+  // -----------------------------------------------------------------------
+  // Ruled billing row: Bill to / Issued / Due. The client block is allowed
+  // to grow naturally; the two date columns remain aligned and never collide.
+  // -----------------------------------------------------------------------
+  const metaTop = headerRuleY + 20;
+  const billWidth = 248;
+  const issuedX = MARGIN_X + billWidth + 18;
+  const issuedWidth = 98;
+  const dueX = issuedX + issuedWidth + 18;
+  const dueWidth = right - dueX;
+
+  drawRule(doc, MARGIN_X, metaTop, right, metaTop, 0.6);
+
+  doc.setFont(mono, "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...MUTED);
+  doc.text("Bill to", MARGIN_X, metaTop + 16);
+  doc.text("Issued", issuedX, metaTop + 16);
+  doc.text("Due", dueX, metaTop + 16);
+
+  let billY = metaTop + 37;
+  const billingLines = [
+    client.name,
     client.company,
     client.address,
     client.email,
     client.phone,
-  ].filter(Boolean) as string[];
-  clientLines.forEach((line) => {
-    billY += 14;
-    doc.setTextColor(MUTED);
-    doc.text(line, marginX, billY);
+  ].filter((value): value is string => Boolean(value?.trim()));
+
+  billingLines.forEach((line, index) => {
+    doc.setFont(grotesk, "normal");
+    doc.setFontSize(index === 0 ? 10.5 : 8.5);
+    doc.setTextColor(...(index === 0 ? INK : MUTED));
+    const wrapped = doc.splitTextToSize(line, billWidth - 4);
+    doc.text(wrapped, MARGIN_X, billY);
+    billY += wrapped.length * (index === 0 ? 14 : 12);
   });
 
-  // Two fixed columns: labels are left-aligned at one x, values are
-  // right-aligned to the page margin (the same right edge as the INVOICE
-  // heading and the table). The block is wide enough that the widest label
-  // and the widest date never meet, so rows cannot overlap.
-  const metaRight = pageWidth - marginX;
-  const metaLabelX = metaRight - META_BLOCK_WIDTH;
-  const metaLabels: Array<[string, string]> = [
-    ["Issue Date", invoice.issuedDate ? formatDate(invoice.issuedDate) : "—"],
-    ["Due Date", formatDate(invoice.dueDate)],
-    [
-      "Status",
-      invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1),
-    ],
-  ];
-  let metaY = cursorY;
-  metaLabels.forEach(([label, value]) => {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(MUTED);
-    doc.text(label, metaLabelX, metaY, { align: "left" });
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(INK);
-    doc.text(value, metaRight, metaY, { align: "right" });
-    metaY += 16;
-  });
+  doc.setFont(newsreader, "normal");
+  doc.setFontSize(12.5);
+  doc.setTextColor(...INK);
+  doc.text(formatDocumentDate(invoice.issuedDate), issuedX, metaTop + 38);
+  doc.text(formatDocumentDate(invoice.dueDate), dueX, metaTop + 38);
 
-  cursorY = Math.max(billY, metaY) + 32;
+  const metaBottom = Math.max(billY + 3, metaTop + 56);
+  drawRule(doc, MARGIN_X, metaBottom, right, metaBottom, 0.6);
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.45);
+  doc.line(issuedX - 9, metaTop + 9, issuedX - 9, metaBottom - 9);
+  doc.line(dueX - 9, metaTop + 9, dueX - 9, metaBottom - 9);
 
-  // --- Line items table ---
+  // -----------------------------------------------------------------------
+  // Quiet line-item register. No filled header, zebra tiles, subtotal or tax.
+  // -----------------------------------------------------------------------
+  const tableStartY = metaBottom + 24;
   autoTable(doc, {
-    startY: cursorY,
-    margin: { left: marginX, right: marginX },
-    head: [["Description", "Qty", "Unit Price", "Amount"]],
+    startY: tableStartY,
+    margin: { left: MARGIN_X, right: MARGIN_X, top: 56, bottom: FOOTER_RESERVE },
+    theme: "plain",
+    head: [["Description", "Qty", "Unit price", "Amount"]],
     body: invoice.lineItems.map((item) => [
       item.description,
       String(item.quantity),
@@ -168,71 +275,116 @@ export async function generateInvoicePdf(
         invoice.currency
       ),
     ]),
-    styles: { font: "helvetica", fontSize: 10, textColor: INK, cellPadding: 8 },
-    headStyles: {
-      fillColor: [24, 24, 27],
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
+    styles: {
+      font: grotesk,
+      fontSize: 9.5,
+      textColor: INK,
+      lineColor: RULE,
+      lineWidth: { top: 0, bottom: 0.45, left: 0, right: 0 },
+      cellPadding: { top: 9, bottom: 9, left: 0, right: 0 },
+      overflow: "linebreak",
+      valign: "middle",
     },
-    alternateRowStyles: { fillColor: [244, 244, 245] },
+    headStyles: {
+      font: mono,
+      fontSize: 7.8,
+      fontStyle: "normal",
+      textColor: MUTED,
+      fillColor: PAPER,
+      lineColor: RULE,
+      lineWidth: { top: 0, bottom: 0.8, left: 0, right: 0 },
+      cellPadding: { top: 8, bottom: 10, left: 0, right: 0 },
+    },
     columnStyles: {
-      1: { halign: "right", cellWidth: 50 },
-      2: { halign: "right", cellWidth: 90 },
-      3: { halign: "right", cellWidth: 90 },
+      1: { halign: "right", cellWidth: 38 },
+      2: { halign: "right", cellWidth: 92 },
+      3: { halign: "right", cellWidth: 98 },
     },
   });
 
-  // @ts-expect-error — lastAutoTable is attached by the autoTable plugin at runtime
-  cursorY = doc.lastAutoTable.finalY + 28;
+  // @ts-expect-error — lastAutoTable is attached by the autoTable plugin at runtime.
+  let contentY = doc.lastAutoTable.finalY + 26;
 
-  // --- Total ---
-  doc.setDrawColor(LINE);
-  doc.line(
-    pageWidth - marginX - 200,
-    cursorY - 12,
-    pageWidth - marginX,
-    cursorY - 12
-  );
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(INK);
-  doc.text("Total", pageWidth - marginX - 200, cursorY);
-  doc.text(
-    // Recomputed from the printed lines so the document always adds up.
-    formatCurrency(
-      invoiceTotal(invoice.lineItems, invoice.currency),
-      invoice.currency
-    ),
-    pageWidth - marginX,
-    cursorY,
-    { align: "right" }
-  );
-  cursorY += 32;
-
-  // --- Notes ---
-  if (invoice.notes) {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(MUTED);
-    doc.text("NOTES", marginX, cursorY);
-    cursorY += 14;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(INK);
-    const wrapped = doc.splitTextToSize(invoice.notes, pageWidth - marginX * 2);
-    doc.text(wrapped, marginX, cursorY);
+  // -----------------------------------------------------------------------
+  // Total due: one clear figure, with the approved double-rule finish.
+  // -----------------------------------------------------------------------
+  const totalBlockWidth = 240;
+  const totalX = right - totalBlockWidth;
+  if (contentY + 54 > pageHeight - FOOTER_RESERVE) {
+    doc.addPage();
+    contentY = 64;
   }
 
-  // --- Footer ---
-  const pageHeight = doc.internal.pageSize.getHeight();
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(MUTED);
+  drawRule(doc, totalX, contentY, right, contentY, 0.7);
+  doc.setFont(mono, "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...MUTED);
+  doc.text(`Total due, ${invoice.currency.toUpperCase()}`, totalX, contentY + 22);
+
+  doc.setFont(mono, "normal");
+  doc.setFontSize(16);
+  doc.setTextColor(...INK);
   doc.text(
-    `${agency.name} · Thank you for your business.`,
-    marginX,
-    pageHeight - 32
+    formatCurrency(invoiceTotal(invoice.lineItems, invoice.currency), invoice.currency),
+    right,
+    contentY + 25,
+    { align: "right" }
   );
+
+  doc.setDrawColor(...INK);
+  doc.setLineWidth(0.85);
+  doc.line(totalX, contentY + 36, right, contentY + 36);
+  doc.setLineWidth(0.45);
+  doc.line(totalX, contentY + 40, right, contentY + 40);
+  contentY += 62;
+
+  // -----------------------------------------------------------------------
+  // Notes use the reading typeface and sit on the same paper as the document.
+  // Long notes continue onto another page without colliding with the footer.
+  // -----------------------------------------------------------------------
+  if (invoice.notes?.trim()) {
+    if (contentY + 34 > pageHeight - FOOTER_RESERVE) {
+      doc.addPage();
+      contentY = 64;
+    }
+
+    doc.setFont(newsreader, "normal");
+    doc.setFontSize(13);
+    doc.setTextColor(...INK);
+    doc.text("Notes", MARGIN_X, contentY + 2);
+    contentY += 22;
+
+    doc.setFont(newsreader, "normal");
+    doc.setFontSize(10.5);
+    doc.setTextColor(...MUTED);
+    const noteLines = doc.splitTextToSize(invoice.notes.trim(), contentWidth);
+    const noteLineHeight = 14;
+    for (const line of noteLines) {
+      if (contentY + noteLineHeight > pageHeight - FOOTER_RESERVE) {
+        doc.addPage();
+        contentY = 64;
+      }
+      doc.text(line, MARGIN_X, contentY);
+      contentY += noteLineHeight;
+    }
+  }
+
+  // A quiet footer appears consistently on every page, including continuation
+  // pages generated by long line items or notes.
+  const pageCount = doc.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page += 1) {
+    doc.setPage(page);
+    drawRule(doc, MARGIN_X, pageHeight - 48, right, pageHeight - 48, 0.5);
+    doc.setFont(mono, "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(...MUTED);
+    const footer = doc.splitTextToSize(
+      `${agency.name} · Thank you for your business.`,
+      contentWidth - 48
+    )[0];
+    doc.text(footer, MARGIN_X, pageHeight - 30);
+    doc.text(`${page} / ${pageCount}`, right, pageHeight - 30, { align: "right" });
+  }
 
   const blob = doc.output("blob");
   return new File([blob], `${invoice.number}.pdf`, { type: "application/pdf" });
