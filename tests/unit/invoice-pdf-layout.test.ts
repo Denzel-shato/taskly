@@ -59,7 +59,8 @@ describe("invoice PDF: approved client-facing document", () => {
   });
 
   it("stacks the Bill to, Issued and Due details in three clear ruled columns", async () => {
-    const { positioned: items } = await render();
+    const { positioned } = await render();
+    const items = positioned.items;
     const bill = find(items, "Bill to");
     const clientName = find(items, "Rudo Chikore");
     const issued = find(items, "Issued");
