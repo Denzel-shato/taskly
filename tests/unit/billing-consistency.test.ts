@@ -149,6 +149,7 @@ function billingSection(items: PdfTextItem[]): string[] {
   const head = items.find((i) => i.str === "Bill to")!;
   return items
     .filter((i) => Math.abs(i.x - head.x) < 1 && i.y <= head.y && i.y > head.y - 90)
+    .filter((i) => !["Description", "Qty", "Unit price", "Amount"].includes(i.str))
     .sort((a, b) => b.y - a.y)
     .map((i) => i.str);
 }
