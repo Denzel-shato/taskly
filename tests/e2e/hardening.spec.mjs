@@ -55,12 +55,20 @@ async function assertNoHorizontalOverflow(page, route, width, theme) {
 }
 
 async function scanAccessibility(page, route, width, theme) {
+  // Wait for the route's staggered entrance animations before measuring
+  // contrast; semi-transparent text during an entrance is not its final UI.
+  await page.waitForFunction(() => {
+    const animated = [...document.querySelectorAll(".taskly-agency-list-page [style]")]
+      .filter(element => element.style.opacity !== "");
+    return animated.every(element => Number.parseFloat(getComputedStyle(element).opacity) >= 0.999);
+  });
+
   const results = await new AxeBuilder({ page }).analyze();
   const summary = results.violations.map(violation => ({
     id: violation.id,
     impact: violation.impact,
     help: violation.help,
-    nodes: violation.nodes.map(node => node.target),
+    nodes: violation.nodes.map(node => ({ target: node.target, failureSummary: node.failureSummary })),
   }));
   expect(
     summary,
@@ -119,6 +127,20 @@ test.describe("Taskly Phase 8 hardening", () => {
     ]) {
       await assertResponsiveAcrossWidths(page, route);
     }
+  });
+
+  test("workspace sidebar stays visible on nested routes while the topbar is limited to the dashboard overview", async ({ page }) => {
+    await signIn(page, agency.email);
+    await page.goto("/dashboard");
+    await expect(page.locator(".taskly-sidebar")).toBeVisible();
+    await expect(page.locator(".taskly-topbar")).toBeVisible();
+
+    await page.goto("/dashboard/clients");
+    await expect(page.locator(".taskly-sidebar")).toBeVisible();
+    await expect(page.locator('.taskly-nav-link[href="/dashboard/clients"]')).toBeVisible();
+    await expect(page.locator('.taskly-nav-link[href="/dashboard/clients"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".taskly-topbar")).toHaveCount(0);
+    await expect(page.locator("#taskly-main")).toBeVisible();
   });
 
   test("skip links move keyboard focus directly to each page's main content", async ({ page }) => {
