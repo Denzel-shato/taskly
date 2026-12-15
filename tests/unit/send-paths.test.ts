@@ -98,9 +98,11 @@ describe.each(paths)("%s", (_name, send) => {
     expect(backend.messages).toHaveLength(1);
 
     const text = await pdfText(backend.messages[0].files[0]);
-    expect(text).toContain("Status Sent");
+    expect(text).not.toContain("Status");
     expect(text).not.toContain("Draft");
-    expect(text).toContain("Issue Date Dec 13, 2026");
+    expect(text).toContain("Issued");
+    expect(text).toContain("13 Dec 2026");
+    expect(text).toContain("Total due, USD");
     for (const exact of ["$1,600.00", "$145.50", "$436.50", "$98.50", "$394.00", "$2,430.50"]) {
       expect(text).toContain(exact);
     }
@@ -147,14 +149,15 @@ describe.each(paths)("issue date through %s", (_name, send) => {
     expect(updated.issuedDate).toEqual(STORED);
     expect(backend.messages[0].invoiceIssuedAt).toEqual(STORED);
     const text = await pdfText(backend.messages[0].files[0]);
-    expect(text).toContain("Issue Date Nov 25, 2026");
-    expect(text).not.toContain("Dec 13, 2026");
+    expect(text).toContain("Issued");
+    expect(text).toContain("25 Nov 2026");
+    expect(text).not.toContain("13 Dec 2026");
   });
 
   it("stamps today only on a genuinely new draft", async () => {
     const updated = await send1004({});
     expect(updated.issuedDate).toEqual(new Date("2026-12-13T12:00:00Z"));
-    expect(await pdfText(backend.messages[0].files[0])).toContain("Issue Date Dec 13, 2026");
+    expect(await pdfText(backend.messages[0].files[0])).toContain("13 Dec 2026");
   });
 
   it("refuses to re-send an already sent invoice: nothing is posted and the date is untouched", async () => {
